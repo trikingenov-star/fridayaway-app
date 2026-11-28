@@ -941,6 +941,11 @@ body.v2{--r-card:28px}
 .xpIt .evImg img{width:100%;height:100%;object-fit:cover;display:block}
 .xpIt a{color:inherit;text-decoration:none;min-width:0}
 .xpMid{min-width:0}
+.mapRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;font-size:12px;color:var(--muted)}
+.mapRow>span{flex:none;font-weight:600}
+.mapGo{border:1px solid var(--line);background:var(--surface);color:var(--primary);border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.mapRow.dk{justify-content:center;margin:12px 0 0;color:#fff}
+.mapRow.dk .mapGo{background:rgba(255,255,255,.95);border-color:transparent}
 .xpMap{display:block;margin-top:3px;border:0;background:none;padding:2px 0;color:var(--primary);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;text-align:left}
 .svMap,.tgMap{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0 0 10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--primary);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
 .tgMap{margin:8px 0 4px}
@@ -3659,6 +3664,13 @@ function xpRefresh(code){const d=DATA.find(x=>x.code===code); if(!d) return; con
   const P=document.getElementById("wzPlan"); if(P&&P.dataset.code===code) P.outerHTML=planHTML(d,+P.dataset.pr||0);
   try{if(S.saved.some(s=>s.code===code)) renderSaved()}catch(e){}}
 /* card popup: carousel of activities and events over the blurred app, browse only (adding happens inside the weekend sheet) */
+/* "see where else" links: categories of the shown activities -> map filtered on that category */
+function mapRow(acts,from,cls){
+  if(!(window.faMapCat&&window.faMapOk&&window.faMapOk())) return ""; const seen=new Set(), L=[];
+  acts.forEach(x=>{const c=window.faMapCat(x.t); if(c&&!seen.has(c.k)&&L.length<3){seen.add(c.k);L.push(c)}});
+  if(!L.length) return ""; const it=xpIt();
+  return `<div class="mapRow ${cls||""}"><span>🗺️ ${it?"Vedi sulla mappa dove altro":"See on the map where else"}</span>${L.map(c=>`<button type="button" class="mapGo" data-mc="${c.k}" data-mf="${from}">${c.e} ${esc_(c.l)}</button>`).join("")}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".mapGo"); if(!b) return; e.stopPropagation(); e.preventDefault(); window.faMapShow&&window.faMapShow({cat:b.dataset.mc,from:b.dataset.mf})},true);
 let XCT="act";
 async function openXC(code){
   const d=DATA.find(x=>x.code===code); if(!d) return; XCT="act";
@@ -3676,7 +3688,7 @@ function renderXC(d){
   const cards=XCT==="act"
     ?acts.map(x=>`<a class="xcC" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored" data-xck="act"><span class="xcImg">🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<span class="svDate">★ ${x.r.toFixed(1)}</span>`:""}</span><span class="xcB"><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"per person"}`:""}${x.n?` · ${x.n.toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"}`:""}</small></span></a>`).join("")
     :ev.map(e=>`<a class="xcC" href="${esc_(e.url)}" target="_blank" rel="noopener" data-xck="ev"><span class="xcImg">${EV_ICON[e.seg]||"🎫"}${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="svDate">${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}</span></span><span class="xcB"><b translate="no">${esc_(e.name)}</b><small translate="no">${esc_(e.venue||e.genre||"")}</small></span></a>`).join("");
-  o.innerHTML=`<div class="xcIn"><div class="xcTop"><h3>${it?"Cosa fare a":"What to do in"} ${esc_(d.city)}</h3><button class="xcX" aria-label="Close">✕</button></div>${tabs}<div class="xcRow">${cards||`<p class="xcNone">${it?"Niente da mostrare per ora.":"Nothing to show right now."}</p>`}</div><button class="xcGo" data-xcgo="${d.code}">${it?"Apri il weekend per aggiungerle":"Open the weekend to add them"} ›</button><p class="xcFoot">${XCT==="act"?"Experiences from Viator":"Events from Ticketmaster"}</p></div>`;
+  o.innerHTML=`<div class="xcIn"><div class="xcTop"><h3>${it?"Cosa fare a":"What to do in"} ${esc_(d.city)}</h3><button class="xcX" aria-label="Close">✕</button></div>${tabs}<div class="xcRow">${cards||`<p class="xcNone">${it?"Niente da mostrare per ora.":"Nothing to show right now."}</p>`}</div>${XCT==="act"?mapRow(acts,"card_carousel","dk"):""}<button class="xcGo" data-xcgo="${d.code}">${it?"Apri il weekend per aggiungerle":"Open the weekend to add them"} ›</button><p class="xcFoot">${XCT==="act"?"Experiences from Viator":"Events from Ticketmaster"}</p></div>`;
   o.querySelector(".xcX").onclick=()=>{o.hidden=true};
   o.querySelectorAll("[data-xct]").forEach(b=>b.onclick=()=>{XCT=b.dataset.xct;renderXC(d)});
   o.querySelector("[data-xcgo]").onclick=()=>{o.hidden=true; try{openSheet(d.code)}catch(e){}};
@@ -4501,7 +4513,7 @@ function wzFlX(){
   if(loading){box.innerHTML=`<div class="fxRow">${'<div class="fxC pskel" style="height:170px"></div>'.repeat(3)}</div>`;return}
   const aC=acts.slice(0,10).map(x=>`<a class="fxC" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored" data-fxk="act"><span class="fxI">🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<em>★ ${x.r.toFixed(1)}</em>`:""}</span><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)}`:""}</small></a>`).join("");
   const eC=ev.slice(0,10).map(e=>`<a class="fxC" href="${esc_(e.url)}" target="_blank" rel="noopener" data-fxk="ev"><span class="fxI">${EV_ICON[e.seg]||"🎫"}${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<em>${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}</em></span><b translate="no">${esc_(e.name)}</b><small translate="no">${esc_(e.venue||e.genre||"")}</small></a>`).join("");
-  box.innerHTML=(aC?`<span class="eyebrow">🎟️ ${it?"Attività a":"Things to do in"} ${esc_(d.city)}</span><div class="fxRow">${aC}</div>`:"")+(eC?`<span class="eyebrow">🎫 ${it?"Eventi durante il viaggio":"Events during your trip"}</span><div class="fxRow">${eC}</div>`:"");
+  box.innerHTML=(aC?`<span class="eyebrow">🎟️ ${it?"Attività a":"Things to do in"} ${esc_(d.city)}</span><div class="fxRow">${aC}</div>${mapRow(acts.slice(0,10),"flight_step")}`:"")+(eC?`<span class="eyebrow">🎫 ${it?"Eventi durante il viaggio":"Events during your trip"}</span><div class="fxRow">${eC}</div>`:"");
   box.querySelectorAll(".fxC").forEach(a=>a.addEventListener("click",()=>{try{trk(a.dataset.fxk==="act"?"vx_click":"events_open",{c:d.city,src:"flight_step"})}catch(e){}}));
 }
 function wzFlight0(){
@@ -4511,7 +4523,6 @@ function wzFlight0(){
     <p class="muted wzMeta">${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${wzPeople()}</p>
     ${legs?`<span class="eyebrow">Your flights</span>${legs}${F&&F.note?`<div class="warnline">${F.note}</div>`:""}`:""}
     <div id="wzFlX"></div>
-    <p class="wzNote notr" translate="no">${L3("Exact flight times are confirmed with today's price at the last step, where you can also pick other flights.","Gli orari dei voli si confermano con il prezzo di oggi all'ultimo passo, dove puoi anche scegliere altri voli.","Los horarios de los vuelos se confirman con el precio de hoy en el último paso, donde también puedes elegir otros vuelos.")}</p>
     <div class="wzFrom"><span>Flight + hotel from</span><b>${eur(h.price)}</b></div>`;
   try{wzFlX()}catch(e){}
   $("wzFoot").innerHTML=`<button class="btn ghost wzSave" id="sheetSave">Save</button><button class="btn" id="wzNext">Choose hotel ›</button>`;
@@ -4898,7 +4909,7 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
   window.faMapCat=t=>{ if(!MQ.matches) return null; const a=ALLACTS.find(x=>catOk(x,String(t||""))); return a?{k:a.k,l:lblA(a),e:a.e}:null };
   window.faMapShow=function(o){ try{
     if(!MQ.matches||root.classList.contains("intro")) return false; o=o||{};
-    try{$("xpOv")&&($("xpOv").hidden=true); bookCtl.n++; WZ=null; $("layer").innerHTML=""}catch(e){}
+    try{$("xcOv")&&($("xcOv").hidden=true); $("xpOv")&&($("xpOv").hidden=true); bookCtl.n++; WZ=null; $("layer").innerHTML=""}catch(e){}
     qKeys.clear(); qText=""; $m("mapQ").value=""; sub=null; pendFit=false;
     if(o.marks){ sub={e:o.e||"📍",label:o.label||"",marks:o.marks} } else if(o.cat){ qKeys.add(o.cat); pendFit=true }
     root.classList.toggle("sub",!!sub); subLab();
