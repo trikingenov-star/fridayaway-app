@@ -1424,8 +1424,9 @@ main[data-s="profile"]>.sec{max-width:720px;margin-left:auto;margin-right:auto}
   :root{--dh:clamp(330px,calc(100vh - 246px),680px);--dh:clamp(330px,calc(100dvh - 246px),680px);--artf:.5}
   .deckwrap{height:var(--dh)}
   .card .art{flex:0 0 calc(var(--dh) * var(--artf));min-height:0}
-  .card .body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-  .card .body::-webkit-scrollbar{display:none}
+  .card .body{min-height:0;overflow:hidden}
+  /* the card being swiped passes over the trip pill and the offer row, not under them */
+  .dright{z-index:15}
   .deckarea>.swh{display:none!important}
   .card .art .city{bottom:38px}
   .card .body{padding-top:36px!important}
