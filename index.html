@@ -1421,14 +1421,16 @@ main[data-s="profile"]>.sec{max-width:720px;margin-left:auto;margin-right:auto}
 }
 @media (max-width:959px){
   /* phones: Skip / Back / Save are round buttons on the photo's bottom edge, and the card always fits above the trip pill */
-  :root{--dh:clamp(330px,calc(100vh - 290px),640px);--dh:clamp(330px,calc(100dvh - 290px),640px);--artf:.5}
+  :root{--dh:clamp(330px,calc(100vh - 246px),680px);--dh:clamp(330px,calc(100dvh - 246px),680px);--artf:.5}
   .deckwrap{height:var(--dh)}
   .card .art{flex:0 0 calc(var(--dh) * var(--artf));min-height:0}
-  .card .body{min-height:0;overflow:hidden}
+  .card .body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .card .body::-webkit-scrollbar{display:none}
+  .deckarea>.swh{display:none!important}
   .card .art .city{bottom:38px}
   .card .body{padding-top:36px!important}
   .card .exactNote{display:none!important}
-  .dright>.actions{position:absolute;left:0;right:0;top:calc(12px + var(--dh) * var(--artf) - 28px);z-index:6;margin:0;justify-content:center;gap:22px;pointer-events:none;max-width:none}
+  .dright>.actions{position:absolute;left:0;right:0;top:var(--actY,calc(12px + var(--dh) * var(--artf) - 28px));z-index:6;margin:0;justify-content:center;gap:22px;pointer-events:none;max-width:none}
   .dright>.actions .act{pointer-events:auto;font-size:0;gap:0;padding:0;width:56px;height:56px;border-radius:50%;justify-content:center;box-shadow:0 6px 18px rgba(20,20,60,.25);border-width:2px}
   .dright>.actions .act .ic{font-size:24px}
   .dright>.actions .act.nope{background:var(--surface);color:var(--nope);border-color:color-mix(in srgb,var(--nope) 45%,transparent)}
@@ -1487,6 +1489,14 @@ main[data-s="profile"]>.sec{max-width:720px;margin-left:auto;margin-right:auto}
   .dleft>#learned{order:3}
 }
 html:has(.bpOver) .card .cover>*{visibility:hidden}
+
+/* phones: the trip pill (origin · dates · travellers · budget · Filters) sits at the top, so the card gets the room at the bottom */
+@media (max-width:1023px){
+  html body .pillBar{position:static;left:auto;right:auto;bottom:auto;order:-1;margin:2px 0 4px;max-width:none;box-shadow:0 2px 10px rgba(20,20,60,.08)}
+  html body.mapOn .pillBar{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;box-shadow:0 8px 26px rgba(20,20,60,.22)}
+}
+@media (max-width:959px){html body .dleft>#matches{display:none}}
+@media (max-width:420px){html body .pbSeg button{padding:8px 8px;font-size:12.5px}html body .pbSeg{gap:2px}}
 </style>
 </head>
 <body>
@@ -5056,6 +5066,25 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
   window.addEventListener("fa-lang",()=>{lab();stale=true;if(open){const s=sel&&sel.code;build();sel=s?items.find(i=>i.code===s)||null:null;card()}});
   MQ.addEventListener&&MQ.addEventListener("change",()=>{if(!MQ.matches)setOpen(false);tgSync()});
   lab(); tgSync(); window.__mapDbg={V,items:()=>items,flyTo:(lon,lat,K,dur)=>{fly={t0:performance.now(),dur:dur||1100,from:{clon:V.clon,clat:V.clat,K:V.K},to:{clon:lon,clat:lat,K:Math.min(V.Kmax||K,K)}}}};
+})();
+</script>
+<script>
+/* phones: Skip / Back / Save sit exactly on the bottom edge of the card photo */
+(function(){
+  const MQ=matchMedia("(max-width:959px)");
+  function place(){
+    const dr=document.querySelector(".dright"), dw=document.getElementById("deck"), act=dr&&dr.querySelector(":scope>.actions");
+    if(!dr||!dw||!act) return;
+    if(!MQ.matches){dr.style.removeProperty("--actY");return}
+    const c=[...dw.querySelectorAll(".card[data-code]")].pop(), art=c&&c.querySelector(".art"); if(!art) return;
+    const y=dw.getBoundingClientRect().top-dr.getBoundingClientRect().top+art.offsetTop+art.offsetHeight-act.offsetHeight/2;
+    dr.style.setProperty("--actY",Math.round(y)+"px");
+  }
+  const dw=document.getElementById("deck");
+  if(window.ResizeObserver&&dw) new ResizeObserver(()=>requestAnimationFrame(place)).observe(dw);
+  addEventListener("resize",place); MQ.addEventListener&&MQ.addEventListener("change",place);
+  const rd=window.renderDeck; if(typeof rd==="function") window.renderDeck=function(){const r=rd.apply(this,arguments); requestAnimationFrame(place); return r};
+  setTimeout(place,300); setTimeout(place,1500);
 })();
 </script>
 </body>
