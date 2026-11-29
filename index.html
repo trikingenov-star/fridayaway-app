@@ -1583,6 +1583,37 @@ html body .tgOfferTop{margin:0;gap:var(--sp)}
   :root{--dh:clamp(330px,calc(100vh - 242px),680px);--dh:clamp(330px,calc(100dvh - 242px),680px)}
   html body .dright>.actions{top:var(--actY,calc(var(--dh) * var(--artf) - 28px))}
 }
+
+/* ===== filter / customize sheet: same glass look and 12px rhythm ===== */
+html body .setupIn .when input,html body .setupIn .when select{background-color:var(--gl-fill);border:1px solid transparent;border-radius:14px;min-height:46px;box-shadow:none;color:var(--ink)}
+html body .setupIn .when input:focus,html body .setupIn .when select:focus,html body .setupIn textarea:focus{outline:0;border-color:color-mix(in srgb,var(--primary) 45%,transparent);background-color:rgba(255,255,255,.9)}
+html body .setupIn textarea{background:var(--gl-fill);border:1px solid transparent;box-shadow:none;border-radius:16px}
+html body .setupIn .when label,html body .setupIn .chipLbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+html body .setupIn .when label{gap:6px}
+html body .setupIn .when{gap:var(--sp)}
+html body #setupGo,html body .setupIn #setupGo{background:var(--primary);border-radius:16px;box-shadow:none}
+html body .setupInst{border:1px solid var(--gl-line);background:var(--gl-fill)}
+html body .setupTaste{background:var(--gl-fill);border-color:transparent}
+html body .setupIn .budget b{font-size:16px}
+html body .setupIn .chip,html body .setupIn #setupSlot .chip{box-shadow:none;border-color:transparent}
+html body .setupIn .chip:not([aria-pressed="true"]){background:var(--gl-fill);color:var(--ink)}
+html body .setupIn .detBtn{border:0;background:var(--gl-fill);border-radius:12px;padding:10px 14px;text-align:center;color:var(--ink);font-weight:600;font-size:14px}
+@media (min-width:1024px){
+  html body .setup{background:radial-gradient(90% 60% at 0% 0%,#EEEAFE 0%,transparent 60%),radial-gradient(80% 50% at 100% 10%,#FFE9F1 0%,transparent 55%),var(--bg)}
+  html body .setupIn #setupSlot .ask{background:var(--gl-strong);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);border:1px solid var(--gl-edge);box-shadow:var(--gl-sh);border-radius:24px;row-gap:var(--sp)}
+  html body .setupIn #setupSlot .ask .chipSet,html body .setupIn #setupSlot .ask .flyrow{gap:8px}
+}
+@media (max-width:1023px){
+  html body .setup{background:rgba(20,20,40,.32)}
+  html body .setupIn{background:var(--gl-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-top:1px solid var(--gl-edge);border-radius:28px 28px 0 0;padding-top:26px;gap:var(--sp);box-shadow:0 -12px 40px rgba(20,20,60,.18)}
+  html body .setupIn .ask{gap:var(--sp)}
+  /* section titles back on the phone sheet, mood chips wrap instead of scrolling off-screen */
+  html body .setupIn .ask>.moodSet .chipLbl,html body .setupIn .ask>.filtSet .chipLbl,html body .setupIn .ask>.flyrow .chipLbl{display:block!important;margin:0 0 6px}
+  html body .setupIn .ask>.moodSet .chips{flex-wrap:wrap!important;overflow:visible}
+  html body .setupIn .ask>.flyrow{flex-wrap:wrap;gap:6px}
+  html body .setupIn .ask>.flyrow .chipLbl{flex:0 0 100%;margin:0}
+  html body .setupIn .when input,html body .setupIn .when select{min-height:44px}
+}
 </style>
 </head>
 <body>
