@@ -1563,6 +1563,26 @@ html body .swPill{background:rgba(20,20,32,.42);-webkit-backdrop-filter:blur(14p
 html body .instOv{background:rgba(20,20,40,.32)}
 html body .instCard{background:var(--gl-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--gl-edge);box-shadow:0 20px 50px rgba(20,20,60,.18)}
 html body .acForm input{background:rgba(255,255,255,.7);border-color:var(--gl-line)}
+
+/* ===== spacing: one 12px rhythm between stacked blocks on every page ===== */
+:root{--sp:12px}
+html body main .sec{gap:var(--sp)}
+html body main .sec>*{margin-top:0;margin-bottom:0}
+html body .tgOfferTop{margin:0;gap:var(--sp)}
+@media (max-width:959px){
+  html body .dleft{row-gap:var(--sp);column-gap:8px;padding-top:var(--sp)}
+  html body .dleft>*,html body .dleft>#grpHint,html body .dleft>#mapTogIn,html body .pillBar{margin-top:0!important;margin-bottom:0!important}
+  html body .dright{margin-top:var(--sp);padding-top:0}
+  html body .deckwrap{margin-top:0}
+  html body .dleft>:empty:not(button){display:none}
+}
+/* the trip pill is a flex item at the top on phones: its old z-index (41, from when it floated at the bottom) put it above the sticky header while scrolling */
+@media (max-width:1023px){
+  html body .pillBar{z-index:auto}
+  html body.mapOn .pillBar{z-index:41}
+  :root{--dh:clamp(330px,calc(100vh - 242px),680px);--dh:clamp(330px,calc(100dvh - 242px),680px)}
+  html body .dright>.actions{top:var(--actY,calc(var(--dh) * var(--artf) - 28px))}
+}
 </style>
 </head>
 <body>
