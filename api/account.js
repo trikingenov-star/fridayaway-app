@@ -1,13 +1,14 @@
 // POST /api/account {action, ...}  ->  Fridayaway user accounts (email + password), stored in Redis.
 // actions: register {email,password} | login {email,password} | google {credential} | me {token} | logout {token}
 // GET /api/account?cfg=1 -> {google: "<Google OAuth client id>"} (empty when GOOGLE_CLIENT_ID is not set: the Google button stays hidden)
-//          save {token, saved:[{code,j}]} | alerts {token, on, b, o, a, l}
+//          save {token, saved:[{code,j}]} | alerts {token, on, b, o, a, l} | profile {token, first?, last?, birth? (YYYY-MM-DD), home? (3-letter city code)}
 const { cmd, pipe } = require("./_kv");
 const crypto = require("crypto");
 const DAY = 86400, SESS_TTL = 180 * DAY;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 const scrypt = (pw, salt) => new Promise((ok, ko) => crypto.scrypt(pw, salt, 64, (e, k) => (e ? ko(e) : ok(k.toString("hex")))));
-const pub = (u) => ({ email: u.email, saved: u.saved || [], alerts: !!u.alerts, at: u.at });
+const pub = (u) => ({ email: u.email, saved: u.saved || [], alerts: !!u.alerts, at: u.at, first: u.first || "", last: u.last || "", birth: u.birth || "", home: u.home || "" });
+const cleanName = (v) => String(v || "").replace(/[<>&"\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
 const cleanSaved = (list) => (Array.isArray(list) ? list : []).slice(0, 80)
   .map((s) => ({ code: String((s && s.code) || "").replace(/[^A-Z]/g, "").slice(0, 3), j: Math.max(0, Math.min(40, Number(s && s.j) || 0)) }))
   .filter((s) => s.code.length === 3);
@@ -92,6 +93,17 @@ module.exports = async (req, res) => {
           lang: b.l === "it" || b.l === "es" ? b.l : "en", source: "account", uid: String(b.uid || "").replace(/[^a-z0-9]/gi, "").slice(0, 32), at: Date.now(), consent: true, test: b.t === true };
         await cmd(["HSET", "subs", s.u.email, JSON.stringify(rec)]);
       } else await cmd(["HDEL", "subs", s.u.email]);
+      return res.status(200).json({ user: pub(s.u) });
+    }
+    if (action === "profile") {
+      if (b.first !== undefined) s.u.first = cleanName(b.first);
+      if (b.last !== undefined) s.u.last = cleanName(b.last);
+      if (b.birth !== undefined) {
+        const d = String(b.birth || ""), y = Number(d.slice(0, 4));
+        s.u.birth = /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)) && y >= 1920 && y <= new Date().getFullYear() ? d : "";
+      }
+      if (b.home !== undefined) s.u.home = String(b.home || "").replace(/[^A-Z]/g, "").slice(0, 3);
+      await putUser(s.u);
       return res.status(200).json({ user: pub(s.u) });
     }
     return res.status(400).json({ error: "action" });
