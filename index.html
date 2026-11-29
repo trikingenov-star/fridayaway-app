@@ -4945,7 +4945,7 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
   const _rd=window.renderDeck; window.renderDeck=function(){const r=_rd.apply(this,arguments); stale=true; if(open){try{const s=sel&&sel.code; build(); sel=s?items.find(i=>i.code===s)||null:null; card(); dirty=true; anim=false}catch(e){}} return r};
   window.addEventListener("fa-lang",()=>{lab();stale=true;if(open){const s=sel&&sel.code;build();sel=s?items.find(i=>i.code===s)||null:null;card()}});
   MQ.addEventListener&&MQ.addEventListener("change",()=>{if(!MQ.matches)setOpen(false);tgSync()});
-  lab(); tgSync(); window.__mapDbg={V,items:()=>items};
+  lab(); tgSync(); window.__mapDbg={V,items:()=>items,flyTo:(lon,lat,K,dur)=>{fly={t0:performance.now(),dur:dur||1100,from:{clon:V.clon,clat:V.clat,K:V.K},to:{clon:lon,clat:lat,K:Math.min(V.Kmax||K,K)}}}};
 })();
 </script>
 </body>
