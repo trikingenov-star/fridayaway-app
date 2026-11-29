@@ -6,7 +6,7 @@ Budget-first, swipe-to-decide weekend planner (flight + hotel).
 - `photos/` – destination photos (Unsplash)
 - `api/lm.js` – Vercel serverless function that proxies the public lastminute.com MCP server (`https://mcp.lastminute.com/mcp`) for live packages, flights and booking links. Health check: `/api/lm?test=1`.
 
-Independent concept, not affiliated with lastminute.com.
+Independent concept, affiliated with lastminute.com.
 
 
 
