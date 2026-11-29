@@ -4763,9 +4763,9 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
 #mapView.intro .mapSub,#mapView.intro .mapSearch,#mapView.intro .mapChips,#mapView.intro .mapHud,#mapView.intro .mapLeg,#mapView.intro .mapHint,#mapView.intro .mapCard,#mapView.intro #mapTog{display:none!important}
 #mapView.intro .mpin{pointer-events:none;animation:mfade .6s both}
 @keyframes mfade{from{opacity:0}}
-#mapView.intro:not(.introBack) .mapSkip{display:block;position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);pointer-events:auto;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:9px 20px;z-index:6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#mapView.intro:not(.introBack) .mapSkip{display:block;position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);pointer-events:auto;border:0;background:rgba(40,46,120,.92);color:#fff;font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:9px 20px;z-index:6}
 #mapView.introBack{z-index:219}
-#mapC{position:absolute;inset:0;width:100%;height:100%}
+#mapC,#mapB{position:absolute;inset:0;width:100%;height:100%}
 #mapPins{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .mpin{position:absolute;left:0;top:0;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;pointer-events:auto;touch-action:none;transform-origin:50% 100%;will-change:transform;cursor:pointer}
 .mpin .mc{position:relative;display:block;width:64px;height:58px;border-radius:13px;overflow:hidden;border:2px solid var(--pc);background:linear-gradient(135deg,#E8417A,#FF9F45);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 14px var(--pg)}
@@ -4816,7 +4816,7 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
 .mapCard .t small.hitn{color:#0f766e;font-weight:700}
 .mapLeg{position:absolute;left:14px;top:calc(150px + env(safe-area-inset-top,0px));z-index:3;font-size:11px;color:#b8bcf0;display:flex;align-items:center;gap:6px;pointer-events:none}
 .mapLeg u{width:90px;height:6px;border-radius:3px;background:linear-gradient(90deg,#2fd6c0,#8F7BFF,#FF5A7A)}
-.mapHint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(138px + env(safe-area-inset-bottom,0px));z-index:3;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
+.mapHint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(138px + env(safe-area-inset-bottom,0px));z-index:3;background:rgba(40,46,120,.92);color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
 .mapHint[hidden]{display:none}
 .mapCard{position:absolute;left:12px;right:12px;bottom:calc(130px + env(safe-area-inset-bottom,0px));z-index:4;max-width:440px;margin:0 auto;background:#fff;color:#1b1d3a;border-radius:20px;display:flex;gap:12px;padding:10px;box-shadow:0 14px 40px rgba(0,0,0,.45);cursor:pointer}
 .mapCard[hidden]{display:none}
@@ -4842,7 +4842,7 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
   const TGH='<button type="button" data-v="cards"></button><button type="button" data-v="map"></button>';
   const tog=document.createElement("div"); tog.id="mapTog"; tog.setAttribute("role","group"); tog.innerHTML=TGH; root.appendChild(tog);
   const togIn=document.createElement("div"); togIn.id="mapTogIn"; togIn.setAttribute("role","group"); togIn.innerHTML=TGH; const mt=$m("matches"); if(mt&&mt.parentNode) mt.parentNode.insertBefore(togIn,mt); else document.body.appendChild(togIn);
-  const cv=$m("mapC"), cx=cv.getContext("2d"), bc=document.createElement("canvas"), bx=bc.getContext("2d"), pinsEl=$m("mapPins");
+  const cv=$m("mapC"), cx=cv.getContext("2d"), bc=document.createElement("canvas"), bx=bc.getContext("2d"), pinsEl=$m("mapPins"); bc.id="mapB"; cv.parentNode.insertBefore(bc,cv);
   let introAll=false, open=false, W=0,H=0,DPR=1, LAND=null, items=[], sel=null, dirty=true, t0=0, anim=true, raf=0, stale=true;
   const V={clon:10,clat:45,K:100,Kf:60,Kmax:900}; let TB=[-20,40,30,62], O=[45.46,9.19];
   const F=2600,TILT=.78,CL=Math.cos(46*Math.PI/180),CT=Math.cos(TILT),ST=Math.sin(TILT);
@@ -4881,7 +4881,7 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
     const g=c.createRadialGradient(W/2,cyOf(),10,W/2,cyOf(),W*.8);g.addColorStop(0,"rgba(120,110,255,.18)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(0,0,W,H);
     for(let z=-2.2;z<=-.1;z+=.25){tilePath(c,z);const k=(z+2.2)/2.1;c.fillStyle=`rgb(${10+k*8|0},${14+k*12|0},${62+k*30|0})`;c.fill()}
     c.save();tilePath(c,0);c.fillStyle="#161c6e";c.fill();c.clip();
-    landP(c,"#2c3494","rgba(160,170,255,.6)",1);landP(c,null,"rgba(47,214,192,.16)",3);
+    landP(c,"#2c3494","rgba(160,170,255,.6)",1);if(!ptr.size)landP(c,null,"rgba(47,214,192,.16)",3);
     const sg=c.createRadialGradient(W/2,cyOf(),20,W/2,cyOf(),W*.75);sg.addColorStop(0,"rgba(120,110,255,.14)");sg.addColorStop(1,"rgba(0,0,0,.35)");tilePath(c,0);c.fillStyle=sg;c.fill();c.restore();
     tilePath(c,0);c.strokeStyle="rgba(180,190,255,.55)";c.lineWidth=1.5;c.stroke();
     let i=0; items.forEach(it=>{if(!it.inS)return; i++; const prog=anim?Math.min(1,Math.max(0,(T-.2-i*.05)/1.0)):1; if(prog<=0)return;
@@ -4889,16 +4889,18 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
       c.lineCap="round";c.lineJoin="round";c.beginPath();pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));
       if(dm){c.strokeStyle=`rgba(${r},${gg},${b},.07)`;c.lineWidth=1;c.stroke();return}
       const hl=on||(qOn&&it.hit); c.strokeStyle=`rgba(${r},${gg},${b},${hl?.35:.16})`;c.lineWidth=hl?9:5;c.stroke();
-      c.strokeStyle=`rgba(${r},${gg},${b},${hl?1:.75})`;c.lineWidth=hl?2.8:1.5;c.shadowColor=`rgb(${r},${gg},${b})`;c.shadowBlur=hl?16:7;c.stroke();c.shadowBlur=0});
+      c.strokeStyle=`rgba(${r},${gg},${b},${hl?1:.75})`;c.lineWidth=hl?2.8:1.5;if(hl){c.shadowColor=`rgb(${r},${gg},${b})`;c.shadowBlur=16}c.stroke();c.shadowBlur=0});
   }
   frame.fz=0;
   function frame(now){
     if(!open){raf=0;return} if(root.classList.contains('introBack')){ if(frame.fz++>1){raf=0;return} } raf=requestAnimationFrame(frame);
-    const w=innerWidth,h=innerHeight; if(w!==W||h!==H){W=w;H=h;DPR=Math.min(2,devicePixelRatio||1);cv.width=bc.width=W*DPR;cv.height=bc.height=H*DPR;dirty=true;fit(); if(root.classList.contains('intro')&&!cam) introView()}
+    const w=innerWidth,h=innerHeight; if(w!==W||h!==H){W=w;H=h;DPR=Math.min(1.5,devicePixelRatio||1);cv.width=bc.width=W*DPR;cv.height=bc.height=H*DPR;dirty=true;fit(); if(root.classList.contains('intro')&&!cam) introView()}
     const T=(now-t0)/1000; if(anim&&T>2.6){anim=false;dirty=true}
+    const intro=root.classList.contains('intro'), busy=dirty||anim||fly||intro||ptr.size>0;
+    if(!busy&&now-(frame.last||0)<32) return; frame.last=now;
     if(root.classList.contains('intro')) introTick(now,T); else if(fly) flyStep(now);
     if(dirty||anim){drawBase(T);dirty=false}
-    cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);cx.drawImage(bc,0,0,W,H);
+    cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
     // sparks along arcs
     let i=0; items.forEach(it=>{if(!it.inS||anim&&T<2||(qOn&&!it.hit))return; i++; const q=((T*.3+i*.13)%1),G=it.g,dist=Math.hypot((G[1]-O[1])*CL,G[0]-O[0]),hz=Math.max(1.2,dist*.42),p=P(O[1]+(G[1]-O[1])*q,O[0]+(G[0]-O[0])*q,hz*Math.sin(Math.PI*q));cx.fillStyle="#fff";cx.beginPath();cx.arc(p[0],p[1],it===sel?3:2,0,7);cx.fill()});
     const op=P(O[1],O[0],0),pul=(T*1.2)%1;cx.strokeStyle=`rgba(47,214,192,${1-pul})`;cx.lineWidth=2;cx.beginPath();cx.ellipse(op[0],op[1],10+pul*26,(10+pul*26)*CT,0,0,7);cx.stroke();
@@ -4906,7 +4908,9 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
     {const t="📍 "+(()=>{try{return TX(oriName())}catch(e){return oriName()}})();cx.font="800 12px Inter,system-ui";const tw=cx.measureText(t).width+14;cx.fillStyle="#2fd6c0";cx.beginPath();cx.roundRect?cx.roundRect(op[0]-tw/2,op[1]+10,tw,22,11):cx.rect(op[0]-tw/2,op[1]+10,tw,22);cx.fill();cx.fillStyle="#06211d";cx.textAlign="center";cx.fillText(t,op[0],op[1]+25)}
     // ground dots
     items.forEach(it=>{const b=P(it.g[1],it.g[0],0);cx.fillStyle=it.inS?"rgba(255,255,255,.35)":"rgba(255,255,255,.15)";cx.beginPath();cx.ellipse(b[0],b[1],5,2.5,0,0,7);cx.fill()});
-    // pins: position, scale, collisions
+    // pins: position, scale, collisions (only when something changed: 75 DOM pins every frame made the map stutter)
+    const pk=[V.clon.toFixed(4),V.clat.toFixed(4),V.K.toFixed(2),W,H,sel&&sel.code,qOn,items.length,items.reduce((n,it)=>n+(it.hit?1:0)+(it.inS?2:0),0),disc.size].join("|");
+    if(pk===frame.pk) return; frame.pk=pk;
     const zr=V.K/V.Kf, base=Math.max(.5,Math.min(1.25,.58+.22*Math.log2(zr)));
     root.classList.toggle("zin",zr>3);
     const order=items.slice().sort((a,b)=>(b===sel)-(a===sel)||(!!b.hit-!!a.hit)||(b.inS-a.inS)||(disc.has(a.code)-disc.has(b.code))||a.price-b.price), placed=[];
@@ -4915,9 +4919,9 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
       if(!off){ if(it!==sel&&((qOn&&!it.hit)||placed.some(q=>bx0<q[0]+q[2]&&bx0+bw>q[0]&&by0<q[1]+q[3]&&by0+bh>q[1]))) dot=true; else placed.push([bx0,by0,bw,bh]) }
       const el=it.el; el.style.display=off?"none":""; if(off)return;
       if(el._dot!==dot){el._dot=dot;el.classList.toggle("dot",dot)}
-      el.style.zIndex=Math.round(p[1])+(it===sel?100000:0);
-      el.style.transform=dot?`translate(${(p[0]-8).toFixed(1)}px,${(p[1]-14).toFixed(1)}px)`:`translate(${(p[0]-32).toFixed(1)}px,${(p[1]-80*sc-2).toFixed(1)}px) scale(${sc.toFixed(3)})`;
-      el.classList.toggle("sel",it===sel);
+      const zi=String(Math.round(p[1])+(it===sel?100000:0)); if(el._zi!==zi){el._zi=zi;el.style.zIndex=zi}
+      const tf=dot?`translate(${(p[0]-8).toFixed(1)}px,${(p[1]-14).toFixed(1)}px)`:`translate(${(p[0]-32).toFixed(1)}px,${(p[1]-80*sc-2).toFixed(1)}px) scale(${sc.toFixed(3)})`; if(el._tf!==tf){el._tf=tf;el.style.transform=tf}
+      const sl=it===sel; if(el._sl!==sl){el._sl=sl;el.classList.toggle("sel",sl)}
     });
   }
   /* gestures */
@@ -4928,7 +4932,7 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
     if(ptr.size===1){ if(!moved&&Math.hypot(dx,dy)<6) return; moved=true; V.clon-=dx/(V.K*CL); V.clat+=dy/(V.K*CT); ptr.set(e.pointerId,[e.clientX,e.clientY]) }
     else if(ptr.size===2){ ptr.set(e.pointerId,[e.clientX,e.clientY]); const d=dist2(); if(pd){moved=true;V.K*=d/pd} pd=d }
     clamp(); dirty=true; e.preventDefault()},{passive:false});
-  const up=e=>{ptr.delete(e.pointerId); pd=ptr.size===2?dist2():0; if(ptr.size===0) setTimeout(()=>{moved=false},0)};
+  const up=e=>{ptr.delete(e.pointerId); pd=ptr.size===2?dist2():0; if(!ptr.size) dirty=true; if(ptr.size===0) setTimeout(()=>{moved=false},0)};
   addEventListener("pointerup",up); addEventListener("pointercancel",up);
   root.addEventListener("wheel",e=>{e.preventDefault();V.K*=Math.exp(-e.deltaY*.0015);clamp();dirty=true},{passive:false});
   pinsEl.addEventListener("click",e=>{if(moved)return; const b=e.target.closest(".mpin"); if(!b)return; const it=items.find(i=>i.code===b.dataset.c); if(!it)return;
