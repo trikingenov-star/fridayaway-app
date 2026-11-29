@@ -404,7 +404,7 @@ nav [data-tab="saved"].pop svg{animation:pop .5s ease}
 .deckarea{position:relative}
 .swPill{position:absolute;left:50%;top:64px;z-index:16;transform:translate(-50%,-6px);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100% - 24px);width:max-content;text-align:center;background:rgba(17,17,32,.86);color:#fff;font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .swPill.on{opacity:1;transform:translate(-50%,0)}
-html.neg .swPill{filter:invert(1) hue-rotate(180deg)}
+
 .swh{position:absolute;top:78px;z-index:15;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.72);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.75;pointer-events:none;padding:0;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .swh svg{width:16px;height:16px}
 .swh.l{left:8px;animation:nudgeL 2.8s ease-in-out infinite}.swh.r{right:8px;animation:nudgeR 2.8s ease-in-out infinite}
@@ -1040,7 +1040,7 @@ body.v2{--r-card:28px}
 .alBtn b{display:block;font-size:14px}.alBtn small{font-size:12px;opacity:.92}
 .alBtn i{margin-left:auto;font-style:normal;font-size:22px}
 .alOn{cursor:pointer;border:0;font:inherit;width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--mint);color:var(--mint-ink);font-weight:600;font-size:13.5px}
-html.neg .alBtn{filter:invert(1) hue-rotate(180deg)}
+
 .evOv{position:fixed;inset:0;z-index:70;background:rgba(10,16,32,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:fadeIn .2s ease}
 .evOv[hidden]{display:none}
 @media (min-width:700px){.evOv{align-items:center}}
@@ -1147,14 +1147,14 @@ html.neg .alBtn{filter:invert(1) hue-rotate(180deg)}
 .goTrip{border:1px solid var(--primary);background:transparent;color:var(--primary);font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 12px;cursor:pointer;line-height:1.2}
 .goTrip:hover{background:var(--primary);color:#fff}
 /* black mode: the whole page in negative, photos kept as they are */
-html.neg{filter:invert(1) hue-rotate(180deg);background:#fff}
-html.neg img,html.neg video,html.neg svg[preserveAspectRatio="xMidYMid slice"]{filter:invert(1) hue-rotate(180deg)}
-html.neg .card{box-shadow:0 0 0 1px #8F8AA8,0 0 0 4px rgba(38,35,58,.07),0 18px 40px rgba(38,35,58,.28)}
-html.neg .card .body{border-top:1px solid #C9C5DA}
-html.neg :is(div,button,a):has(> .shade){filter:invert(1) hue-rotate(180deg)}
-html.neg :is(div,button,a):has(> .shade) img{filter:none}
-html.neg :is(.bt,.msRow button,.evPill,.meImg){filter:invert(1) hue-rotate(180deg)}
-html.neg :is(.bt,.msRow button,.meImg) img{filter:none}
+
+
+
+
+
+
+
+
 .userBtn{flex:none;position:relative;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .userBtn svg{width:17px;height:17px}
 .userBtn .uIn{display:none}
@@ -1620,6 +1620,38 @@ html body .swPill{-webkit-backdrop-filter:none;backdrop-filter:none;background:r
 @media (max-width:959px){
   html body .dright>.actions .act{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.9)}
   html body .dright>.actions .act.like{background:var(--primary)}
+}
+
+/* ===== dark theme: a real dark palette (replaces the old invert filter) ===== */
+html.neg{color-scheme:dark;
+  --bg:#0E0E14; --app:#0E0E14; --surface:#1A1A23; --ink:#F2F1F8; --muted:#A3A0B5; --line:rgba(255,255,255,.08);
+  --primary:#8577FF; --primary-ink:#FFFFFF; --primary-soft:#262245;
+  --accent:#FF9F86; --accent-ink:#FFE2DA; --star:#F5BC3A;
+  --mint:#14342A; --mint-ink:#7FE0AE; --sky:#14263B; --sky-ink:#8CC0FF; --butter:#352B12; --butter-ink:#F5D37A; --rose:#3A1C27; --rose-ink:#FF9DB4; --lilac:#24203F; --lilac-ink:#B9AEFF;
+  --good:#7FE0AE; --good-soft:#14342A; --warn:#FF9C6B; --like:#4FD08F; --nope:#FF7D95;
+  --shadow:0 6px 20px rgba(0,0,0,.45);
+  --gl:rgba(24,24,32,.72); --gl-strong:rgba(28,28,38,.88); --gl-fill:rgba(118,118,128,.22); --gl-fill2:rgba(118,118,128,.32); --gl-line:rgba(255,255,255,.08); --gl-edge:rgba(255,255,255,.09);
+  --gl-sh:0 1px 0 rgba(255,255,255,.04) inset,0 10px 28px rgba(0,0,0,.45)}
+html.neg body{background:radial-gradient(90% 60% at 0% 0%,#1D1937 0%,transparent 60%),radial-gradient(80% 50% at 100% 10%,#2A1525 0%,transparent 55%),var(--bg)}
+@media (min-width:1024px){html.neg body .setup{background:radial-gradient(90% 60% at 0% 0%,#1D1937 0%,transparent 60%),radial-gradient(80% 50% at 100% 10%,#2A1525 0%,transparent 55%),var(--bg)}}
+html.neg .app{box-shadow:none}
+/* cards: one step lighter than the page, hairline instead of a shadow halo */
+html.neg body .card,html.neg body .v2 .card{background:var(--surface);box-shadow:0 0 0 1px rgba(255,255,255,.07),0 14px 34px rgba(0,0,0,.5)}
+html.neg body .card .body{border-top:0}
+html.neg body :is(.toast,.tgDeal,.bpTop,.xpFoot button){background:#2B2843;color:var(--ink)}
+html.neg body.v2 .card .xpBtn,html.neg body .xpBtn{background:var(--rose);color:var(--rose-ink)}
+html.neg body .grpHint{background:rgba(245,211,122,.12);border-color:rgba(245,211,122,.28);color:var(--butter-ink)}
+html.neg body #mapTogIn button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:var(--ink);box-shadow:none}
+html.neg body .card .match,html.neg body .card .temp{background:rgba(18,18,26,.72);color:#fff;border-color:rgba(255,255,255,.12)}
+html.neg body .mapCard,html.neg body .bpCard,html.neg body .vChip,html.neg body .xcGo,html.neg body .svDate,html.neg body .xpBud button,html.neg body .svAct.on .svAdd{background:var(--surface);color:var(--ink)}
+html.neg body .xpBud.over{background:#3A2418}
+html.neg body .acForm input{background:var(--gl-fill);color:var(--ink);border-color:var(--gl-line)}
+html.neg body .setupIn .when input:focus,html.neg body .setupIn .when select:focus,html.neg body .setupIn textarea:focus{background-color:var(--surface)}
+@media (max-width:959px){
+  html.neg body .dright>.actions .act{background:rgba(34,34,46,.94);border-color:rgba(255,255,255,.12)}
+  html.neg body .dright>.actions .act.like{background:var(--primary);border-color:rgba(255,255,255,.2)}
+  html.neg body .dright>.actions .act.undo{color:var(--ink)}
+  html.neg body .dright>.actions .act.undo:disabled{color:rgba(255,255,255,.25)}
 }
 </style>
 </head>
