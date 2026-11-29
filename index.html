@@ -2558,7 +2558,7 @@ function fbRow(n,cls){return `<div class="fbRow ${cls}" style="--n:${n}">${'<i c
 
 /* ===== first visit: boarding pass with the cheapest weekend from where the visitor is, plus the weather ===== */
 const bpUseBoard=()=>{let g=false;try{g=sndWanted()||new URLSearchParams(location.search).get("intro")==="board"}catch(e){}return g};
-const bpL=()=>document.documentElement.lang==="it"?"it":document.documentElement.lang==="es"?"es":"en";
+const bpL=()=>{let l=""; try{l=localStorage.getItem("fa_lang")||""}catch(e){} if(!["it","en","es"].includes(l)) l=/^it\b/i.test(navigator.language||"")?"it":/^es\b/i.test(navigator.language||"")?"es":"en"; return l};
 const bpT=(en,it,es)=>({en,it,es:es||en})[bpL()];
 function bpWx(c){c=+c;return c===0?["☀️",bpT("sunny","sole","sol")]:c<=2?["🌤️",bpT("mostly sunny","poco nuvoloso","poco nuboso")]:c===3?["☁️",bpT("cloudy","nuvoloso","nublado")]:(c===45||c===48)?["🌫️",bpT("fog","nebbia","niebla")]:(c>=51&&c<=67)||(c>=80&&c<=82)?["🌧️",bpT("rain","pioggia","lluvia")]:(c>=71&&c<=77)||c===85||c===86?["❄️",bpT("snow","neve","nieve")]:c>=95?["⛈️",bpT("storm","temporale","tormenta")]:["🌥️",""]}
 async function bpFetchWx(lat,lon,day){
