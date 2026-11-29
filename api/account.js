@@ -1,5 +1,6 @@
 // POST /api/account {action, ...}  ->  Fridayaway user accounts (email + password), stored in Redis.
-// actions: register {email,password} | login {email,password} | me {token} | logout {token}
+// actions: register {email,password} | login {email,password} | google {credential} | me {token} | logout {token}
+// GET /api/account?cfg=1 -> {google: "<Google OAuth client id>"} (empty when GOOGLE_CLIENT_ID is not set: the Google button stays hidden)
 //          save {token, saved:[{code,j}]} | alerts {token, on, b, o, a, l}
 const { cmd, pipe } = require("./_kv");
 const crypto = require("crypto");
@@ -20,12 +21,40 @@ async function fromToken(token) {
   const u = await getUser(email); return u ? { u, t } : null;
 }
 
+const GID = process.env.GOOGLE_CLIENT_ID || "";
+// Google Identity Services ID token -> verified email (checked by Google's tokeninfo endpoint)
+async function googleEmail(cred) {
+  if (!GID || !cred || String(cred).length > 4096) return null;
+  const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(cred));
+  if (!r.ok) return null;
+  const j = await r.json().catch(() => ({}));
+  const okIss = j.iss === "accounts.google.com" || j.iss === "https://accounts.google.com";
+  if (j.aud !== GID || !okIss || String(j.email_verified) !== "true" || !(Number(j.exp) * 1000 > Date.now())) return null;
+  const email = String(j.email || "").trim().toLowerCase().slice(0, 120);
+  return EMAIL_RE.test(email) ? email : null;
+}
+
 module.exports = async (req, res) => {
   res.setHeader("cache-control", "no-store");
+  if (req.method === "GET") return res.status(200).json({ google: GID });
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   let b = req.body; if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b || {};
   const action = String(b.action || "");
   try {
+    if (action === "google") {
+      const email = await googleEmail(b.credential);
+      if (!email) return res.status(401).json({ error: "google" });
+      let u = await getUser(email);
+      if (!u) {
+        u = { email, google: true, at: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) };
+        await cmd(["SET", "acct:" + email, JSON.stringify(u), "NX"]); u = (await getUser(email)) || u;
+        await cmd(["SADD", "accts", email]);
+      } else {
+        const add = cleanSaved(b.saved).filter((s) => !(u.saved || []).some((x) => x.code === s.code));
+        if (add.length || !u.google) { u.google = true; u.saved = (u.saved || []).concat(add).slice(0, 80); await putUser(u); }
+      }
+      return res.status(200).json({ token: await newSession(email), user: pub(u) });
+    }
     if (action === "register" || action === "login") {
       const email = String(b.email || "").trim().toLowerCase().slice(0, 120), pw = String(b.password || "");
       if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "email" });
@@ -42,6 +71,7 @@ module.exports = async (req, res) => {
         if (!ok) return res.status(409).json({ error: "exists" });
         await cmd(["SADD", "accts", email]);
       } else {
+        if (u && !u.hash) return res.status(401).json({ error: "google" }); // profile made with Google: no password
         const good = u && crypto.timingSafeEqual(Buffer.from(await scrypt(pw, u.salt), "hex"), Buffer.from(u.hash, "hex"));
         if (!good) { await pipe([["INCR", "fail:" + email], ["EXPIRE", "fail:" + email, 900]]); return res.status(401).json({ error: u ? "wrong" : "nouser" }); }
         // saves made before logging in on this device are merged into the account
@@ -59,7 +89,7 @@ module.exports = async (req, res) => {
       s.u.alerts = !!b.on; await putUser(s.u);
       if (s.u.alerts) {
         const rec = { email: s.u.email, budget: Math.max(0, Math.min(5000, Number(b.b) || 0)), origin: String(b.o || "MIL").replace(/[^A-Z]/g, "").slice(0, 3), adults: Math.max(1, Math.min(4, Number(b.a) || 1)),
-          lang: b.l === "it" ? "it" : "en", source: "account", uid: String(b.uid || "").replace(/[^a-z0-9]/gi, "").slice(0, 32), at: Date.now(), consent: true, test: b.t === true };
+          lang: b.l === "it" || b.l === "es" ? b.l : "en", source: "account", uid: String(b.uid || "").replace(/[^a-z0-9]/gi, "").slice(0, 32), at: Date.now(), consent: true, test: b.t === true };
         await cmd(["HSET", "subs", s.u.email, JSON.stringify(rec)]);
       } else await cmd(["HDEL", "subs", s.u.email]);
       return res.status(200).json({ user: pub(s.u) });
