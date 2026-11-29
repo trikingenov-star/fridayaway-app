@@ -2945,7 +2945,7 @@ function bpGo(el){
     const mapP=new Promise(r=>{const t=setTimeout(r,9000); try{ if(window.faMapIntro) window.faMapIntro(best.code,()=>{clearTimeout(t);r()}); else {clearTimeout(t);r()} }catch(e){clearTimeout(t);r()} });
     const [w1,w2]=await Promise.all([bpFetchWx(og[0],og[1],""),dg?bpFetchWx(dg[0],dg[1],sat):null]);
     await mapP;
-    if(!FS.el) return; el.classList.add("bpOver");
+    if(!FS.el) return; if(document.querySelector("#mapView.introBack")) el.classList.add("bpOver"); /* see-through only when the map is behind it (phones); on desktop the app behind would show through */
     let city=best.city; try{if(bpL()==="it") city=I18N.tr(city)}catch(e){}
     const oc=bpL()==="it"?a[2]:a[3], ad=Math.max(1,+S.trip.adults||1);
     const wx=(w1&&w2)?`<div class="bpWx"><span>${oc} ${w1.t}° ${bpWx(w1.c)[0]}</span><span>→</span><span>${esc_(city)} ${w2.t}° ${bpWx(w2.c)[0]}</span></div>`:"";
