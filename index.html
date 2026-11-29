@@ -1667,6 +1667,35 @@ html.neg body .setupIn .when input:focus,html.neg body .setupIn .when select:foc
 .grpHint .ghN svg{width:13px;height:13px;flex:none}
 /* very narrow phones: Cards|Map shows icons only, so the offer chip keeps "See offer" */
 @media (max-width:379px){html body .dleft>#mapTogIn button{font-size:0;gap:0;padding:7px 10px}}
+
+/* intro screens + onboarding steps */
+.bp .bpSl{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(360px,100%);animation:bpIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes bpIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.bp .bpArt{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.bp .bpArt>b{font-size:22px;opacity:.6;font-weight:700}
+.bp .bpTile{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.bp .bpHow{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;width:100%;text-align:left}
+.bp .bpHow li{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.bp .bpHow li>span{font-size:24px;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.12)}
+.bp .bpHow b{display:block;font-size:16px}
+.bp .bpHow small{display:block;font-size:13.5px;opacity:.75;margin-top:2px}
+.bp .bpDots{display:flex;gap:6px;margin:6px 0 2px}
+.bp .bpDots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.3);transition:width .25s,background .25s}
+.bp .bpDots i.on{width:22px;background:#fff}
+.obCard{text-align:left}
+.obCard h3,.obCard .alSub{text-align:left}
+.obBar{display:flex;gap:6px;margin:2px 34px 0 0}
+.obBar i{flex:1;height:4px;border-radius:99px;background:var(--gl-fill,rgba(0,0,0,.08))}
+.obBar i.on{background:var(--primary)}
+.obN{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.obForm input[type=date]{min-height:46px;width:100%;-webkit-appearance:none;appearance:none;text-align:left}
+.obChips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:min(42vh,300px);overflow:auto;padding:2px}
+.obChip{border:1px solid var(--gl-line,var(--line));background:var(--gl-fill,var(--app));color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:10px 8px;border-radius:12px;cursor:pointer}
+.obChip[aria-checked=true]{background:var(--primary);border-color:var(--primary);color:#fff}
+.obNav{display:flex;justify-content:space-between;align-items:center}
+.obNav .obSkip{margin-left:auto}
+.pfOb{background:color-mix(in srgb,var(--primary) 9%,transparent);border-radius:14px}
+@media (prefers-reduced-motion:reduce){.bp .bpSl{animation:none}}
 </style>
 </head>
 <body>
@@ -2867,10 +2896,36 @@ function bpSwipe(el,best,price){
     else{card.style.transition="transform .25s";card.style.transform="";yes.style.opacity=no.style.opacity=0;setTimeout(()=>{card.style.transition=""},260)}};
   card.addEventListener("pointerup",up); card.addEventListener("pointercancel",up);
 }
+/* first visit without a profile: 3 short screens (who we are · how it works · enjoy), then the boarding pass */
+function bpMember(){try{return !!localStorage.getItem("fa_tok")}catch(e){return false}} /* AC is declared later in this script */
+function bpDots(i){return `<div class="bpDots" aria-hidden="true">${[0,1,2].map(j=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>`}
+function bpSlide(el,i){
+  const nx=`<button class="bpBtn" data-next>${bpT("Next","Avanti","Siguiente")}</button><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
+  if(i===0) el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl">
+      <div class="bpArt"><span class="bpTile">✈️</span><b>+</b><span class="bpTile">🏨</span><b>=</b><span class="bpTile">🎉</span></div>
+      <h1>${bpT("Hi, we're Fridayaway 👋","Ciao, siamo Fridayaway 👋","Hola, somos Fridayaway 👋")}</h1>
+      <p>${bpT("We find the cheapest flight + hotel weekends from your city. No searching, you just pick.","Troviamo i weekend volo + hotel più convenienti dalla tua città. Niente ricerche, scegli e basta.","Encontramos las escapadas de vuelo + hotel más baratas desde tu ciudad. Sin buscar, solo eliges.")}</p></div>${bpDots(0)}${nx}`;
+  else if(i===1) el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl">
+      <h1>${bpT("How it works","Come funziona","Cómo funciona")}</h1>
+      <ol class="bpHow">
+        <li><span>👉</span><div><b>${bpT("Swipe the weekends","Scorri i weekend","Desliza las escapadas")}</b><small>${bpT("Right to save, left to skip","A destra salvi, a sinistra salti","A la derecha guardas, a la izquierda saltas")}</small></div></li>
+        <li><span>❤️</span><div><b>${bpT("Keep your favourites","Tieni i preferiti","Guarda tus favoritas")}</b><small>${bpT("They wait for you in Saved","Ti aspettano in Salvati","Te esperan en Guardados")}</small></div></li>
+        <li><span>🎟️</span><div><b>${bpT("Book in 3 steps","Prenota in 3 passi","Reserva en 3 pasos")}</b><small>${bpT("Flight, hotel, done","Volo, hotel, fatto","Vuelo, hotel, listo")}</small></div></li>
+      </ol></div>${bpDots(1)}${nx}`;
+  else return bpGo(el);
+  el.querySelector("[data-skip]").onclick=()=>{try{trk("intro_skip",{at:i})}catch(e){} bpDone(el,null)};
+  el.querySelector("[data-next]").onclick=()=>bpSlide(el,i+1);
+  try{trk("intro_slide",{i})}catch(e){}
+}
 function bpStart(){
   if(FS.el) return; const el=document.createElement("div"); el.className="bp notr"; el.setAttribute("translate","no"); FS.el=el; FS.t0=Date.now();
-  el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><h1>${bpT("Your next weekend starts here","Il tuo prossimo weekend parte da qui","Tu próximo fin de semana empieza aquí")}</h1><p>${bpT("I look for the best flight + hotel deal from near you.","Cerco il volo + hotel più conveniente da vicino a te.","Busco el vuelo + hotel más barato cerca de ti.")}</p><button class="bpBtn" data-go>${bpT("Find my weekend","Trova il mio weekend","Encuentra mi fin de semana")}</button><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
-  document.body.appendChild(el);
+  document.body.appendChild(el); el.dataset.sl="1";
+  let x0=null; el.addEventListener("pointerdown",e=>{x0=el.querySelector("[data-next]")?e.clientX:null},{passive:true});
+  el.addEventListener("pointerup",e=>{if(x0==null)return; const dx=e.clientX-x0; x0=null; const n=el.querySelector("[data-next]"); if(n&&dx<-60) n.click()},{passive:true});
+  if(bpMember()) bpGo(el); else bpSlide(el,0);
+}
+function bpGo(el){
+  el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl"><div class="bpArt"><span class="bpTile">🥂</span></div><h1>${bpT("Your next weekend starts here","Il tuo prossimo weekend parte da qui","Tu próximo fin de semana empieza aquí")}</h1><p>${bpT("I look for the best flight + hotel deal from near you. Enjoy!","Cerco il volo + hotel più conveniente da vicino a te. Buon divertimento!","Busco el vuelo + hotel más barato cerca de ti. ¡Disfruta!")}</p></div>${bpMember()?"":bpDots(2)}<button class="bpBtn" data-go>${bpT("Find my weekend","Trova il mio weekend","Encuentra mi fin de semana")}</button><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
   el.querySelector("[data-skip]").onclick=()=>bpDone(el,null);
   el.querySelector("[data-go]").onclick=async()=>{
     el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSpin"></div><p>${bpT("Looking for your weekend…","Cerco il tuo weekend…","Buscando tu fin de semana…")}</p><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
@@ -3043,6 +3098,8 @@ function fling(card,dir){
   if(!card||card.classList.contains("flying")) return;
   if(S.cover==="on"){const cv=card.querySelector(".cover"); if(cv){revealCover(card,cv,false,0);return}}
   const code=card.dataset.code;
+  /* the 2nd card: ask for the email while it flies away, not after */
+  if((S.swipes||0)===1&&!S.together.on&&!(typeof AC!=="undefined"&&AC.tok&&AC.user)) try{signupMaybe("second_swipe")}catch(e){}
   card.querySelector(dir>0?".stamp.like":".stamp.nope").style.opacity=1;
   const toSaved=dir>0&&!S.together.on;
   const target=dir<0?$("bin"):toSaved?document.querySelector('nav [data-tab="saved"]'):null;
@@ -4526,7 +4583,7 @@ try{AC.tok=localStorage.getItem("fa_tok")||"";AC.user=JSON.parse(localStorage.ge
 const acT=(it,en)=>isIT()?it:en;
 async function acApi(body){const r=await fetch("/api/account",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j};}
 function acStore(){try{if(AC.tok){localStorage.setItem("fa_tok",AC.tok);localStorage.setItem("fa_user",JSON.stringify(AC.user))}else{localStorage.removeItem("fa_tok");localStorage.removeItem("fa_user")}}catch(e){}}
-function acBtn(){document.querySelectorAll(".userBtn").forEach(b=>{const on=!!(AC.tok&&AC.user);b.classList.toggle("on",on);b.querySelector(".uIn").textContent=on?AC.user.email[0].toUpperCase():"";b.setAttribute("aria-label",on?acT("Il tuo profilo","Your profile"):acT("Accedi o registrati","Sign in or sign up"))})}
+function acBtn(){document.querySelectorAll(".userBtn").forEach(b=>{const on=!!(AC.tok&&AC.user);b.classList.toggle("on",on);b.querySelector(".uIn").textContent=on?((AC.user.first||AC.user.email)[0]||"").toUpperCase():"";b.setAttribute("aria-label",on?acT("Il tuo profilo","Your profile"):acT("Accedi o registrati","Sign in or sign up"))})}
 function acMerge(){ // account saves whose destination is in the current results join the Saved list
   if(!AC.pend.length||typeof DATA==="undefined"||!DATA.length) return;
   const keep=[];let added=0;
@@ -4578,7 +4635,7 @@ function acRender(mode){
       AC.busy=true;bt.disabled=true;bt.textContent="…";er.hidden=true;
       const r=await acApi({action:reg?"register":"login",email:em,password:pw,saved:S.saved,g:CAMP}).catch(()=>({ok:false,j:{}}));
       AC.busy=false;bt.disabled=false;bt.textContent=lbl;
-      if(r.ok){acSignedIn(r.j);trk("account",{a:reg?"register":"login"});o.hidden=true;toast(reg?acT("Profilo creato 🎉","Profile created 🎉"):acT("Bentornato!","Welcome back!"));return}
+      if(r.ok){acSignedIn(r.j);trk("account",{a:reg?"register":"login"});o.hidden=true;if(reg) obMaybe(); else toast(acT("Bentornato!","Welcome back!"));return}
       const c=r.j&&r.j.error;
       err(c==="exists"?acT("Esiste già un profilo con questa email: accedi.","There is already a profile with this email: sign in."):c==="nouser"?acT("Nessun profilo con questa email: registrati.","No profile with this email: sign up."):c==="wrong"?acT("Password sbagliata.","Wrong password."):c==="wait"?acT("Troppi tentativi, riprova tra 15 minuti.","Too many attempts, try again in 15 minutes."):c==="google"?acT("Questo profilo usa Google: continua con Google.","This profile uses Google: continue with Google."):acT("Qualcosa è andato storto, riprova.","Something went wrong, try again."));
     };
@@ -4603,7 +4660,7 @@ async function gisMount(wrap,done){
     const r=await acApi({action:"google",credential:resp.credential,saved:S.saved,g:CAMP}).catch(()=>({ok:false}));
     if(!r.ok){toast(L3("Google sign-in failed, try again.","Accesso con Google non riuscito, riprova.","No se pudo entrar con Google, inténtalo de nuevo."));return}
     acSignedIn(r.j); trk("account",{a:"google"}); done&&done();
-    toast(L3("Your saved weekends are now kept in your profile 🎉","I tuoi weekend salvati ora restano nel tuo profilo 🎉","Tus fines de semana guardados ahora se quedan en tu perfil 🎉"));
+    if(obNeed()) obMaybe(); else toast(L3("Your saved weekends are now kept in your profile 🎉","I tuoi weekend salvati ora restano nel tuo profilo 🎉","Tus fines de semana guardados ahora se quedan en tu perfil 🎉"));
   }});
   google.accounts.id.renderButton(box,{type:"standard",theme:"outline",size:"large",shape:"pill",text:"continue_with",width:Math.min(360,Math.max(220,box.clientWidth||300)),locale:document.documentElement.lang||"en"});
   wrap.hidden=false;
@@ -4613,14 +4670,68 @@ async function gisMount(wrap,done){
 function signupMaybe(src){
   if(AC.tok&&AC.user) return; let seen=false; try{seen=!!localStorage.getItem("fa_su_seen")}catch(e){} if(seen) return;
   try{localStorage.setItem("fa_su_seen","1")}catch(e){}
-  setTimeout(()=>{ const ac=$("acOv"); if($("setup").hidden&&$("layer").innerHTML===""&&!(ac&&!ac.hidden)) signupOpen(src); },650);
+  setTimeout(()=>{ const ac=$("acOv"); if($("setup").hidden&&$("layer").innerHTML===""&&!(ac&&!ac.hidden)) signupOpen(src); },220);
 }
+function suOvEl(){let o=$("suOv"); if(!o){o=document.createElement("div");o.id="suOv";o.className="instOv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.addEventListener("click",e=>{if(e.target===o){if(o.dataset.ob)obEnd("backdrop");else signupClose("backdrop")}});document.body.appendChild(o);} return o}
 function signupOpen(src){
   window.__popAt=Date.now();
-  let o=$("suOv"); if(!o){o=document.createElement("div");o.id="suOv";o.className="instOv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.addEventListener("click",e=>{if(e.target===o)signupClose("backdrop")});document.body.appendChild(o);}
-  o.hidden=false; suEmail(o,""); trk("signup_shown",{src});
+  const o=suOvEl(); delete o.dataset.ob; o.hidden=false; suEmail(o,""); trk("signup_shown",{src});
 }
 function signupClose(how){const o=$("suOv"); if(!o||o.hidden) return; o.hidden=true; trk("signup_close",{how});}
+
+/* ===== right after a new profile: name, surname, birthday, home airport. One question per screen, each can be skipped ===== */
+const OB={v:{}};
+function obNeed(){const u=(AC&&AC.user)||{}; return !!(AC.tok&&AC.user)&&!(u.first&&u.last&&u.birth&&u.home)}
+function obMaybe(){let done=false; try{done=!!localStorage.getItem("fa_ob_done")}catch(e){} if(!done&&obNeed()) setTimeout(()=>obStart("signup"),350)}
+function obStart(src){
+  if(!obNeed()) return; const u=AC.user, o=suOvEl(); o.dataset.ob="1";
+  OB.v={first:u.first||"",last:u.last||"",birth:u.birth||"",home:u.home||""}; OB.src=src;
+  const order=["first","last","birth","home"]; OB.steps=order.filter(k=>!u[k]); if(!OB.steps.length) return;
+  o.hidden=false; obStep(o,0); trk("ob_shown",{src,n:OB.steps.length});
+}
+function obAirport(c){const a=AIRP[c]; return a?L3(a[3],a[2],a[3]):(ORIGINS[c]||c)}
+function obStep(o,i){
+  const k=OB.steps[i], n=OB.steps.length, last=i===n-1, v=String(OB.v[k]||"").replace(/[<>&"]/g,"");
+  const max=new Date(Date.now()-13*365.25*864e5).toISOString().slice(0,10);
+  const Q={
+    first:[L3("What's your first name?","Come ti chiami?","¿Cómo te llamas?"),L3("So we know what to call you.","Così sappiamo come chiamarti.","Así sabemos cómo llamarte."),
+      `<input id="obIn" type="text" value="${v}" autocomplete="given-name" autocapitalize="words" maxlength="40" placeholder="${L3("First name","Nome","Nombre")}">`],
+    last:[L3("And your last name?","E il cognome?","¿Y tu apellido?"),L3("Only shown on your profile.","Si vede solo nel tuo profilo.","Solo se ve en tu perfil."),
+      `<input id="obIn" type="text" value="${v}" autocomplete="family-name" autocapitalize="words" maxlength="40" placeholder="${L3("Last name","Cognome","Apellido")}">`],
+    birth:[L3("When's your birthday?","Quando è il tuo compleanno?","¿Cuándo es tu cumpleaños?"),L3("Kept private, never shown to others.","Resta privato, non lo vede nessuno.","Es privado, nadie más lo ve."),
+      `<input id="obIn" type="date" value="${v}" autocomplete="bday" min="1920-01-01" max="${max}">`],
+    home:[L3("Where do you usually fly from?","Da dove parti di solito?","¿Desde dónde sueles volar?"),L3("Your weekends will start from this airport. You can change it any time.","I tuoi weekend partiranno da questo aeroporto. Puoi cambiarlo quando vuoi.","Tus escapadas saldrán de este aeropuerto. Puedes cambiarlo cuando quieras."),
+      `<div class="obChips" role="radiogroup">${Object.keys(ORIGINS).map(c=>`<button type="button" class="obChip" role="radio" data-o="${c}" aria-checked="${c===(OB.v.home||ORI())}">${obAirport(c)}</button>`).join("")}</div>`]
+  }[k];
+  o.innerHTML=`<div class="instCard alCard suCard obCard notr" translate="no"><button class="instX" aria-label="Close">✕</button>
+    <div class="obBar" aria-hidden="true">${OB.steps.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div>
+    <small class="obN">${i+1} / ${n}</small>
+    <h3>${Q[0]}</h3><p class="alSub">${Q[1]}</p>
+    <form class="acForm obForm" novalidate>${Q[2]}<button class="btn" type="submit">${last?L3("Done","Fatto","Listo"):L3("Continue","Continua","Continuar")}</button></form>
+    <div class="obNav"><button type="button" class="suLater obBack"${i?"":" hidden"}>‹ ${L3("Back","Indietro","Atrás")}</button><button type="button" class="suLater obSkip">${L3("Skip","Salta","Saltar")}</button></div></div>`;
+  const inp=$("obIn"), read=()=>{ if(k==="home") return; const x=(inp.value||"").trim().slice(0,40); if(k==="birth"){ if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&x>="1920-01-01"&&x<=max) OB.v.birth=x; } else OB.v[k]=x; };
+  o.querySelectorAll(".obChip").forEach(b=>b.onclick=()=>{OB.v.home=b.dataset.o; o.querySelectorAll(".obChip").forEach(x=>x.setAttribute("aria-checked",String(x===b)))});
+  const next=()=>{ if(last) obEnd("done"); else obStep(o,i+1) };
+  o.querySelector("form").onsubmit=e=>{e.preventDefault(); read(); if(k==="home"&&!OB.v.home) OB.v.home=ORI(); trk("ob_step",{k,v:k==="home"?OB.v.home:!!OB.v[k]}); next()};
+  o.querySelector(".obSkip").onclick=()=>{ OB.v[k]=(AC.user&&AC.user[k])||""; trk("ob_skip",{k}); next() };
+  o.querySelector(".obBack").onclick=()=>{read(); obStep(o,i-1)};
+  o.querySelector(".instX").onclick=()=>{read(); obEnd("x")};
+  if(inp) setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},250);
+}
+async function obEnd(how){
+  const o=$("suOv"); if(o){o.hidden=true; delete o.dataset.ob}
+  try{localStorage.setItem("fa_ob_done","1")}catch(e){} trk("ob_end",{how});
+  const u=AC.user||{}, v=OB.v||{}, body={action:"profile",token:AC.tok};
+  ["first","last","birth","home"].forEach(k=>{ if(v[k]&&v[k]!==u[k]) body[k]=v[k] });
+  if(how!=="done"&&how!=="x"&&Object.keys(body).length<=2) return;
+  if(Object.keys(body).length>2){
+    const r=await acApi(body).catch(()=>({ok:false}));
+    if(r.ok&&r.j&&r.j.user){AC.user=r.j.user; acStore(); acBtn(); try{const pp=document.querySelector('main[data-s="profile"]'); if(pp&&!pp.hidden) renderProfile()}catch(e){}}
+    else return toast(L3("Couldn't save your details, try again from your profile.","Non siamo riusciti a salvare i dati, riprova dal profilo.","No pudimos guardar tus datos, inténtalo desde tu perfil."));
+  }
+  if(body.home&&body.home!==ORI()) try{setOriginAuto(body.home,true)}catch(e){}
+  if(how==="done") toast(v.first?L3(`All set, ${v.first} 🎉`,`Tutto pronto, ${v.first} 🎉`,`Todo listo, ${v.first} 🎉`):L3("All set 🎉","Tutto pronto 🎉","Todo listo 🎉"));
+}
 function suHead(){const n=S.saved.length; return `<button class="instX" aria-label="Close">✕</button><div class="alIco" aria-hidden="true">❤️</div>
   <h3>${L3("Keep your saved weekends","Tieni i tuoi weekend salvati","Guarda tus fines de semana")}</h3>
   <p class="alSub">${n?L3(`You have ${n} saved. Create a free profile so they stay on every device.`,`Ne hai ${n} salvati. Crea un profilo gratis per ritrovarli su ogni dispositivo.`,`Tienes ${n} guardados. Crea un perfil gratis para tenerlos en todos tus dispositivos.`):L3("Create a free profile so your saves stay on every device.","Crea un profilo gratis per ritrovare i salvati su ogni dispositivo.","Crea un perfil gratis para tener tus guardados en todos tus dispositivos.")}</p>`}
@@ -4657,7 +4768,7 @@ function suPass(o,em,mode){
     const r=await acApi({action:reg?"register":"login",email:em,password:pw,saved:S.saved,g:CAMP}).catch(()=>({ok:false,j:{}}));
     AC.busy=false; bt.disabled=false; bt.textContent=lbl;
     if(r.ok){ acSignedIn(r.j); trk("account",{a:reg?"register":"login",src:"signup_prompt"}); o.hidden=true;
-      toast(L3("Profile ready: your saved weekends are kept 🎉","Profilo pronto: i weekend salvati restano tuoi 🎉","Perfil listo: tus fines de semana guardados se quedan 🎉")); return }
+      if(reg) obMaybe(); else toast(L3("Welcome back!","Bentornato!","¡Bienvenido de nuevo!")); return }
     const c=r.j&&r.j.error;
     if(c==="exists"){ suPass(o,em,"login"); return }
     err(c==="wrong"?L3("Wrong password.","Password sbagliata.","Contraseña incorrecta."):c==="google"?L3("This profile uses Google: continue with Google.","Questo profilo usa Google: continua con Google.","Este perfil usa Google: continúa con Google."):c==="wait"?L3("Too many attempts, try again in 15 minutes.","Troppi tentativi, riprova tra 15 minuti.","Demasiados intentos, vuelve a intentarlo en 15 minutos."):L3("Something went wrong, try again.","Qualcosa è andato storto, riprova.","Algo salió mal, inténtalo de nuevo."));
@@ -4797,12 +4908,13 @@ function level(n){return n>=5?L3("Friday Getaway Expert","Esperto di fughe del v
 /* profile page */
 const AVS=["🦊","🐼","🐙","🦁","🐧","🐢","🦄","🐸"];
 function avHTML(){const img=lsGet("fa_avimg",""); if(img) return `<img src="${img}" alt="">`;
-  if(PROF.av) return PROF.av; if(typeof AC!=="undefined"&&AC.user&&AC.user.email) return esc_(AC.user.email[0].toUpperCase()); return "🙂";}
+  if(PROF.av) return PROF.av; if(typeof AC!=="undefined"&&AC.user&&AC.user.email) return esc_((AC.user.first||AC.user.email)[0].toUpperCase()); return "🙂";}
 function openProfile(){ const st=$("setup"); if(st&&!st.hidden){const x=$("setupX"); if(x) x.click();} showTab("profile"); try{trk("profile_open",{tags:PROF.tags.length,s:WK.s})}catch(e){} }
 function renderProfile(){
   const el=$("profPage"); if(!el) return;
   const signed=typeof AC!=="undefined"&&AC.tok&&AC.user, B=badges(), got=B.filter(b=>b.on).length;
-  const name=signed?esc_(AC.user.email.split("@")[0]):L3("Guest","Ospite","Invitado");
+  const name=signed?esc_(AC.user.first?(AC.user.first+" "+(AC.user.last||"")).trim():AC.user.email.split("@")[0]):L3("Guest","Ospite","Invitado");
+  const obRow=signed&&obNeed()?`<button class="pfRow pfOb" data-ob="1"><span><b>${L3("Complete your profile","Completa il profilo","Completa tu perfil")}</b><small>${L3("Name, birthday and home airport","Nome, compleanno e aeroporto di partenza","Nombre, cumpleaños y aeropuerto de salida")}</small></span><i>${L3("Add ›","Aggiungi ›","Añadir ›")}</i></button>`:"";
   const sv=(S.saved||[]).length+((typeof AC!=="undefined"&&AC.pend)?AC.pend.length:0), al=(typeof alertDone==="function"&&alertDone())||(signed&&AC.user.alerts);
   const wkRow=Array.from({length:8},(_,i)=>{const w=WK.w-7+i; return `<i class="${(WK.h||[]).includes(w)?"on":""}" title="${L3("week","settimana","semana")}"></i>`}).join("");
   el.innerHTML=`
@@ -4819,7 +4931,7 @@ function renderProfile(){
     <section class="pfCard"><h3>${L3("Your interests","I tuoi interessi","Tus intereses")}</h3>
       <p>${L3("Pick what you like: destinations and things to do that match come first, and each card tells you why.","Scegli cosa ti piace: mete e cose da fare in linea con i tuoi gusti vengono prima, e ogni carta ti dice perché.","Elige lo que te gusta: los destinos y planes que encajan salen primero, y cada carta te dice por qué.")}</p>
       <div class="pfTags">${INTR.map(i=>`<button class="ichip" data-int="${i.k}" aria-pressed="${PROF.tags.includes(i.k)}">${L3(i.en,i.it,i.es)}</button>`).join("")}</div></section>
-    <section class="pfCard">
+    <section class="pfCard">${obRow}
       <button class="pfRow" data-go="saved"><span><b>${L3("Saved weekends","Weekend salvati","Fines de semana guardados")}</b><small>${sv} ${sv===1?L3("weekend","weekend","escapada"):L3("weekends","weekend","escapadas")}</small></span><i>${L3("Open ›","Apri ›","Abrir ›")}</i></button>
       <button class="pfRow" data-acc="1"><span><b>${L3("The 3 best weekends every Thursday","I 3 migliori weekend ogni giovedì","Los 3 mejores fines de semana cada jueves")}</b><small>${al?L3("On","Attivo","Activado"):signed?L3("Off","Spento","Desactivado"):L3("Sign in to turn it on","Accedi per attivarlo","Inicia sesión para activarlo")}</small></span><i>${signed?L3("Manage ›","Gestisci ›","Gestionar ›"):L3("Sign in ›","Accedi ›","Entrar ›")}</i></button>
       <button class="pfRow" data-acc="1"><span><b>${L3("Account","Account","Cuenta")}</b><small>${signed?esc_(AC.user.email):L3("Keep saved weekends on every device","Tieni i weekend salvati su tutti i dispositivi","Guarda tus escapadas en todos tus dispositivos")}</small></span><i>${signed?L3("Manage ›","Gestisci ›","Gestionar ›"):L3("Sign in ›","Accedi ›","Entrar ›")}</i></button>
@@ -4836,6 +4948,7 @@ function renderProfile(){
     lsSet("fa_prof",PROF); b.setAttribute("aria-pressed",String(i<0)); resortTaste(); try{renderDeck()}catch(e){} syncTasteRow(); try{trk("profile_tag",{k,on:i<0,n:PROF.tags.length})}catch(e){}});
   el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
   el.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>acOpen());
+  el.querySelectorAll("[data-ob]").forEach(b=>b.onclick=()=>obStart("profile"));
 }
 /* header button shows the avatar once one is chosen */
 function syncUserBtns(){const img=lsGet("fa_avimg",""); document.querySelectorAll(".userBtn").forEach(b=>{let x=b.querySelector(".uAv"); if(!img&&!PROF.av){if(x) x.remove(); b.classList.remove("hasAv"); return}
