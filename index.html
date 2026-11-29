@@ -1449,8 +1449,6 @@ main[data-s="profile"]>.sec{max-width:720px;margin-left:auto;margin-right:auto}
 @media (max-width:389px){.dleft>#grpHint span:last-child{display:none}}
 /* 2: map on desktop: keep the header and tabs visible above it */
 @media (min-width:1024px){
-  html body #mapView{top:72px}
-  html body #mapTog{top:14px;right:24px}
   html body .mapCard{bottom:32px}
   html body .mapHint{bottom:140px}
 }
@@ -1613,6 +1611,15 @@ html body .setupIn .detBtn{border:0;background:var(--gl-fill);border-radius:12px
   html body .setupIn .ask>.flyrow{flex-wrap:wrap;gap:6px}
   html body .setupIn .ask>.flyrow .chipLbl{flex:0 0 100%;margin:0}
   html body .setupIn .when input,html body .setupIn .when select{min-height:44px}
+}
+
+/* perf: no backdrop blur on things that move or sit over moving content (card badges, swipe hint, round Skip/Back/Save);
+   blur there was re-rendered every frame of a swipe (~2.7x compositor cost). Static chrome (header, tab bar, pill, sheets) keeps it. */
+html body .card .match,html body .card .temp{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.86)}
+html body .swPill{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(20,20,32,.62)}
+@media (max-width:959px){
+  html body .dright>.actions .act{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.9)}
+  html body .dright>.actions .act.like{background:var(--primary)}
 }
 </style>
 </head>
@@ -5062,7 +5069,8 @@ body.mapOn .mapCard{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   const F=2600,TILT=.78,CL=Math.cos(46*Math.PI/180),CT=Math.cos(TILT),ST=Math.sin(TILT);
   let pmin=0,pmax=1;
   const isIn=()=>root.classList.contains('intro'), viewH=()=>Math.max(200,isIn()?H-170:H-300), cyOf=()=>isIn()?(H-170)*.5+34:(H-24)/2;
-  function P(lon,lat,z){const X=(lon-V.clon)*CL,Y=lat-V.clat,Z=z||0;const sy=-(Y*CT+Z*ST),d=Y*ST-Z*CT,s=F/(F+d*V.K);return[W/2+X*V.K*s,cyOf()+sy*V.K*s,s]}
+  let CYc=null;
+  function P(lon,lat,z){const X=(lon-V.clon)*CL,Y=lat-V.clat,Z=z||0;const sy=-(Y*CT+Z*ST),d=Y*ST-Z*CT,s=F/(F+d*V.K);return[W/2+X*V.K*s,(CYc!==null?CYc:cyOf())+sy*V.K*s,s]}
   function col(p){const t=Math.max(0,Math.min(1,(p-pmin)/((pmax-pmin)||1)));const a=[47,214,192],b=[143,123,255],e=[255,90,122];const m=t<.5?[a,b,t*2]:[b,e,(t-.5)*2];return m[0].map((v,i)=>Math.round(v+(m[1][i]-v)*m[2]))}
   function build(){
     const inS=new Set(pool().map(d=>d.code)); O=GEO[ORI()]||GEO.MIL; items=[];
@@ -5087,11 +5095,12 @@ body.mapOn .mapCard{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   }
   function clamp(){V.K=Math.max(V.Kf*.9,Math.min(V.Kmax,V.K)); V.clon=Math.max(TB[0],Math.min(TB[1],V.clon)); V.clat=Math.max(TB[2],Math.min(TB[3],V.clat))}
   function tilePath(c,z){c.beginPath();[[TB[0],TB[3]],[TB[1],TB[3]],[TB[1],TB[2]],[TB[0],TB[2]]].forEach(([lo,la],i)=>{const p=P(lo,la,z);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath()}
-  function landP(c,fill,stroke,lw){if(!LAND)return;c.beginPath();for(const r of LAND){for(let i=0;i<r.length;i+=2){const p=P(Math.max(-45,Math.min(65,r[i])),Math.max(15,Math.min(80,r[i+1])),0);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.closePath()}
+  function landP(c,fill,stroke,lw){if(!LAND)return;const lo=ptr.size>0||!!fly||isIn();c.beginPath();for(const r of LAND){let lx=0,ly=0;for(let i=0;i<r.length;i+=2){const p=P(Math.max(-45,Math.min(65,r[i])),Math.max(15,Math.min(80,r[i+1])),0);if(!i){c.moveTo(p[0],p[1]);lx=p[0];ly=p[1]}else if(!lo||i>=r.length-2||Math.abs(p[0]-lx)+Math.abs(p[1]-ly)>2.5){c.lineTo(p[0],p[1]);lx=p[0];ly=p[1]}}c.closePath()}
     if(fill){c.fillStyle=fill;c.fill("evenodd")}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1;c.stroke()}}
   function arcPts(it,prog){const G=it.g,dist=Math.hypot((G[1]-O[1])*CL,G[0]-O[0]),hz=Math.max(1.2,dist*.42),N=36,pts=[];for(let k=0;k<=N*prog;k++){const t=k/N;pts.push(P(O[1]+(G[1]-O[1])*t,O[0]+(G[0]-O[0])*t,hz*Math.sin(Math.PI*t)))}return{pts,hz}}
   function drawBase(T){
-    const c=bx; c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,W,H);
+    const lo=ptr.size>0||!!fly||isIn(), d=lo?Math.min(1,DPR):DPR; if(bc._d!==d){bc._d=d;bc.width=Math.round(W*d);bc.height=Math.round(H*d)}
+    const c=bx; c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H);
     const g=c.createRadialGradient(W/2,cyOf(),10,W/2,cyOf(),W*.8);g.addColorStop(0,"rgba(120,110,255,.18)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(0,0,W,H);
     for(let z=-2.2;z<=-.1;z+=.25){tilePath(c,z);const k=(z+2.2)/2.1;c.fillStyle=`rgb(${10+k*8|0},${14+k*12|0},${62+k*30|0})`;c.fill()}
     c.save();tilePath(c,0);c.fillStyle="#161c6e";c.fill();c.clip();
@@ -5108,11 +5117,13 @@ body.mapOn .mapCard{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   frame.fz=0;
   function frame(now){
     if(!open){raf=0;return} if(root.classList.contains('introBack')){ if(frame.fz++>1){raf=0;return} } raf=requestAnimationFrame(frame);
-    const w=innerWidth,h=innerHeight; if(w!==W||h!==H){W=w;H=h;DPR=Math.min(1.5,devicePixelRatio||1);cv.width=bc.width=W*DPR;cv.height=bc.height=H*DPR;dirty=true;fit(); if(root.classList.contains('intro')&&!cam) introView()}
+    CYc=null; const w=innerWidth,h=innerHeight; if(w!==W||h!==H){W=w;H=h;DPR=Math.min(1.5,devicePixelRatio||1);cv.width=bc.width=W*DPR;cv.height=bc.height=H*DPR;bc._d=DPR;dirty=true;fit(); if(root.classList.contains('intro')&&!cam) introView()}
     const T=(now-t0)/1000; if(anim&&T>2.6){anim=false;dirty=true}
     const intro=root.classList.contains('intro'), busy=dirty||anim||fly||intro||ptr.size>0;
     if(!busy&&now-(frame.last||0)<32) return; frame.last=now;
     if(root.classList.contains('intro')) introTick(now,T); else if(fly) flyStep(now);
+    CYc=cyOf();
+    if(!fly&&!ptr.size&&!isIn()&&bc._d!==DPR) dirty=true;
     if(dirty||anim){drawBase(T);dirty=false}
     cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
     // sparks along arcs
