@@ -2,7 +2,7 @@
 // from Milan for 1 and 2 adults and saves them, so the app can show the cards instantly (/api/snapshot).
 const { cmd } = require("./_kv");
 const { callTool, pool } = require("./_mcp");
-const CODES = "BCN,LIS,VLC,AGP,PMO,NAP,CAG,ATH,OPO,TFS,PRG,BUD,VIE,PAR,SPU,AMS,CPH,MAD,SVQ,PMI,IBZ,MAH,ALC,BIO,GRX,LPA,ACE,FUE,FAO,FNC,LYS,MRS,NCE,BOD,LON,EDI,DUB,BRU,BER,MUC,HAM,STO,OSL,HEL,REK,RIX,TLL,WAW,KRK,GDN,DBV,ZAD,ZAG,TIA,BEG,SOF,OTP,JTR,JMK,HER,RHO,CFU,SKG,MLA,LCA,IST,RAK,ROM,CTA,BRI,BDS,OLB,AHO,SUF".split(",");
+const CODES = "BCN,LIS,VLC,AGP,PMO,NAP,CAG,ATH,OPO,TFS,PRG,BUD,VIE,PAR,SPU,AMS,CPH,MAD,SVQ,PMI,IBZ,MAH,ALC,BIO,GRX,LPA,ACE,FUE,FAO,FNC,LYS,MRS,NCE,BOD,LON,EDI,DUB,BRU,BER,MUC,HAM,STO,OSL,HEL,REK,RIX,TLL,WAW,KRK,GDN,DBV,ZAD,ZAG,TIA,BEG,SOF,OTP,JTR,JMK,HER,RHO,CFU,SKG,MLA,LCA,IST,ADB,RAK,ROM,CTA,BRI,BDS,OLB,AHO,SUF".split(",");
 const nextWeekend = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() + ((5 - d.getUTCDay() + 7) % 7 || 7)); const f = d.toISOString().slice(0, 10); d.setUTCDate(d.getUTCDate() + 2); return [f, d.toISOString().slice(0, 10)]; };
 module.exports = async (req, res) => {
   res.setHeader("cache-control", "no-store");
