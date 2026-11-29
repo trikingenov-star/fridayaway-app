@@ -1446,7 +1446,6 @@ main[data-s="profile"]>.sec{max-width:720px;margin-left:auto;margin-right:auto}
   .card .body{gap:8px;padding-bottom:12px}
   html body .deckarea>#swPill{display:none}
 }
-@media (max-width:389px){.dleft>#grpHint span:last-child{display:none}}
 /* 2: map on desktop: keep the header and tabs visible above it */
 @media (min-width:1024px){
   html body .mapCard{bottom:32px}
@@ -1657,14 +1656,17 @@ html.neg body .setupIn .when input:focus,html.neg body .setupIn .when select:foc
 @media (max-width:1023px){
   html body .dleft{flex-wrap:wrap}
   html body .dleft>#grpHint{flex:1 1 0;min-width:0;max-width:none;justify-content:flex-start}
-  html body .dleft>#grpHint>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  html body .dleft>#grpHint>b,html body .dleft>#grpHint>span:last-child{flex:none}
+  html body .dleft>#grpHint>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html body .dleft>#grpHint>b,html body .dleft>#grpHint>.ghN{flex:none}
   html body .dleft>#mapTogIn{flex:none;margin-left:0!important}
-  html body .dleft>#mapTogIn button{padding:6px 9px;gap:4px}
+  html body .dleft>#mapTogIn button{padding:6px 8px;gap:4px}
+  html body .dleft>#grpHint{padding:6px 8px;gap:4px}
   html body .dleft>#mapTogIn button svg{width:15px;height:15px}
 }
-@media (max-width:419px){html body .dleft>#grpHint>span:last-child{display:none}}
-@media (max-width:359px){html body .dleft>#grpHint>span:first-child{display:none}html body .dleft>#grpHint>b::before{content:"2+ "}}
+.grpHint .ghN{display:inline-flex;align-items:center;gap:2px}
+.grpHint .ghN svg{width:13px;height:13px;flex:none}
+/* very narrow phones: Cards|Map shows icons only, so the offer chip keeps "See offer" */
+@media (max-width:379px){html body .dleft>#mapTogIn button{font-size:0;gap:0;padding:7px 10px}}
 </style>
 </head>
 <body>
@@ -4916,7 +4918,8 @@ function syncGroupHints(p){
   let g=$("grpHint"); const vb=$("vibeBar");
   if(!p||!vb){ if(g) g.remove(); return }
   if(!g){g=document.createElement("button");g.type="button";g.id="grpHint";g.className="grpHint notr";g.setAttribute("translate","no");vb.insertAdjacentElement("beforebegin",g);g.onclick=()=>{try{trk("promo_open",{src:"discover_hint"})}catch(e){} showTab("together")};}
-  g.innerHTML=`<span>${L3("2+ travellers","2+ viaggiatori","2+ viajeros")}</span><b>−€${p.off}</b><span>${L3("See offer ›","Vedi offerta ›","Ver oferta ›")}</span>`;
+  g.setAttribute("aria-label",L3(`2+ travellers, save €${p.off}`,`2+ viaggiatori, risparmi €${p.off}`,`2+ viajeros, ahorra €${p.off}`));
+  g.innerHTML=`<span class="ghN">2+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z" fill="currentColor"/></svg></span><b>−€${p.off}</b><span>${L3("See offer ›","Vedi offerta ›","Ver oferta ›")}</span>`;
 }
 window.addEventListener("fa-lang",()=>{try{renderTgPromo()}catch(e){} try{syncTasteRow()}catch(e){} try{const pp=document.querySelector('main[data-s="profile"]'); if(pp&&!pp.hidden) renderProfile()}catch(e){}});
 I18N.start();
