@@ -1423,7 +1423,8 @@ main[data-s="profile"]>.sec{max-width:720px;margin-left:auto;margin-right:auto}
   /* phones: Skip / Back / Save are round buttons on the photo's bottom edge, and the card always fits above the trip pill */
   :root{--dh:clamp(330px,calc(100vh - 246px),680px);--dh:clamp(330px,calc(100dvh - 246px),680px);--artf:.5}
   .deckwrap{height:var(--dh)}
-  .card .art{flex:0 0 calc(var(--dh) * var(--artf));min-height:0}
+  .card .art{flex:1 1 auto;min-height:calc(var(--dh) * .3)}
+  .card .body{flex:0 0 auto}
   .card .body{min-height:0;overflow:hidden}
   /* the card being swiped passes over the trip pill and the offer row, not under them */
   .dright{z-index:15}
@@ -1498,6 +1499,13 @@ html:has(.bpOver) .card .cover>*{visibility:hidden}
 }
 @media (max-width:959px){html body .dleft>#matches{display:none}}
 @media (max-width:420px){html body .pbSeg button{padding:8px 8px;font-size:12.5px}html body .pbSeg{gap:2px}}
+
+/* sign-up prompt */
+.suCard .acForm{margin-top:2px}
+.suOr{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;margin:10px 0 2px}
+.suOr:before,.suOr:after{content:"";flex:1;height:1px;background:var(--line)}
+.gBtn{display:flex;justify-content:center;min-height:44px}
+.suLater{border:0;background:none;color:var(--muted);font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer;padding:6px;align-self:center}
 </style>
 </head>
 <body>
@@ -2900,7 +2908,10 @@ const HIST=[];
 function decide(code,liked){
   trk("swipe",{c:cityOf(code),like:!!liked,tg:!!S.together.on});
   S.swipes=(S.swipes||0)+1; if(liked) S.likes=(S.likes||0)+1;
-  if(!S.together.on){ if(liked&&S.likes===1) try{alertMaybe("first_save")}catch(e){} else if(S.likes>=2&&liked) try{instMaybe("two_saves")}catch(e){} else if(S.swipes>=4) try{alertMaybe("swipes")}catch(e){} }
+  if(!S.together.on){ const inn=typeof AC!=="undefined"&&AC.tok&&AC.user;
+    if(S.swipes===2&&!inn) try{signupMaybe("second_swipe")}catch(e){}
+    else if(S.likes>=3&&liked) try{instMaybe("three_saves")}catch(e){}
+    else if(S.swipes>=6&&inn) try{alertMaybe("swipes")}catch(e){} }
   swPillOff();
   if(S.swipes>=3){const da=document.querySelector(".deckarea");da&&da.classList.add("calm");}
   const o=deck.find(x=>x.d.code===code); if(!o) return;
@@ -4391,6 +4402,7 @@ function acRender(mode){
       <h3>${reg?acT("Crea il tuo profilo","Create your profile"):acT("Bentornato","Welcome back")}</h3>
       <div class="acTabs"><button data-m="login" aria-pressed="${!reg}">${acT("Accedi","Sign in")}</button><button data-m="register" aria-pressed="${reg}">${acT("Registrati","Sign up")}</button></div>
       <ul class="acPerks"><li>❤️ ${acT("I tuoi weekend salvati su tutti i dispositivi","Your saved weekends on every device")}</li><li>🔔 ${acT("I 3 migliori weekend ogni giovedì, se vuoi","The 3 best weekends every Thursday, if you like")}</li></ul>
+      <div class="gWrap" hidden><div class="gBtn"></div><div class="suOr"><span>${acT("oppure","or")}</span></div></div>
       <form class="acForm" novalidate><input type="email" id="acEmail" placeholder="Email" autocomplete="email" inputmode="email" required>
       <input type="password" id="acPw" placeholder="${reg?acT("Password (almeno 6 caratteri)","Password (at least 6 characters)"):"Password"}" autocomplete="${reg?"new-password":"current-password"}" required>
       <button class="btn" type="submit">${reg?acT("Crea profilo","Create profile"):acT("Accedi","Sign in")}</button></form>
@@ -4407,14 +4419,90 @@ function acRender(mode){
       AC.busy=false;bt.disabled=false;bt.textContent=lbl;
       if(r.ok){acSignedIn(r.j);trk("account",{a:reg?"register":"login"});o.hidden=true;toast(reg?acT("Profilo creato 🎉","Profile created 🎉"):acT("Bentornato!","Welcome back!"));return}
       const c=r.j&&r.j.error;
-      err(c==="exists"?acT("Esiste già un profilo con questa email: accedi.","There is already a profile with this email: sign in."):c==="nouser"?acT("Nessun profilo con questa email: registrati.","No profile with this email: sign up."):c==="wrong"?acT("Password sbagliata.","Wrong password."):c==="wait"?acT("Troppi tentativi, riprova tra 15 minuti.","Too many attempts, try again in 15 minutes."):acT("Qualcosa è andato storto, riprova.","Something went wrong, try again."));
+      err(c==="exists"?acT("Esiste già un profilo con questa email: accedi.","There is already a profile with this email: sign in."):c==="nouser"?acT("Nessun profilo con questa email: registrati.","No profile with this email: sign up."):c==="wrong"?acT("Password sbagliata.","Wrong password."):c==="wait"?acT("Troppi tentativi, riprova tra 15 minuti.","Too many attempts, try again in 15 minutes."):c==="google"?acT("Questo profilo usa Google: continua con Google.","This profile uses Google: continue with Google."):acT("Qualcosa è andato storto, riprova.","Something went wrong, try again."));
     };
+    gisMount(o.querySelector(".gWrap"),()=>{o.hidden=true});
     setTimeout(()=>{try{$("acEmail").focus({preventScroll:true})}catch(e){}},250);
   }
   o.querySelector(".instX").onclick=()=>{o.hidden=true};
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".userBtn"); if(b){e.preventDefault();openProfile()}});
 window.addEventListener("fa-lang",()=>{acBtn();const o=$("acOv");if(o&&!o.hidden)acRender(o.querySelector('.acTabs [aria-pressed="true"]')?.dataset.m||"login")});
+
+/* ===== Google sign-in (Google Identity Services); hidden until GOOGLE_CLIENT_ID is set on the server ===== */
+const GIS={cid:null,p:null};
+function gisCfg(){ if(!GIS.p) GIS.p=fetch("/api/account").then(r=>r.json()).then(j=>{GIS.cid=j.google||"";return GIS.cid}).catch(()=>{GIS.cid="";return ""}); return GIS.p }
+function gisLoad(){ if(window.google&&google.accounts&&google.accounts.id) return Promise.resolve(); if(GIS.lp) return GIS.lp;
+  GIS.lp=new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)}); return GIS.lp }
+async function gisMount(wrap,done){
+  if(!wrap) return; const cid=await gisCfg(); if(!cid) return;
+  try{await gisLoad()}catch(e){return}
+  const box=wrap.querySelector(".gBtn"); if(!box||!document.body.contains(box)) return;
+  google.accounts.id.initialize({client_id:cid,ux_mode:"popup",callback:async resp=>{
+    const r=await acApi({action:"google",credential:resp.credential,saved:S.saved,g:CAMP}).catch(()=>({ok:false}));
+    if(!r.ok){toast(L3("Google sign-in failed, try again.","Accesso con Google non riuscito, riprova.","No se pudo entrar con Google, inténtalo de nuevo."));return}
+    acSignedIn(r.j); trk("account",{a:"google"}); done&&done();
+    toast(L3("Your saved weekends are now kept in your profile 🎉","I tuoi weekend salvati ora restano nel tuo profilo 🎉","Tus fines de semana guardados ahora se quedan en tu perfil 🎉"));
+  }});
+  google.accounts.id.renderButton(box,{type:"standard",theme:"outline",size:"large",shape:"pill",text:"continue_with",width:Math.min(360,Math.max(220,box.clientWidth||300)),locale:document.documentElement.lang||"en"});
+  wrap.hidden=false;
+}
+
+/* ===== after the 2nd swipe: short sign-up so saved weekends are kept (email first, then password, or Google) ===== */
+function signupMaybe(src){
+  if(AC.tok&&AC.user) return; let seen=false; try{seen=!!localStorage.getItem("fa_su_seen")}catch(e){} if(seen) return;
+  try{localStorage.setItem("fa_su_seen","1")}catch(e){}
+  setTimeout(()=>{ const ac=$("acOv"); if($("setup").hidden&&$("layer").innerHTML===""&&!(ac&&!ac.hidden)) signupOpen(src); },650);
+}
+function signupOpen(src){
+  window.__popAt=Date.now();
+  let o=$("suOv"); if(!o){o=document.createElement("div");o.id="suOv";o.className="instOv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.addEventListener("click",e=>{if(e.target===o)signupClose("backdrop")});document.body.appendChild(o);}
+  o.hidden=false; suEmail(o,""); trk("signup_shown",{src});
+}
+function signupClose(how){const o=$("suOv"); if(!o||o.hidden) return; o.hidden=true; trk("signup_close",{how});}
+function suHead(){const n=S.saved.length; return `<button class="instX" aria-label="Close">✕</button><div class="alIco" aria-hidden="true">❤️</div>
+  <h3>${L3("Keep your saved weekends","Tieni i tuoi weekend salvati","Guarda tus fines de semana")}</h3>
+  <p class="alSub">${n?L3(`You have ${n} saved. Create a free profile so they stay on every device.`,`Ne hai ${n} salvati. Crea un profilo gratis per ritrovarli su ogni dispositivo.`,`Tienes ${n} guardados. Crea un perfil gratis para tenerlos en todos tus dispositivos.`):L3("Create a free profile so your saves stay on every device.","Crea un profilo gratis per ritrovare i salvati su ogni dispositivo.","Crea un perfil gratis para tener tus guardados en todos tus dispositivos.")}</p>`}
+function suEmail(o,em){
+  o.innerHTML=`<div class="instCard alCard suCard notr">${suHead()}
+    <div class="gWrap" hidden><div class="gBtn"></div><div class="suOr"><span>${L3("or","oppure","o")}</span></div></div>
+    <form class="acForm" novalidate><input type="email" id="suEmail" placeholder="${L3("Your email","La tua email","Tu email")}" autocomplete="email" inputmode="email" required>
+    <button class="btn" type="submit">${L3("Continue","Continua","Continuar")}</button></form>
+    <p class="alErr" id="suErr" hidden></p>
+    <button class="suLater" type="button">${L3("Not now","Non ora","Ahora no")}</button></div>`;
+  $("suEmail").value=em||"";
+  o.querySelector(".instX").onclick=()=>signupClose("x"); o.querySelector(".suLater").onclick=()=>signupClose("later");
+  o.querySelector("form").onsubmit=e=>{e.preventDefault(); const v=$("suEmail").value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)){const er=$("suErr");er.textContent=L3("Check your email address.","Controlla l'indirizzo email.","Revisa tu email.");er.hidden=false;return}
+    trk("signup_email",{}); suPass(o,v,"register")};
+  gisMount(o.querySelector(".gWrap"),()=>{o.hidden=true});
+  setTimeout(()=>{try{$("suEmail").focus({preventScroll:true})}catch(e){}},250);
+}
+function suPass(o,em,mode){
+  const reg=mode==="register", safe=em.replace(/[<>&"]/g,"");
+  o.innerHTML=`<div class="instCard alCard suCard notr"><button class="instX" aria-label="Close">✕</button>
+    <h3>${reg?L3("Create a password","Crea una password","Crea una contraseña"):L3("Welcome back","Bentornato","Bienvenido de nuevo")}</h3>
+    <p class="alSub">${reg?L3("for","per","para"):L3("Enter the password for","Inserisci la password di","Introduce la contraseña de")} <b>${safe}</b></p>
+    <form class="acForm" novalidate><input type="email" value="${safe}" autocomplete="username" hidden>
+    <input type="password" id="suPw" placeholder="${reg?L3("Password (at least 6 characters)","Password (almeno 6 caratteri)","Contraseña (mínimo 6 caracteres)"):"Password"}" autocomplete="${reg?"new-password":"current-password"}" required>
+    <button class="btn" type="submit">${reg?L3("Create profile","Crea profilo","Crear perfil"):L3("Sign in","Accedi","Entrar")}</button></form>
+    <p class="alErr" id="suErr" hidden></p>
+    <button class="suLater" type="button">${L3("Use another email","Usa un'altra email","Usar otro email")}</button></div>`;
+  o.querySelector(".instX").onclick=()=>signupClose("x"); o.querySelector(".suLater").onclick=()=>suEmail(o,em);
+  o.querySelector("form").onsubmit=async e=>{e.preventDefault(); if(AC.busy) return;
+    const pw=$("suPw").value, er=$("suErr"), bt=o.querySelector("form .btn"), lbl=bt.textContent, err=m=>{er.textContent=m;er.hidden=false};
+    if(pw.length<6) return err(L3("The password needs at least 6 characters.","La password deve avere almeno 6 caratteri.","La contraseña necesita al menos 6 caracteres."));
+    AC.busy=true; bt.disabled=true; bt.textContent="…"; er.hidden=true;
+    const r=await acApi({action:reg?"register":"login",email:em,password:pw,saved:S.saved,g:CAMP}).catch(()=>({ok:false,j:{}}));
+    AC.busy=false; bt.disabled=false; bt.textContent=lbl;
+    if(r.ok){ acSignedIn(r.j); trk("account",{a:reg?"register":"login",src:"signup_prompt"}); o.hidden=true;
+      toast(L3("Profile ready: your saved weekends are kept 🎉","Profilo pronto: i weekend salvati restano tuoi 🎉","Perfil listo: tus fines de semana guardados se quedan 🎉")); return }
+    const c=r.j&&r.j.error;
+    if(c==="exists"){ suPass(o,em,"login"); return }
+    err(c==="wrong"?L3("Wrong password.","Password sbagliata.","Contraseña incorrecta."):c==="google"?L3("This profile uses Google: continue with Google.","Questo profilo usa Google: continua con Google.","Este perfil usa Google: continúa con Google."):c==="wait"?L3("Too many attempts, try again in 15 minutes.","Troppi tentativi, riprova tra 15 minuti.","Demasiados intentos, vuelve a intentarlo en 15 minutos."):L3("Something went wrong, try again.","Qualcosa è andato storto, riprova.","Algo salió mal, inténtalo de nuevo."));
+  };
+  setTimeout(()=>{try{$("suPw").focus({preventScroll:true})}catch(e){}},250);
+}
 acBtn();
 if(AC.tok) acApi({action:"me",token:AC.tok}).then(r=>{if(r.ok)acSignedIn(r.j);else if(r.status===401){AC.tok="";AC.user=null;acStore();acBtn()}}).catch(()=>{});
 /* ===== black mode (negative colours), remembered on this device ===== */
@@ -5085,8 +5173,11 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
     const y=dw.getBoundingClientRect().top-dr.getBoundingClientRect().top+art.offsetTop+art.offsetHeight-act.offsetHeight/2;
     dr.style.setProperty("--actY",Math.round(y)+"px");
   }
-  const dw=document.getElementById("deck");
-  if(window.ResizeObserver&&dw) new ResizeObserver(()=>requestAnimationFrame(place)).observe(dw);
+  const dw=document.getElementById("deck"); let lastArt=null;
+  const ro=window.ResizeObserver?new ResizeObserver(()=>requestAnimationFrame(place)):null;
+  if(ro&&dw) ro.observe(dw);
+  const watch=()=>{const c=dw&&[...dw.querySelectorAll(".card[data-code]")].pop(), a=c&&c.querySelector(".art"); if(ro&&a&&a!==lastArt){ if(lastArt) ro.unobserve(lastArt); ro.observe(a); lastArt=a }};
+  if(dw) new MutationObserver(()=>{watch();requestAnimationFrame(place)}).observe(dw,{childList:true});
   addEventListener("resize",place); MQ.addEventListener&&MQ.addEventListener("change",place);
   const rd=window.renderDeck; if(typeof rd==="function") window.renderDeck=function(){const r=rd.apply(this,arguments); requestAnimationFrame(place); return r};
   setTimeout(place,300); setTimeout(place,1500);
