@@ -1456,6 +1456,17 @@ main[data-s="profile"]>.sec{max-width:720px;margin-left:auto;margin-right:auto}
 .tgOfferTop .pr>span:last-child{display:flex;align-items:center;gap:8px}
 .tgOfferTop .pr code{font-size:15px}
 @media (max-width:640px){.tgOfferTop .promoBox{grid-template-columns:1fr}.tgOfferTop .pr{flex-direction:row;align-items:center}}
+
+/* ===== QA fixes (29 Nov) ===== */
+@media (min-width:1024px){
+  .dleft{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+  .dleft>*{flex:1 1 100%;min-width:0}
+  .dleft>#matches{flex:1 1 0;order:1;margin-top:12px;flex-wrap:wrap;justify-content:flex-start;column-gap:10px;row-gap:2px;font-size:12.5px}
+  html body .dleft>#mapTogIn{flex:0 0 auto;order:2;margin:12px 0 0;align-self:flex-start}
+  html body .dleft>#mapTogIn button{padding:5px 10px;font-size:12px}
+  .dleft>#learned{order:3}
+}
+html:has(.bpOver) .card .cover>*{visibility:hidden}
 </style>
 </head>
 <body>
@@ -1582,8 +1593,8 @@ main[data-s="profile"]>.sec{max-width:720px;margin-left:auto;margin-right:auto}
       <h2>Top 3</h2>
       <p class="muted" id="bestSub"></p>
       <div class="best3" id="mail"></div>
-      <button class="btn" id="dropSave">Send me the Top 3 every Tuesday</button>
-      <button class="btn ghost" id="openCase">Product case</button>
+      <button class="btn" id="dropSave">Send me the Top 3 every Thursday</button>
+      <button class="btn ghost" id="openCase" hidden>Product case</button>
     </div>
   </main>
 
@@ -1686,6 +1697,7 @@ main[data-s="profile"]>.sec{max-width:720px;margin-left:auto;margin-right:auto}
 /* ===== IT / EN switch: translates every visible string in place, including text the app adds later ===== */
 const I18N=(()=>{
   const EX={
+  "Checking flights…":"Controllo i voli…",
   "Swipe right to save · left to skip":"Scorri a destra per salvare · a sinistra per saltare",
   "Total price":"Prezzo totale",
   "What to do this weekend":"Cosa fare nel weekend","In the cities you saved":"Nelle città che hai salvato","🎟️ Activities":"🎟️ Attività","🎫 Events":"🎫 Eventi","Experiences from Viator":"Esperienze da Viator",
@@ -1709,7 +1721,7 @@ const I18N=(()=>{
   
   "Saved weekends":"Weekend salvati","See all ›":"Vedi tutti ›","See total price ›":"Vedi il prezzo totale ›","Use this room":"Usa questa camera","Use these flights":"Usa questi voli","Finding the best room and flights…":"Cerco la camera e i voli migliori…","Change":"Cambia","Choose another hotel":"Scegli un altro hotel","No rooms left for these dates. Pick another hotel.":"Nessuna camera disponibile per queste date. Scegli un altro hotel.","Rent a car at the airport":"Noleggia un'auto in aeroporto","What's on in your saved cities":"Eventi nelle tue città salvate","During your weekend · tap an event for tickets":"Durante il tuo weekend · tocca un evento per i biglietti","All cities":"Tutte le città","Looking for events in your saved cities…":"Cerco eventi nelle tue città salvate…","Events from Ticketmaster":"Eventi da Ticketmaster","Events in your saved cities":"Eventi nelle tue città salvate","Show price per person":"Mostra il prezzo a persona","Decide together":"Decidete insieme",
   "Everyone swipes the same deck. Only weekends you all like show up.":"Tutti scorrono le stesse carte. Compaiono solo i weekend che piacciono a tutti.",
-  "Game lobby":"Sala giocatori","↻ Start over":"↻ Ricomincia","Start over":"Ricomincia","Your matches":"I vostri match","Send me the Top 3 every Tuesday":"Mandami la Top 3 ogni martedì",
+  "Game lobby":"Sala giocatori","↻ Start over":"↻ Ricomincia","Start over":"Ricomincia","Your matches":"I vostri match","Send me the Top 3 every Thursday":"Mandami la Top 3 ogni giovedì",
   "Discover":"Scopri","Saved":"Salvati","Together":"Insieme","App":"App","Plan your weekend":"Pianifica il tuo weekend",
   "Budget, mood, departure and dates. We find the flight + hotel weekends that fit.":"Budget, mood, partenza e date. Troviamo noi i weekend volo + hotel che fanno per te.",
   "Close ✕":"Chiudi ✕","Close":"Chiudi","Show weekends":"Mostra i weekend","Show my destination!":"Mostrami la meta!","Finding your perfect weekends":"Cerchiamo i tuoi weekend perfetti","It only takes a few seconds.":"Ci vuole solo qualche secondo.",
@@ -1741,7 +1753,7 @@ const I18N=(()=>{
   "Over budget":"Fuori budget","Pick a return date after the departure date.":"Scegli un ritorno dopo la data di partenza.","Picked from what you saved so far":"Scelto in base a ciò che hai salvato finora",
   "Play again":"Gioca ancora","Preparing…":"Preparo…","Raise the budget or drop a filter.":"Alza il budget o togli un filtro.","Read by Claude":"Letto da Claude","Reading your request":"Leggo la tua richiesta","Reading…":"Leggo…",
   "Reconnect lastminute.com in claude.ai Settings → Connectors, then try again.":"Ricollega lastminute.com in claude.ai Impostazioni → Connettori e riprova.",
-  "Saved. Top 3 every Tuesday.":"Salvato. Top 3 ogni martedì.","See matches":"Vedi i match","See other flight times":"Vedi altri orari di volo","Show all":"Mostra tutto","Similar hotels available now":"Hotel simili disponibili ora",
+  "Saved. Top 3 every Thursday.":"Salvato. Top 3 ogni giovedì.","See matches":"Vedi i match","See other flight times":"Vedi altri orari di volo","Show all":"Mostra tutto","Similar hotels available now":"Hotel simili disponibili ora",
   "Tap a card to flip it":"Tocca una carta per girarla","Taste reset.":"Preferenze azzerate.","The departure date must be today or later.":"La partenza deve essere oggi o più avanti.","These flights match your times.":"Questi voli rispettano i tuoi orari.",
   "This page needs your permission to use lastminute.com. Tap Book again and choose Allow.":"Questa pagina ha bisogno del permesso per usare lastminute.com. Tocca di nuovo Prenota e scegli Consenti.",
   "Top sights · photos from Wikimedia Commons, tap a photo for author and licence":"Da vedere · foto da Wikimedia Commons, tocca una foto per autore e licenza",
@@ -1860,7 +1872,7 @@ const I18N=(()=>{
   "Rent a car at the airport":"Alquila un coche en el aeropuerto","What's on in your saved cities":"Qué pasa en tus ciudades guardadas","During your weekend · tap an event for tickets":"Durante tu fin de semana · toca un evento para entradas",
   "All cities":"Todas las ciudades","Looking for events in your saved cities…":"Buscando eventos en tus ciudades guardadas…","Events from Ticketmaster":"Eventos de Ticketmaster","Events in your saved cities":"Eventos en tus ciudades guardadas",
   "Show price per person":"Mostrar precio por persona","Decide together":"Decidid juntos","Everyone swipes the same deck. Only weekends you all like show up.":"Todos deslizan las mismas cartas. Solo aparecen los fines de semana que os gustan a todos.",
-  "Game lobby":"Sala de juego","↻ Start over":"↻ Empezar de nuevo","Start over":"Empezar de nuevo","Your matches":"Vuestros matches","Send me the Top 3 every Tuesday":"Envíame el Top 3 cada martes",
+  "Game lobby":"Sala de juego","↻ Start over":"↻ Empezar de nuevo","Start over":"Empezar de nuevo","Your matches":"Vuestros matches","Send me the Top 3 every Thursday":"Envíame el Top 3 cada jueves",
   "Discover":"Descubrir","Saved":"Guardados","Together":"Juntos","App":"App","Plan your weekend":"Planea tu fin de semana",
   "Budget, mood, departure and dates. We find the flight + hotel weekends that fit.":"Presupuesto, ánimo, salida y fechas. Encontramos los fines de semana con vuelo + hotel que encajan.",
   "Close ✕":"Cerrar ✕","Close":"Cerrar","Show weekends":"Ver fines de semana","Show my destination!":"¡Muéstrame el destino!","Finding your perfect weekends":"Buscando tus fines de semana perfectos","It only takes a few seconds.":"Solo tarda unos segundos.",
@@ -1886,7 +1898,7 @@ const I18N=(()=>{
   "Opens this exact flight + hotel + room. lastminute.com confirms the final price before you pay.":"Abre este vuelo + hotel + habitación exactos. lastminute.com confirma el precio final antes de pagar.",
   "Over budget":"Fuera de presupuesto","Pick a return date after the departure date.":"Elige una fecha de vuelta posterior a la de ida.","Picked from what you saved so far":"Elegido según lo que has guardado",
   "Play again":"Jugar otra vez","Preparing…":"Preparando…","Raise the budget or drop a filter.":"Sube el presupuesto o quita un filtro.","Reading your request":"Leyendo tu petición","Reading…":"Leyendo…",
-  "Saved. Top 3 every Tuesday.":"Guardado. Top 3 cada martes.","See matches":"Ver matches","See other flight times":"Ver otros horarios","Show all":"Mostrar todo","Similar hotels available now":"Hoteles similares disponibles ahora",
+  "Saved. Top 3 every Thursday.":"Guardado. Top 3 cada jueves.","See matches":"Ver matches","See other flight times":"Ver otros horarios","Show all":"Mostrar todo","Similar hotels available now":"Hoteles similares disponibles ahora",
   "Tap a card to flip it":"Toca una carta para girarla","Taste reset.":"Gustos restablecidos.","The departure date must be today or later.":"La fecha de salida debe ser hoy o posterior.","These flights match your times.":"Estos vuelos encajan con tus horarios.",
   "Updating your package…":"Actualizando tu paquete…","Upgraded. Price updated.":"Mejorado. Precio actualizado.","Use this flight":"Usar este vuelo","Your #1 weekend is hiding underneath":"Tu fin de semana n.º 1 se esconde debajo",
   "lastminute.com is not responding right now. Try again in a minute.":"lastminute.com no responde ahora. Inténtalo en un minuto.","✨ Scratch here ✨":"✨ Rasca aquí ✨",
@@ -1916,7 +1928,7 @@ const I18N=(()=>{
   "We only use your email for your profile and, if you turn it on, the Thursday email.":"Solo usamos tu email para tu perfil y, si lo activas, para el email del jueves.","Stop the board ✋":"Para el panel ✋","Let's go! ✈":"¡Vamos! ✈","Flip it and find out 👀":"Gírala y descúbrelo 👀",
   "price on site":"precio en el sitio","reviews":"reseñas","total":"total","people":"personas","planned":"en el plan","pp":"p. p."
   };
-  const ES_PH={"From, dates & travellers":"Salida, fechas y viajeros","Dates and times":"Fechas y horarios","✈️ Max flight time":"✈️ Vuelo máx.","Max flight time":"Vuelo máx.","Mood":"Ánimo","Filters":"Filtros",
+  const ES_PH={"Add activities and events to your weekend":"Añade actividades y eventos a tu fin de semana","Estimate: flight + hotel on lastminute.com, activities on Viator":"Estimación: vuelo + hotel en lastminute.com, actividades en Viator","Events during your trip":"Eventos durante tu viaje","In your plan":"En tu plan","No activity fits the budget you have left.":"Ninguna actividad cabe en el presupuesto que te queda.","No keywords recognised. Try: sea, food, culture, relax, max €400. Or use the chips below.":"No he reconocido palabras clave. Prueba: mar, comida, cultura, relax, máx. 400 €. O usa los chips de abajo.","Only in budget":"Solo en presupuesto","See on the map where else":"Mira en el mapa dónde más","See where else you can do it":"Mira dónde más puedes hacerlo","showing only what fits":"mostrando solo las que caben","showing all":"mostrando todas","fix with the chips below":"corrige con los chips de abajo","Understood":"Entendido","Central":"Céntrico","activities":"actividades","Checking flights…":"Comprobando vuelos…","Booked? Get ready for your trip":"¿Reservado? Prepara tu viaje","DEPARTURES":"SALIDAS","MORE DEPARTURES":"MÁS SALIDAS","YOUR NEXT WEEKEND":"TU PRÓXIMO FIN DE SEMANA","MISSION: WEEKEND":"MISIÓN: FIN DE SEMANA","Stop the board: your next mission, flight + hotel included.":"Para el panel: tu próxima misión, vuelo + hotel incluidos.","From, dates & travellers":"Salida, fechas y viajeros","Dates and times":"Fechas y horarios","✈️ Max flight time":"✈️ Vuelo máx.","Max flight time":"Vuelo máx.","Mood":"Ánimo","Filters":"Filtros",
   "What's on in":"Qué pasa en","During your trip · tap an event for tickets and details":"Durante tu viaje · toca un evento para entradas y detalles","What's on ›":"Eventos ›","What's on":"Eventos","events":"eventos","event":"evento","See all":"Ver todo",
   "Other hotels in":"Otros hoteles en","tap to switch":"toca para cambiar","h there":"h allí","typical high":"máxima típica","1 stop":"1 escala","Fits your mood:":"Encaja con tu ánimo:","Closest to a deal:":"Casi un match:","like it":"lo quieren",
   "Finding weekends in more cities":"Buscando fines de semana en más ciudades","Searching live prices from":"Buscando precios en vivo desde","Live prices for":"Precios en vivo para","Prices checked at":"Precios comprobados a las",
@@ -2569,7 +2581,7 @@ function setHook(o){
 if(S.cover==null){let seen=false;try{const f=new URLSearchParams(location.search).get("intro");if(f==="1")localStorage.removeItem("fa_intro");seen=localStorage.getItem("fa_intro")==="1"||sessionStorage.getItem("fa_cover")==="1"}catch(e){} S.cover=seen?"done":"on";}
 /* first visit: the face-down card starts full screen, then shrinks into its place in the deck */
 const FS={el:null,t0:Date.now(),done:false};
-function coverHTML(p,it){return `<div class="cvDots"></div><div class="cvQ" aria-hidden="true"><span>?</span></div><div class="cvT">${it?"Dove sarai <b>il prossimo weekend</b>?":"Where will you be <b>next weekend</b>?"}</div><div class="cvS">${it?`Volo + hotel${p?` da <b>${p}</b>`:""}. La meta è nascosta qui sotto.`:`Flight + hotel${p?` from <b>${p}</b>`:""}. The destination is hidden under this card.`}</div><div class="cvTap">${it?"Girala e scoprilo 👀":"Flip it and find out 👀"}</div>`;}
+function coverHTML(p,it){return `<div class="cvDots"></div><div class="cvQ" aria-hidden="true"><span>?</span></div><div class="cvT">${it?"Dove sarai <b>il prossimo weekend</b>?":document.documentElement.lang==="es"?"¿Dónde estarás <b>el próximo fin de semana</b>?":"Where will you be <b>next weekend</b>?"}</div><div class="cvS">${it?`Volo + hotel${p?` da <b>${p}</b>`:""}. La meta è nascosta qui sotto.`:`Flight + hotel${p?` from <b>${p}</b>`:""}. The destination is hidden under this card.`}</div><div class="cvTap">${it?"Girala e scoprilo 👀":"Flip it and find out 👀"}</div>`;}
 /* Departures board: split-flap letters spin until the visitor stops them on their weekend, then the board shrinks into the card */
 const FB_CH="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789€";
 const fbLang=()=>{try{return I18N.lang==="it"}catch(e){return isIT()}};
@@ -2584,7 +2596,7 @@ function fbDep(){ // the weekend the app searches: the trip date if still ahead,
 function fbLabels(){const it=fbLang(), d=new Date(fbDep()+"T12:00:00").toLocaleDateString(it?"it-IT":"en-GB",{weekday:"short",day:"numeric",month:"short"}).toUpperCase().replace(/\./g,"")+" · 18:00";
   let gta=false; try{gta=/gta/i.test(CAMP)||CAMP==="52607143293559"}catch(e){} // visitors from the "last free weekend before GTA 6" post
   return {head:it?"PARTENZE":"DEPARTURES",date:d,you:gta?(it?"MISSIONE: WEEKEND":"MISSION: WEEKEND"):(it?"IL TUO PROSSIMO WEEKEND":"YOUR NEXT WEEKEND"),more:it?"ALTRE PARTENZE":"MORE DEPARTURES",
-    t:gta?(it?"L'ultimo weekend libero <b>prima di GTA&nbsp;6</b>":"Your last free weekend <b>before GTA&nbsp;6</b>"):(it?"Dove ti porta <b>il tabellone</b>?":"Where will <b>the board</b> take you?"),
+    t:gta?(it?"L'ultimo weekend libero <b>prima di GTA&nbsp;6</b>":document.documentElement.lang==="es"?"Tu último fin de semana libre <b>antes de GTA&nbsp;6</b>":"Your last free weekend <b>before GTA&nbsp;6</b>"):(it?"Dove ti porta <b>il tabellone</b>?":document.documentElement.lang==="es"?"¿A dónde te lleva <b>el panel</b>?":"Where will <b>the board</b> take you?"),
     s:gta?(it?"Ferma il tabellone: la tua prossima missione, volo + hotel già inclusi.":"Stop the board: your next mission, flight + hotel included."):(it?"Fermalo tu: volo + hotel già inclusi.":"You stop it: flight + hotel included."),
     btn:it?"Ferma il tabellone ✋":"Stop the board ✋",go:it?"Si parte! ✈":"Let's go! ✈"};}
 /* Board sounds (only on campaign links with "gta"): split-flap clacks, an airport chime and a whoosh, all synthesised with Web Audio */
@@ -2926,7 +2938,7 @@ function goHotel(){
 /* ===== detail sheet ===== */
 function legHTML(day,l){return `<div class="leg"><span>${day}</span><b>${l[0]} ${l[2]} → ${l[1]} ${l[3]}</b><span class="fn">${l[4]}</span></div>`}
 /* ===== guided booking: 1 hotel → 2 room → 3 flights → 4 review & book (one screen at a time) ===== */
-const WZ_STEPS=["Explore","Hotel","Summary"];
+const WZ_STEPS=["Flight","Hotel","Summary"];
 let WZ=null;
 const uiLang=()=>document.documentElement.lang==="it"?"it":"en";
 const wzCanc=c=>{const m=/^(.*?)(?:until|fino al?|entro il)\s*(\d{4}-\d{2}-\d{2})\s*$/i.exec(String(c||"").trim()); return m?`${/gratu|free/i.test(m[1])?"Free cancellation":m[1].trim()} until ${dfmt(m[2])}`:String(c||"");};
@@ -3849,6 +3861,7 @@ function renderSavedEvents(){
   W.querySelectorAll(".svAct .svLink").forEach(a=>a.addEventListener("click",()=>{try{trk("vx_click",{c:a.dataset.svc,src:"saved"})}catch(e){}}));
 }
 function renderSaved(){
+  {const tg=document.querySelector('main[data-s="saved"] .toggle'); if(tg) tg.style.display=S.saved.length?"":"none";}
   try{renderAlertBtn()}catch(e){}
   try{renderSavedEvents()}catch(e){}
   const L=$("savedList");
@@ -4115,7 +4128,7 @@ function renderDrop(){
     :`<div class="box"><p class="muted">Nothing fits. Raise the budget.</p></div>`;
   $("mail").querySelectorAll(".bitem").forEach(el=>el.onclick=()=>openSheet(el.dataset.code));
 }
-$("dropSave").onclick=()=>toast("Saved. Top 3 every Tuesday.");
+$("dropSave").onclick=()=>toast("Saved. Top 3 every Thursday.");
 
 /* ===== ask / filters ===== */
 function syncChips(){ setTimeout(renderSum,0);document.querySelectorAll(".fchip").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.fly===(S.maxFly||0))));document.querySelectorAll(".chip:not(.fchip)").forEach(c=>{const on=c.dataset.v?S.vibes.has(c.dataset.v):c.dataset.f==="flex"?S.flex:S.direct;c.setAttribute("aria-pressed",String(on))});$("b").value=S.budget;$("bv").textContent=S.budgetOn?eur(S.budget):"No limit";$("b").style.opacity=S.budgetOn?1:.4;$("bClear").textContent=S.budgetOn?"✕":"Set";}
@@ -4195,7 +4208,7 @@ document.querySelectorAll(".tabbar button").forEach(b=>b.onclick=()=>showTab(b.d
 /* v2 look flag: ?v2=1 turns it on (remembered), ?v2=0 turns it off */
 (function(){try{const m=location.search.match(/[?&]v2=([01])/); if(m) localStorage.setItem("fa_v2",m[1]); if(localStorage.getItem("fa_v2")!=="0") document.body.classList.add("v2")}catch(e){document.body.classList.add("v2")}})();
 $("t3Btn").onclick=()=>showTab("drop");
-$("openCase").onclick=()=>showTab("case"); $("backDrop").onclick=()=>showTab("drop");
+$("openCase").onclick=()=>showTab("case"); $("backDrop").onclick=()=>showTab("drop"); if(location.hash==="#case") setTimeout(()=>{try{showTab("case")}catch(e){}},300);
 
 /* ===== calculator ===== */
 function calc(){const v=i=>Math.max(0,parseFloat($("c"+i).value)||0);
@@ -4575,15 +4588,33 @@ function wzFlX(){
   box.innerHTML=(aC?`<span class="eyebrow">🎟️ ${it?"Attività a":"Things to do in"} ${esc_(d.city)}</span><div class="fxRow">${aC}</div>${mapRow(acts.slice(0,10),"flight_step")}`:"")+(eC?`<span class="eyebrow">🎫 ${it?"Eventi durante il viaggio":"Events during your trip"}</span><div class="fxRow">${eC}</div>`:"");
   box.querySelectorAll(".fxC").forEach(a=>a.addEventListener("click",()=>{try{trk(a.dataset.fxk==="act"?"vx_click":"events_open",{c:d.city,src:"flight_step"})}catch(e){}}));
 }
+/* flight step: load the package's real flights for the hotel shown, silently (reused by the next steps) */
+async function wzPeekFlights(w){
+  const d=w.d,h=hotelFor(d); if(!mcp||!h||!h.hid) return null;
+  try{
+    if(!(w.p&&w.p.hid===h.hid&&w.p.lang===uiLang())){
+      const r1=await mcp.callTool(LM,"search_flight_and_hotel_package",{origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:20,lang:uiLang(),sort:"recommended"});
+      const p1=r1.payload||{}, hit=(p1.products_summary||[]).find(x=>x.internal_id_hotel===h.hid); if(!hit||!wzLive(w)) return null;
+      const r=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:h.hid,...DATES_()});
+      const p=r.payload||{}; if(!p.success||!wzLive(w)) return null;
+      if(!(w.p&&w.p.hid===h.hid&&w.p.lang===uiLang())){ w.p={...p,hid:h.hid,lang:uiLang()}; w.sid=p1.search_id; w.cur=null; w.pkgPrice=null; w.alts=null; w.flSel="pkg"; w.rate=null; }
+    }
+    return w.p;
+  }catch(e){return null}
+}
 function wzFlight0(){
   const w=WZ, d=w.d, h=hotelFor(d), code=w.code;
   const F=FL[code], legs=fcLegs(code)?fcBlock(code):(F&&!S.trip.live&&!timeIssue(code))?`<div class="legs"><div class="leg"><span>${dayFrom()}</span><b>${F.o[0]} ${F.o[2]} → ${F.o[1]} ${F.o[3]}</b><span class="fn">${F.o[4]}</span></div><div class="leg"><span>${dayTo()}</span><b>${F.i[0]} ${F.i[2]} → ${F.i[1]} ${F.i[3]}</b><span class="fn">${F.i[4]}</span></div></div>`:"";
   $("wzBody").innerHTML=`<div class="wzFlArt">${art(d)}<div class="city"><h2>${esc_(d.city)}</h2><span>${esc_(d.country)}</span></div></div>
     <p class="muted wzMeta">${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${wzPeople()}</p>
     ${legs?`<span class="eyebrow">Your flights</span>${legs}${F&&F.note?`<div class="warnline">${F.note}</div>`:""}`:""}
+    ${legs?"":`<div id="wzFl0"><span class="eyebrow">Your flights</span><div class="step"><span class="spin"></span>Checking flights…</div></div>`}
     <div id="wzFlX"></div>
     <div class="wzFrom"><span>Flight + hotel from</span><b>${eur(h.price)}</b></div>`;
   try{wzFlX()}catch(e){}
+  if(!legs) wzPeekFlights(w).then(p=>{const box=$("wzFl0"); if(!box||WZ!==w||w.step!==4) return;
+    if(p&&p.flight_details&&(p.flight_details.outbound||p.flight_details.inbound)) box.innerHTML=`<span class="eyebrow">Your flights</span><div class="legs">${wzPkgLegs(p).html}</div><small class="muted">${L3("With "+esc_(h.name)+" · you can change flights in the summary","Con "+esc_(h.name)+" · puoi cambiare i voli nel riepilogo","Con "+esc_(h.name)+" · puedes cambiar los vuelos en el resumen")}</small>`;
+    else box.remove();});
   $("wzFoot").innerHTML=`<button class="btn ghost wzSave" id="sheetSave">Save</button><button class="btn" id="wzNext">Choose hotel ›</button>`;
   $("sheetSave").onclick=()=>{const j=hotelFor(d).j;const ex=S.saved.find(s=>s.code===code);if(ex)ex.j=j;else S.saved.push({code,j});S.seen.add(code);updateCount();bookCtl.n++;WZ=null;$("layer").innerHTML="";renderDeck();toast(`Saved ${d.city}`)};
   $("wzNext").onclick=()=>{try{trk("book_step",{c:d.city,s:"flight_ok"})}catch(e){} wzGo(0);};
