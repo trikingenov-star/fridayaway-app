@@ -1653,6 +1653,18 @@ html.neg body .setupIn .when input:focus,html.neg body .setupIn .when select:foc
   html.neg body .dright>.actions .act.undo{color:var(--ink)}
   html.neg body .dright>.actions .act.undo:disabled{color:rgba(255,255,255,.25)}
 }
+/* phones: offer chip + Cards|Map always share one row (chip shrinks, toggle stays whole), so the cards start one row higher */
+@media (max-width:1023px){
+  html body .dleft{flex-wrap:wrap}
+  html body .dleft>#grpHint{flex:1 1 0;min-width:0;max-width:none;justify-content:flex-start}
+  html body .dleft>#grpHint>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html body .dleft>#grpHint>b,html body .dleft>#grpHint>span:last-child{flex:none}
+  html body .dleft>#mapTogIn{flex:none;margin-left:0!important}
+  html body .dleft>#mapTogIn button{padding:6px 9px;gap:4px}
+  html body .dleft>#mapTogIn button svg{width:15px;height:15px}
+}
+@media (max-width:419px){html body .dleft>#grpHint>span:last-child{display:none}}
+@media (max-width:359px){html body .dleft>#grpHint>span:first-child{display:none}html body .dleft>#grpHint>b::before{content:"2+ "}}
 </style>
 </head>
 <body>
