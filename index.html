@@ -4994,6 +4994,13 @@ body.mapOn .pillBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))!importan
 body.mapOn .mapHint{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 body.mapOn .mapCard{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .mpin.nolab .mk{display:none!important}
+#mapT3{position:absolute;inset:0;z-index:60;background:rgba(6,10,43,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:t3in .18s ease-out}
+@keyframes t3in{from{opacity:0}to{opacity:1}}
+#mapT3 .t3Card{position:relative;width:100%;max-width:400px;background:var(--surface,#fff);color:var(--ink,#1b1d3a);border-radius:22px;padding:18px 14px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#mapT3 .t3Card>h3{font-size:18px;margin:0 30px 0 4px}
+#mapT3 .t3Sub{margin:-6px 4px 2px;font-size:12.5px;opacity:.65}
+#mapT3 .t3X{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(120,120,160,.18);color:inherit;font-size:14px;cursor:pointer}
+#mapT3 .bitem{cursor:pointer}
 .mapProg{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:800;color:#e6e8ff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .mapProg i{display:block;width:110px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
 .mapProg u{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#2fd6c0,#8F7BFF,#FF5A7A);transition:width .5s}
@@ -5277,7 +5284,18 @@ body.mapOn .mapCard{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   [tog,togIn].forEach(t=>t.addEventListener("click",e=>{const b=e.target.closest("button"); if(b) setOpen(b.dataset.v==="map")}));
   addEventListener("popstate",()=>{ if(open&&!(history.state&&history.state.faMap)){ fromPop=true; setOpen(false); fromPop=false } });
   $m("mapBack").addEventListener("click",()=>setOpen(false));
-  $m("mapTro").addEventListener("click",()=>{const b=document.getElementById("t3Btn"); if(b) b.click()});
+  function top3Pop(){
+    let ov=$m("mapT3"); if(ov) ov.remove();
+    let top=[]; try{top=topList()}catch(e){}
+    ov=document.createElement("div"); ov.id="mapT3"; ov.setAttribute("role","dialog");
+    ov.innerHTML='<div class="t3Card"><button type="button" class="t3X" aria-label="Close">✕</button><h3>🏆 Top 3</h3><p class="t3Sub">'+esc_(oriName())+'</p>'+(top.length?top.map((o,i)=>'<div class="bitem" role="button" tabindex="0" data-code="'+o.d.code+'"><span class="rk">'+(i+1)+'</span><div class="thumb">'+art(o.d,true)+'</div><div><h3>'+esc_(o.d.city)+'</h3><div class="sub muted" style="font-size:12.5px">'+starStr(o.h.stars)+' '+esc_(o.h.name)+'</div></div><div><div class="p">'+eur(o.h.price)+'</div></div></div>').join(""):'<p class="t3Sub">'+bpT("Nothing fits. Raise the budget.","Nessuna meta. Alza il budget.","Nada encaja. Sube el presupuesto.")+'</p>')+'</div>';
+    root.appendChild(ov);
+    const close=()=>ov.remove();
+    ov.addEventListener("click",e=>{ if(e.target===ov||e.target.closest(".t3X")) return close();
+      const b=e.target.closest(".bitem"); if(!b) return; close();
+      const it=items.find(i=>i.code===b.dataset.code); if(it&&window.__mapDbg){ select(it); window.__mapDbg.flyTo(it.g[1],it.g[0],V.K*1.4,900); dirty=true; card() } });
+  }
+  $m("mapTro").addEventListener("click",top3Pop);
   const lab=()=>{ $m("mapBack").lastElementChild.textContent=bpT("Cards","Carte","Cartas"); root.style.setProperty("--togw",(tog.offsetWidth||120)+"px"); [tog,togIn].forEach(t=>{t.children[0].textContent=bpT("Cards","Carte","Cartas");t.children[1].textContent=bpT("Map","Mappa","Mapa");t.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="map")===open)))})};
   const tgSync=()=>{};
   const _st=window.showTab; window.showTab=function(t){ if(t!=="discover") setOpen(false); const r=_st.apply(this,arguments); tgSync(); return r};
