@@ -1,6 +1,6 @@
 # Fridayaway
 
-Budget-first, swipe-to-decide weekend planner (flight + hotel). Concept by Daniele Casale.
+Budget-first, swipe-to-decide weekend planner (flight + hotel). 
 
 - `index.html` – the app (static, no build step)
 - `photos/` – destination photos (Unsplash)
