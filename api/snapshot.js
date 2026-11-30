@@ -125,13 +125,14 @@ function tqImg(im) {
 }
 async function tqItems(c, n, l, dbg) {
   const key = (process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY);
-  if (!key) return [];
+  if (!key) { dbg.push("tiqets: no key"); return []; }
   const city = n.split(/\s*[(&]/)[0];
   try {
     const qs = new URLSearchParams({ city_name: city, lang: l, currency: "EUR", page_size: "12", page: "1" });
     const r = await fetch(TQ_BASE + "/products?" + qs, { headers: { Authorization: "Token " + key, accept: "application/json" }, signal: AbortSignal.timeout(6000) });
     if (!r.ok) { dbg.push("tiqets " + r.status); return []; }
     const j = await r.json();
+    dbg.push("tiqets 200 keys=" + Object.keys(j || {}).join(",") + " n=" + (((j && j.products) || []).length) + " first=" + JSON.stringify(((j && j.products) || [])[0] || {}).slice(0, 350));
     return ((j && j.products) || []).map((p) => {
       const rt = p.ratings || {};
       return { id: "tq" + String(p.id || ""), t: clip(p.title, 90), img: tqImg(p.images), p: Math.round(+p.price || 0), r: +rt.average || 0, n: +rt.total || 0, u: String(p.product_url || ""), s: "tq" };
