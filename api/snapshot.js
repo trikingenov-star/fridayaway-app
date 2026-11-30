@@ -106,15 +106,50 @@ async function vxDestId(c, n, dbg) {
   if (id) await cmd(["SET", k, id, "EX", 30 * 86400]).catch(() => {});
   return id;
 }
+
+/* Tiqets (Distributor/Partner API v2). Needs TIQETS_API_TOKEN (Authorization: Token <key>).
+   Merged into the same carousel as Viator; any failure just returns [] so Viator keeps working. */
+const TQ_BASE = "https://api.tiqets.com/v2";
+function tqImg(im) {
+  if (!im) return "";
+  if (typeof im === "string") return /^https:\/\//.test(im) ? im : "";
+  const urls = [];
+  (function walk(v, k) {
+    if (!v) return;
+    if (typeof v === "string") { if (/^https:\/\//.test(v) && /\.(jpe?g|png|webp)(\?|$)|images?\.|cdn|tiqets/i.test(v)) urls.push([k, v]); return; }
+    if (Array.isArray(v)) return v.forEach((x) => walk(x, k));
+    if (typeof v === "object") Object.keys(v).forEach((kk) => walk(v[kk], kk));
+  })(im, "");
+  const pref = urls.find(([k]) => /medium|large|default|url/i.test(k)) || urls[0];
+  return pref ? pref[1] : "";
+}
+async function tqItems(c, n, l, dbg) {
+  const key = process.env.TIQETS_API_TOKEN;
+  if (!key) return [];
+  const city = n.split(/\s*[(&]/)[0];
+  try {
+    const qs = new URLSearchParams({ city_name: city, lang: l, currency: "EUR", page_size: "12", page: "1" });
+    const r = await fetch(TQ_BASE + "/products?" + qs, { headers: { Authorization: "Token " + key, accept: "application/json" }, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) { dbg.push("tiqets " + r.status); return []; }
+    const j = await r.json();
+    return ((j && j.products) || []).map((p) => {
+      const rt = p.ratings || {};
+      return { id: "tq" + String(p.id || ""), t: clip(p.title, 90), img: tqImg(p.images), p: Math.round(+p.price || 0), r: +rt.average || 0, n: +rt.total || 0, u: String(p.product_url || ""), s: "tq" };
+    }).filter((x) => x.id !== "tq" && x.t && x.u && x.img && /^https:\/\/([a-z0-9-]+\.)*tiqets\.com\//.test(x.u)).slice(0, 8);
+  } catch (e) { dbg.push("tiqets err " + String(e.message).slice(0, 80)); return []; }
+}
 const expHandler = async (req, res) => {
   const q = req.query || {}, c = String(q.c || "").toUpperCase(), n = String(q.n || "").slice(0, 60), l = q.l === "it" ? "it" : "en", dbg = [];
   if (!/^[A-Z]{3}$/.test(c) || !n) return res.status(400).json({ error: "bad request" });
-  if (!process.env.VIATOR_API_KEY) return res.status(200).json({ items: [], off: true });
-  const ck = `vx2:${c}:${l}`;
+  if (!process.env.VIATOR_API_KEY && !process.env.TIQETS_API_TOKEN) return res.status(200).json({ items: [], off: true });
+  const ck = `vx3:${c}:${l}`;
   try {
     if (!q.health) { const hit = await cmd(["GET", ck]).catch(() => null); if (hit) { res.setHeader("cache-control", "public, s-maxage=3600, stale-while-revalidate=86400"); return res.status(200).json(JSON.parse(hit)); } }
-    const dest = await vxDestId(c, n, dbg);
-    if (!dest) { res.setHeader("cache-control", "s-maxage=3600"); return res.status(200).json({ items: [], err: "no destination", ...(q.health ? { dbg } : {}) }); }
+    const tqP = tqItems(c, n, l, dbg);
+    const hasVx = !!process.env.VIATOR_API_KEY;
+    const dest = hasVx ? await vxDestId(c, n, dbg).catch(() => "") : "";
+    if (!dest && !hasVx) { const t = await tqP; res.setHeader("cache-control", t.length ? "public, s-maxage=3600" : "s-maxage=300"); return res.status(200).json({ items: t, ...(q.health ? { dbg } : {}) }); }
+    if (!dest) { const t = await tqP; res.setHeader("cache-control", "s-maxage=3600"); return res.status(200).json({ items: t, err: t.length ? undefined : "no destination", ...(q.health ? { dbg } : {}) }); }
     const { env, j } = await vx("/products/search", l, { filtering: { destination: dest }, sorting: { sort: "DEFAULT" }, pagination: { start: 1, count: 10 }, currency: "EUR" }, dbg);
     const items = ((j && j.products) || []).map((p) => {
       const im = (p.images || []).find((x) => x.isCover) || (p.images || [])[0] || {};
@@ -123,7 +158,10 @@ const expHandler = async (req, res) => {
       let u = String(p.productUrl || ""); if (u) u += (u.includes("?") ? "&" : "?") + "campaign=fa_vx_" + c;
       return { id: String(p.productCode || ""), t: clip(p.title, 90), img: v.url || "", p: Math.round(pr.fromPrice || 0), r: +rv.combinedAverageRating || 0, n: rv.totalReviews || 0, u };
     }).filter((x) => x.u && x.img && /^https:\/\//.test(x.u)).slice(0, 8);
-    const out = { items, env, dest };
+    const tq = await tqP;
+    const merged = []; for (let i = 0; i < 10 && merged.length < 12; i++) { if (items[i]) merged.push(items[i]); if (tq[i]) merged.push(tq[i]); }
+    const out = { items: merged, env, dest, tq: tq.length };
+    items.length = 0; merged.forEach((x) => items.push(x));
     if (items.length) await cmd(["SET", ck, JSON.stringify(out), "EX", 86400]).catch(() => {});
     res.setHeader("cache-control", items.length ? "public, s-maxage=3600, stale-while-revalidate=86400" : "s-maxage=300");
     return res.status(200).json(q.health ? { ...out, dbg, raw: (j && j.totalCount) } : out);
