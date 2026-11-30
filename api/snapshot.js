@@ -123,6 +123,23 @@ function tqImg(im) {
   const pref = urls.find(([k]) => /medium|large|default|url/i.test(k)) || urls[0];
   return pref ? pref[1] : "";
 }
+async function tqOg(id, url, dbg) {
+  const k = "tqog:" + id;
+  try { const hit = await cmd(["GET", k]); if (hit) return hit === "-" ? "" : hit; } catch (e) {}
+  let img = "";
+  try {
+    const r = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; FridayawayBot/1.0; +https://fridayaway.vercel.app)", accept: "text/html" }, signal: AbortSignal.timeout(4500), redirect: "follow" });
+    if (!r.ok) dbg.push("tiqets og " + r.status);
+    else {
+      const t = (await r.text()).slice(0, 250000);
+      const m = t.match(/<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)["']/i) || t.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i);
+      if (m && /^https:\/\//.test(m[1])) img = m[1].replace(/&amp;/g, "&");
+      else dbg.push("tiqets og none");
+    }
+  } catch (e) { dbg.push("tiqets og err " + String(e.message).slice(0, 60)); }
+  try { await cmd(["SET", k, img || "-", "EX", img ? 30 * 86400 : 3600]); } catch (e) {}
+  return img;
+}
 async function tqItems(c, n, l, dbg) {
   const key = (process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY);
   if (!key) { dbg.push("tiqets: no key"); return []; }
@@ -138,10 +155,11 @@ async function tqItems(c, n, l, dbg) {
     if (det[0]) dbg.push("tiqets detail " + JSON.stringify(det[0]).slice(0, 900));
     dbg.push("tiqets list keys=" + Object.keys(list[0] || {}).join(","));
     const num = (v) => +(v && typeof v === "object" ? (v.amount != null ? v.amount : v.value) : v) || 0;
+    const ogs = await Promise.all(list.map((p, i) => (tqImg(p.images) || tqImg(((det[i] && (det[i].product || det[i])) || {}).images)) ? "" : tqOg(p.id, p.product_url, dbg)));
     return list.map((p, i) => {
       const d = (det[i] && (det[i].product || det[i])) || {};
       const rt = p.ratings || d.ratings || {};
-      const img = tqImg(p.images) || tqImg(d.images) || tqImg(d.image) || tqImg(d.image_url) || tqImg(p.image_url);
+      const img = tqImg(p.images) || tqImg(d.images) || ogs[i] || tqImg(d.image) || tqImg(d.image_url) || tqImg(p.image_url);
       const pr = num(p.price) || num(p.from_price) || num(d.price) || num(d.from_price) || num(p.prices) || 0;
       return { id: "tq" + String(p.id), t: clip(p.title, 90), img, p: Math.round(pr), r: +rt.average || 0, n: +rt.total || 0, u: String(p.product_url), s: "tq" };
     }).slice(0, 8);
