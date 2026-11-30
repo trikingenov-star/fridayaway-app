@@ -124,7 +124,7 @@ function tqImg(im) {
   return pref ? pref[1] : "";
 }
 async function tqItems(c, n, l, dbg) {
-  const key = process.env.TIQETS_API_TOKEN;
+  const key = (process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY);
   if (!key) return [];
   const city = n.split(/\s*[(&]/)[0];
   try {
@@ -141,7 +141,7 @@ async function tqItems(c, n, l, dbg) {
 const expHandler = async (req, res) => {
   const q = req.query || {}, c = String(q.c || "").toUpperCase(), n = String(q.n || "").slice(0, 60), l = q.l === "it" ? "it" : "en", dbg = [];
   if (!/^[A-Z]{3}$/.test(c) || !n) return res.status(400).json({ error: "bad request" });
-  if (!process.env.VIATOR_API_KEY && !process.env.TIQETS_API_TOKEN) return res.status(200).json({ items: [], off: true });
+  if (!process.env.VIATOR_API_KEY && !(process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY)) return res.status(200).json({ items: [], off: true });
   const ck = `vx3:${c}:${l}`;
   try {
     if (!q.health) { const hit = await cmd(["GET", ck]).catch(() => null); if (hit) { res.setHeader("cache-control", "public, s-maxage=3600, stale-while-revalidate=86400"); return res.status(200).json(JSON.parse(hit)); } }
