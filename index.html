@@ -1696,6 +1696,7 @@ html.neg body .setupIn .when input:focus,html.neg body .setupIn .when select:foc
 .obNav .obSkip{margin-left:auto}
 .pfOb{background:color-mix(in srgb,var(--primary) 9%,transparent);border-radius:14px}
 @media (prefers-reduced-motion:reduce){.bp .bpSl{animation:none}}
+.vxC .vxNo{display:flex;align-items:center;justify-content:center;font-size:34px;width:100%;aspect-ratio:3/2;background:rgba(127,127,127,.15);border-radius:10px}
 </style>
 </head>
 <body>
@@ -3941,7 +3942,7 @@ function vxSlot(d){setTimeout(()=>loadVX(d),0); return `<div class="vxBox" id="v
 async function loadVX(d){const j=await vxGet(d);
   const el=document.getElementById("vxBox"); if(!el||!vxOk(j)||planOf(d.code).length) return;
   const it=vxL()==="it";
-  el.innerHTML=`<div class="vxH">${it?"Esperienze più amate":"Top experiences"}${j.env!=="prod"?" · TEST":""}</div><div class="vxRow">${j.items.slice(0,3).map(x=>`<a class="vxC" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored" data-vx="${esc_(d.city)}"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)} (${x.n.toLocaleString(it?"it-IT":"en-GB")}) · `:""}${x.p?`${it?"da":"from"} ${eur(x.p)}`:""}</small></a>`).join("")}</div>`;
+  el.innerHTML=`<div class="vxH">${it?"Esperienze più amate":"Top experiences"}${j.env!=="prod"?" · TEST":""}</div><div class="vxRow">${j.items.slice(0,3).map(x=>`<a class="vxC" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored" data-vx="${esc_(d.city)}">${x.img?`<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="vxNo">🎟️</span>`}<b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)} (${x.n.toLocaleString(it?"it-IT":"en-GB")}) · `:""}${x.p?`${it?"da":"from"} ${eur(x.p)}`:""}</small></a>`).join("")}</div>`;
   el.hidden=false; try{trk("vx_shown",{c:d.city})}catch(e){}}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".vxC"); if(a){try{trk("vx_click",{c:a.dataset.vx})}catch(x){}}});
 /* lastminute.com offers from the Awin Promotions API (/api/promos); nothing is shown when there are none */

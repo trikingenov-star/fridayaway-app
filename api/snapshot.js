@@ -144,7 +144,7 @@ async function tqItems(c, n, l, dbg) {
       const img = tqImg(p.images) || tqImg(d.images) || tqImg(d.image) || tqImg(d.image_url) || tqImg(p.image_url);
       const pr = num(p.price) || num(p.from_price) || num(d.price) || num(d.from_price) || num(p.prices) || 0;
       return { id: "tq" + String(p.id), t: clip(p.title, 90), img, p: Math.round(pr), r: +rt.average || 0, n: +rt.total || 0, u: String(p.product_url), s: "tq" };
-    }).filter((x) => x.img).slice(0, 8);
+    }).slice(0, 8);
   } catch (e) { dbg.push("tiqets err " + String(e.message).slice(0, 80)); return []; }
 }
 const expHandler = async (req, res) => {
