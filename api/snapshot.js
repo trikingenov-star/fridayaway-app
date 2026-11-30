@@ -132,11 +132,19 @@ async function tqItems(c, n, l, dbg) {
     const r = await fetch(TQ_BASE + "/products?" + qs, { headers: { Authorization: "Token " + key, accept: "application/json" }, signal: AbortSignal.timeout(6000) });
     if (!r.ok) { dbg.push("tiqets " + r.status); return []; }
     const j = await r.json();
-    dbg.push("tiqets 200 keys=" + Object.keys(j || {}).join(",") + " n=" + (((j && j.products) || []).length) + " first=" + JSON.stringify(((j && j.products) || [])[0] || {}).slice(0, 350));
-    return ((j && j.products) || []).map((p) => {
-      const rt = p.ratings || {};
-      return { id: "tq" + String(p.id || ""), t: clip(p.title, 90), img: tqImg(p.images), p: Math.round(+p.price || 0), r: +rt.average || 0, n: +rt.total || 0, u: String(p.product_url || ""), s: "tq" };
-    }).filter((x) => x.id !== "tq" && x.t && x.u && x.img && /^https:\/\/([a-z0-9-]+\.)*tiqets\.com\//.test(x.u)).slice(0, 8);
+    const list = ((j && j.products) || []).filter((p) => p && p.id && p.title && /^https:\/\/([a-z0-9-]+\.)*tiqets\.com\//.test(String(p.product_url || ""))).slice(0, 8);
+    const H = { Authorization: "Token " + key, accept: "application/json" };
+    const det = await Promise.all(list.map((p) => tqImg(p.images) ? null : fetch(TQ_BASE + "/products/" + p.id + "?" + new URLSearchParams({ lang: l, currency: "EUR" }), { headers: H, signal: AbortSignal.timeout(5000) }).then((x) => x.ok ? x.json() : null).catch(() => null)));
+    if (det[0]) dbg.push("tiqets detail " + JSON.stringify(det[0]).slice(0, 900));
+    dbg.push("tiqets list keys=" + Object.keys(list[0] || {}).join(","));
+    const num = (v) => +(v && typeof v === "object" ? (v.amount != null ? v.amount : v.value) : v) || 0;
+    return list.map((p, i) => {
+      const d = (det[i] && (det[i].product || det[i])) || {};
+      const rt = p.ratings || d.ratings || {};
+      const img = tqImg(p.images) || tqImg(d.images) || tqImg(d.image) || tqImg(d.image_url) || tqImg(p.image_url);
+      const pr = num(p.price) || num(p.from_price) || num(d.price) || num(d.from_price) || num(p.prices) || 0;
+      return { id: "tq" + String(p.id), t: clip(p.title, 90), img, p: Math.round(pr), r: +rt.average || 0, n: +rt.total || 0, u: String(p.product_url), s: "tq" };
+    }).filter((x) => x.img).slice(0, 8);
   } catch (e) { dbg.push("tiqets err " + String(e.message).slice(0, 80)); return []; }
 }
 const expHandler = async (req, res) => {
