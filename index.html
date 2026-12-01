@@ -1680,6 +1680,33 @@ html.neg body .setupIn .when input:focus,html.neg body .setupIn .when select:foc
 
 .suMk{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;line-height:1.4;color:var(--muted);cursor:pointer;padding:2px 2px 4px}
 .suMk input{width:18px;height:18px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--primary);padding:0}
+
+
+/* summary: Change on every line (top-right), flights full width, total first then short notes, total next to the Book button */
+.wzSum .wzRow.wzRc{grid-template-columns:24px 1fr;position:relative}
+.wzSum .wzRow.wzRc>div{padding-right:84px}
+.wzSum .wzRow.wzFlRow>div{padding-right:0}
+.wzSum .wzRc .wzChg{position:absolute;top:-2px;right:0}
+.wzSum .wzRt{display:block;margin-bottom:6px}
+.wzSum .wzFlRow .legs .leg{margin-top:6px}
+.wzNotes{display:flex;flex-direction:column;gap:4px;margin:8px 2px 4px}
+.wzNotes .pchg{background:none;border:0;padding:0;margin:0;font-size:12.5px;color:var(--muted)}
+.wzNotes .margin{background:none!important;border:0!important;padding:0!important;margin:0!important;font-size:12.5px;display:flex;gap:6px;justify-content:flex-start}
+.wzNotes .margin.over b{color:#E5484D}
+.wzNotes .margin.over span{color:var(--muted)}
+#wzTotal .plan,#wzTotal .planEmpty{margin-top:12px}
+.wzFoot:has(.wzFootTot){display:flex;align-items:center;gap:12px}
+.wzFootTot{display:flex;flex-direction:column;line-height:1.1;flex:none}
+.wzFootTot small{font-size:11.5px;color:var(--muted)}
+.wzFootTot b{font-size:19px}
+.wzFoot:has(.wzFootTot) .wzGo{flex:1;margin:0}
+/* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
+.bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
+.bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
+.bp .bpFan span:nth-child(1){transform:translateX(-72px) rotate(-11deg)}
+.bp .bpFan span:nth-child(3){transform:translateX(72px) rotate(11deg);justify-content:flex-end}
+.bp .bpFan span:nth-child(2){top:0;z-index:2}
+.bp .bpFan b{font-size:12.5px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);font-weight:800}
 /* intro screens + onboarding steps */
 .bp .bpSl{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(360px,100%);animation:bpIn .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes bpIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
@@ -2917,7 +2944,7 @@ function bpDots(i){return `<div class="bpDots" aria-hidden="true">${[0,1,2].map(
 function bpSlide(el,i){
   const nx=`<button class="bpBtn" data-next>${bpT("Next","Avanti","Siguiente")}</button><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
   if(i===0) el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl">
-      <div class="bpArt"><span class="bpTile">✈️</span><b>+</b><span class="bpTile">🏨</span><b>=</b><span class="bpTile">🎉</span></div>
+      <div class="bpFan" aria-hidden="true">${[["LIS","Lisbon","Lisbona","Lisboa"],["NAP","Naples","Napoli","Nápoles"],["ATH","Athens","Atene","Atenas"]].map(([c,en,it,es])=>`<span style="background-image:url('${PHOTO[c]||""}')"><b>${bpT(en,it,es)}</b></span>`).join("")}</div>
       <h1>${bpT("Hi, we're Fridayaway 👋","Ciao, siamo Fridayaway 👋","Hola, somos Fridayaway 👋")}</h1>
       <p>${bpT("We find the cheapest flight + hotel weekends from your city. No searching, you just pick.","Troviamo i weekend volo + hotel più convenienti dalla tua città. Niente ricerche, scegli e basta.","Encontramos las escapadas de vuelo + hotel más baratas desde tu ciudad. Sin buscar, solo eliges.")}</p></div>${bpDots(0)}${nx}`;
   else if(i===1) el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl">
@@ -2937,7 +2964,7 @@ function bpStart(){
   document.body.appendChild(el); el.dataset.sl="1";
   let x0=null; el.addEventListener("pointerdown",e=>{x0=el.querySelector("[data-next]")?e.clientX:null},{passive:true});
   el.addEventListener("pointerup",e=>{if(x0==null)return; const dx=e.clientX-x0; x0=null; const n=el.querySelector("[data-next]"); if(n&&dx<-60) n.click()},{passive:true});
-  bpGo(el); /* the two explanation slides (bpSlide) are not shown any more: the boarding pass with its swipe hint explains the app */
+  if(bpMember()) bpGo(el); else bpSlide(el,0); /* first visit without a profile: 2 short screens, then the boarding pass */
 }
 function bpGo(el){
   el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl"><div class="bpArt"><span class="bpTile">🥂</span></div><h1>${bpT("Your next weekend starts here","Il tuo prossimo weekend parte da qui","Tu próximo fin de semana empieza aquí")}</h1><p>${bpT("I look for the best flight + hotel deal from near you. Enjoy!","Cerco il volo + hotel più conveniente da vicino a te. Buon divertimento!","Busco el vuelo + hotel más barato cerca de ti. ¡Disfruta!")}</p></div>${bpMember()||!el.dataset.slides?"":bpDots(2)}<button class="bpBtn" data-go>${bpT("Find my weekend","Trova il mio weekend","Encuentra mi fin de semana")}</button><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
@@ -3441,9 +3468,9 @@ async function wzReview(){
   const alt=w.flSel!=="pkg"&&(w.alts||[]).find(x=>String(x.transport_id)===w.flSel);
   const legs=alt?wzAltLegs(alt):wzPkgLegs(w.p).html;
   $("wzBody").innerHTML=`<div class="wzSum">
-      <div class="wzRow"><span>🏨</span><div><b>${esc_(w.p.hotel&&w.p.hotel.name||h.name)}</b><small>${starStr(h.stars)} · ${nightsOf()} night${nightsOf()>1?"s":""} · ${dfmt(S.trip.from)} → ${dfmt(S.trip.to)}</small></div></div>
+      <div class="wzRow wzRc"><span>🏨</span><div><b>${esc_(w.p.hotel&&w.p.hotel.name||h.name)}</b><small>${starStr(h.stars)} · ${nightsOf()} night${nightsOf()>1?"s":""} · ${dfmt(S.trip.from)} → ${dfmt(S.trip.to)}</small></div><button class="wzChg" data-chg="0">Change</button></div>
       <div class="wzRow wzRc"><span>🛏️</span><div><b>${esc_(String(room.room_name||"").trim())}</b><small>${MEAL[room.meal_plan]||esc_(room.meal_plan||"")} · ${esc_(wzCanc(room.cancellation))}</small></div><button class="wzChg" data-chg="1">Change</button></div>
-      <div class="wzRow wzRc"><span>✈️</span><div class="legs">${legs}${!alt&&hasTimes()&&!wzPkgLegs(w.p).fits?`<small class="warn">Doesn't match your times (${timeTxt()}): tap Change for other flights</small>`:""}</div><button class="wzChg" data-chg="2">Change</button></div>
+      <div class="wzRow wzRc wzFlRow"><span>✈️</span><div class="legs"><b class="wzRt">${L3("Flights","Voli","Vuelos")}</b>${legs}${!alt&&hasTimes()&&!wzPkgLegs(w.p).fits?`<small class="warn">Doesn't match your times (${timeTxt()}): tap Change for other flights</small>`:""}</div><button class="wzChg" data-chg="2">Change</button></div>
     </div><div id="wzTotal"></div>`;
   $("wzBody").querySelectorAll("[data-chg]").forEach(b=>b.onclick=()=>wzGo(+b.dataset.chg));
   $("wzFoot").innerHTML=`<div class="step" id="wzPrep"><span class="spin"></span>Preparing your checkout…</div>`;
@@ -3451,8 +3478,8 @@ async function wzReview(){
     const pr=L.price||(alt?alt.price.total:0);
     const was=w.card!=null?w.card:null, chg=was!=null&&pr>0&&Math.abs(pr-was)>=1;
     if(pr>0&&!w.logged){w.logged=1; try{trk("price_diff",{c:d.city,card:Math.round(was||0),final:Math.round(pr),fl:w.flSel==="pkg"?0:1})}catch(e){}}
-    $("wzTotal").innerHTML=`${planHTML(d,pr)}<div class="totalbox"><span>Total price · all included</span><b>${eur(pr,true)}</b><small>Return flights + hotel · ${wzPeople()}${L.sum&&L.sum.cancellation_policy?` · ${esc_(L.sum.cancellation_policy)}`:""}</small></div>${chg?`<div class="pchg">The card showed ${eur(was)}. ${w.flSel==="pkg"?"Flight + hotel prices change during the day: this total is today's live price.":"The difference comes from the flights you picked."}</div>`:""}${S.budgetOn?marginHTML(pr):""}${splitHTML(d.code,pr,true)}`;
-    $("wzFoot").innerHTML=`<a class="checkout wzGo" href="${esc_(awin(L.url,"fa_"+w.code))}" target="_blank" rel="noopener sponsored">Book on lastminute.com ↗</a>`;
+    $("wzTotal").innerHTML=`<div class="totalbox"><span>Total price · all included</span><b>${eur(pr,true)}</b><small>Return flights + hotel · ${wzPeople()}${L.sum&&L.sum.cancellation_policy?` · ${esc_(L.sum.cancellation_policy)}`:""}</small></div>${chg||S.budgetOn?`<div class="wzNotes">${chg?`<div class="pchg">${w.flSel==="pkg"?L3("Today's live price","Prezzo live di oggi","Precio en vivo de hoy"):L3("Includes the flights you picked","Include i voli che hai scelto","Incluye los vuelos que elegiste")} · ${L3("the card showed","la carta mostrava","la carta mostraba")} ${eur(was)}</div>`:""}${S.budgetOn?marginHTML(pr):""}</div>`:""}${planHTML(d,pr)}${splitHTML(d.code,pr,true)}`;
+    $("wzFoot").innerHTML=`<div class="wzFootTot"><small>${L3("Total","Totale","Total")}</small><b>${eur(pr,true)}</b></div><a class="checkout wzGo" href="${esc_(awin(L.url,"fa_"+w.code))}" target="_blank" rel="noopener sponsored">Book on lastminute.com ↗</a>`;
     const post=`${tqHTML(d)}${esimHTML(d)}${carHTML(d)}`;
     $("wzBody").insertAdjacentHTML("beforeend",`${promoHTML(pr)}${vxSlot(d)}${post?`<div class="postBook" id="postBook" hidden><span class="eyebrow">${L3("Booked? Get ready for your trip","Prenotato? Preparati al viaggio","¿Reservado? Prepara tu viaje")}</span>${post}</div>`:""}`);
     const go=$("wzFoot").querySelector(".wzGo"); if(go&&post) go.addEventListener("click",()=>{const pb=$("postBook"); if(!pb||!pb.hidden) return; pb.hidden=false; setTimeout(()=>{try{pb.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}},400)});
