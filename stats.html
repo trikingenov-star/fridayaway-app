@@ -72,13 +72,13 @@ function load(){
 /* ---- exclude THIS device from all stats (past and future): the app's device id goes to a server list, and the device stops sending events */
 function myUid(){try{return localStorage.getItem("fa_uid")||""}catch(e){return ""}}
 function xdevPaint(){const on=(()=>{try{return localStorage.getItem("fa_excl")==="1"}catch(e){return false}})(), u=myUid();
-  $("xmsg").textContent=on?"This device is excluded from the stats (past and future visits).":(u?"Your own visits count in the stats.":"This browser has no visits recorded yet.");
-  const b=$("xbtn"); b.textContent=on?"Count this device again":"Exclude this device"; b.className=on?"":"on"; b.disabled=!on&&!u;}
-$("xbtn").addEventListener("click",async()=>{const on=(()=>{try{return localStorage.getItem("fa_excl")==="1"}catch(e){return false}})(), u=myUid(); if(!on&&!u) return; $("xbtn").disabled=true;
+  $("xmsg").textContent=on?"This device is excluded from the stats (past and future visits).":(u?"Your own visits count in the stats.":"No visits from this browser in the app yet: pressing the button only stops it being counted from now on. To remove past visits, press it in the browser where you opened the app.");
+  const b=$("xbtn"); b.textContent=on?"Count this device again":"Exclude this device"; b.className=on?"":"on"; b.disabled=false;}
+$("xbtn").addEventListener("click",async()=>{const on=(()=>{try{return localStorage.getItem("fa_excl")==="1"}catch(e){return false}})(), u=myUid(); $("xbtn").disabled=true;
   try{ if(u){const r=await fetch("/api/stats?key="+encodeURIComponent(key)+"&exclude="+encodeURIComponent(u)+(on?"&undo=1":""),{cache:"no-store"}); if(!r.ok) throw 0;}
     try{ if(on){localStorage.removeItem("fa_excl");localStorage.removeItem("fa_notrack")}else{localStorage.setItem("fa_excl","1");localStorage.setItem("fa_notrack","1")} }catch(e){}
   }catch(e){ $("xmsg").textContent="Could not save, try again."; $("xbtn").disabled=false; return }
-  xdevPaint(); load();});
+  xdevPaint(); if(!u&&!on) $("xmsg").textContent="Done: this browser will not be counted from now on. Past visits are only removed from the browser that opened the app."; load();});
 xdevPaint();
 document.getElementById("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(b){P=b.dataset.p;load()}});
 $("day").addEventListener("change",e=>{if(e.target.value){P=e.target.value;load()}});
