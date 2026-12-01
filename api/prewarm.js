@@ -7,6 +7,16 @@ const nextWeekend = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() + 
 module.exports = async (req, res) => {
   res.setHeader("cache-control", "no-store");
   const ua = String(req.headers["user-agent"] || ""), q = req.query || {};
+  // test send: /api/prewarm?mailtest=weekly&l=it -> sends that email with sample data to our own inbox only
+  // (MAIL_REPLY_TO, default fridayawayapp@gmail.com); at most one every 20 seconds
+  if (q.mailtest) {
+    const mail = require("./_mail"); if (!mail.TYPES.includes(q.mailtest)) return res.status(404).json({ types: mail.TYPES });
+    try { const { cmd } = require("./_kv"); const ok = await cmd(["SET", "mailtest:lock", "1", "NX", "EX", "20"]); if (!ok) return res.status(429).json({ error: "wait 20 s" }); } catch (e) {}
+    const to = process.env.MAIL_REPLY_TO || "fridayawayapp@gmail.com";
+    const deals = [{ code: "ADB", price: 149 }, { code: "NAP", price: 206 }, { code: "LIS", price: 231 }];
+    const r = await mail.send(to, q.mailtest, String(q.l || "en"), { first: "Bora", deals, saved: true, min: 149 }).catch((e) => ({ ok: false, error: String(e) }));
+    return res.status(r.ok ? 200 : 500).json({ ...r, to, via: mail.via() });
+  }
   // email previews with sample data (no personal data): /api/prewarm?preview=weekly&l=it
   if (q.preview) {
     const mail = require("./_mail"); if (!mail.TYPES.includes(q.preview)) return res.status(404).json({ types: mail.TYPES });
