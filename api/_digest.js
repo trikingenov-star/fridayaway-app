@@ -1,6 +1,7 @@
-// GET /api/digest?key=...   Short daily summary of the stats (yesterday, the day before, last 7 days vs the 7 before), meant for an automation (Make).
+// (served through /api/stats?digest=1&key=...; this file is not a separate function because the Hobby plan allows 12)
+// GET /api/stats?digest=1&key=...   Short daily summary of the stats (yesterday, the day before, last 7 days vs the 7 before), meant for an automation (Make).
 // Needs STATS_KEY_AUTO (a separate key just for automations); it can read nothing else.
-const stats = require("./stats.js");
+const stats = (req, res) => require("./stats.js")(req, res); // lazy: stats.js loads this file too
 const { cmd } = require("./_kv");
 const rome = (d) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
 const shift = (d, n) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
