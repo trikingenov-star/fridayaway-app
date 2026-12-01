@@ -1750,7 +1750,7 @@ html.neg body .setupIn .when input:focus,html.neg body .setupIn .when select:foc
       <span class="read" id="read"></span>
     </div>
 
-    <div class="pillBar" id="pillBar" role="group" aria-label="Trip"><div class="pbSeg"><button type="button" data-m="orig" id="pbO"></button><button type="button" data-m="date" id="pbD"></button><button type="button" data-m="adults" id="pbA"></button><button type="button" data-m="budget" id="pbB"></button></div><button type="button" class="pbF" data-m="full" id="pbF"><span id="pbFt">Filters</span><i id="pillN"></i></button></div>
+    <div class="pillBar" id="pillBar" role="group" aria-label="Trip"><div class="pbSeg"><button type="button" data-m="orig" id="pbO"></button><button type="button" data-m="date" id="pbD"></button><button type="button" data-m="adults" id="pbA"></button><button type="button" data-m="budget" id="pbB"></button></div><button type="button" class="pbV" id="pbV" aria-label="Map"></button><button type="button" class="pbF" data-m="full" id="pbF"><span id="pbFt">Filters</span><i id="pillN"></i></button></div>
     <div class="whoBar" id="whoBar" hidden><span id="whoTxt"></span><button id="whoSwitch">Pass the phone</button></div>
 
     <div class="chips vibeBar" id="vibeBar" role="group" aria-label="Weekend type">
@@ -5118,7 +5118,7 @@ function pillSync(){
 }
 window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
 (function(){
-  const pb=$("pillBar"); if(!pb) return; pb.querySelectorAll("button").forEach(x=>x.onclick=()=>{try{trk("pill_open",{m:x.dataset.m})}catch(e){}openSetup(x.dataset.m)});
+  const pb=$("pillBar"); if(!pb) return; pb.querySelectorAll("button[data-m]").forEach(x=>x.onclick=()=>{try{trk("pill_open",{m:x.dataset.m})}catch(e){}openSetup(x.dataset.m)});
   const su=$("setup"); su.addEventListener("click",e=>{if(e.target===su){closeSetup();loadUI()}});
   const ask=document.querySelector("#setupSlot .ask"); if(ask&&!ask.querySelector(".detBtn")){
     const b=document.createElement("button"); b.type="button"; b.className="detBtn"; b.setAttribute("translate","no");
@@ -5301,6 +5301,28 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
 
 
 }
+
+/* ===== round 3: header to the very top + full width, card fits the real screen, Cards|Map as an icon in the trip bar (phones) ===== */
+body{margin:0}
+@media (min-width:1024px){ html body header.top{box-shadow:0 0 0 100vmax var(--gl-strong,var(--gl));clip-path:inset(0 -100vmax)} }
+.pbV{display:none}
+@media (max-width:1023px){
+  .pbV{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--gl-fill,rgba(0,0,0,.06));color:var(--ink);cursor:pointer}
+  .pbV svg{width:19px;height:19px}
+  html body.mapOn .pbV{background:var(--primary);color:#fff}
+  html body #mapTogIn,html body #mapView #mapTog{display:none!important}
+  html body .tabbar{padding-bottom:calc(env(safe-area-inset-bottom,0px) * .55)}
+}
+@media (max-width:430px){ html body .pbF{padding:0 11px} html body .pillBar .pbSeg button{padding-left:6px;padding-right:6px} html body .pillBar{gap:4px} .pbV{width:34px!important;height:34px!important} }
+@media (max-width:380px){ html body .pbF #pbFt{display:none} html body .pbF::before{content:"⚙"} }
+.mapFilt{display:none}
+@media (min-width:1024px){
+  #mapView .mapFilt{display:inline-flex;position:absolute;left:12px;top:calc(56px + env(safe-area-inset-top,0px));z-index:6;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--gl-line,rgba(0,0,0,.08));background:var(--gl-strong,#fff);color:var(--primary);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 4px 14px rgba(30,20,90,.12)}
+  #mapView .mapFilt svg{width:17px;height:17px}
+  #mapView .mapFilt i{font-style:normal;min-width:18px;height:18px;border-radius:9px;background:#FF5A7A;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+  #mapView:is(.ms-atlas,.ms-soft) .mapLeg,#mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapLeg{left:auto;right:12px;transform:none;justify-content:space-between;box-sizing:border-box}
+  #mapView:is(.ms-atlas,.ms-soft) .mapLeg u{flex:1}
+}
 </style>
 <script>
 /* ===== Explore map: full-screen 3D map of every destination; drag, pinch to zoom, tap a pin to see its card, tap again to book ===== */
@@ -5314,6 +5336,8 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
   document.body.appendChild(root);
   const TGH='<button type="button" data-v="cards"></button><button type="button" data-v="map"></button>';
   const tog=document.createElement("div"); tog.id="mapTog"; tog.setAttribute("role","group"); tog.innerHTML=TGH; root.appendChild(tog);
+  const mf=document.createElement("button"); mf.type="button"; mf.id="mapFilt"; mf.className="mapFilt"; root.appendChild(mf);
+  mf.addEventListener("click",()=>{const b=document.getElementById("pbF"); if(b) b.click()});
   const togIn=document.createElement("div"); togIn.id="mapTogIn"; togIn.setAttribute("role","group"); togIn.innerHTML=TGH; const mt=$m("matches"); if(mt&&mt.parentNode) mt.parentNode.insertBefore(togIn,mt); else document.body.appendChild(togIn);
   const cv=$m("mapC"), cx=cv.getContext("2d"), bc=document.createElement("canvas"), bx=bc.getContext("2d"), pinsEl=$m("mapPins"); bc.id="mapB"; cv.parentNode.insertBefore(bc,cv);
   let introAll=false, open=false, W=0,H=0,DPR=1, LAND=null, items=[], sel=null, dirty=true, t0=0, anim=true, raf=0, stale=true;
@@ -5363,9 +5387,9 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
     /* atlas: zooming out stops while the map still fills the screen (the faded edges just show at the sides) */
     V.Kmin=MS==="atlas"?Math.min(V.K,Math.max(W/((TB[1]-TB[0])*CL),H/((TB[3]-TB[2])*CT))*.85):V.Kf*.9; dirty=true;
   }
-  function clamp(){V.K=Math.max(V.Kmin||V.Kf*.9,Math.min(V.Kmax,V.K)); V.clon=Math.max(TB[0],Math.min(TB[1],V.clon)); V.clat=Math.max(TB[2],Math.min(TB[3],V.clat))}
+  function clamp(){V.K=Math.max(V.Kmin||V.Kf*.9,Math.min(V.Kmax,V.K)); V.clon=Math.max(TB[0],Math.min(TB[1],V.clon)); V.clat=Math.max(TB[2]+(MS==="atlas"?2:0),Math.min(TB[3]-(MS==="atlas"?4:0),V.clat))}
   function tilePath(c,z){c.beginPath();[[TB[0],TB[3]],[TB[1],TB[3]],[TB[1],TB[2]],[TB[0],TB[2]]].forEach(([lo,la],i)=>{const p=P(lo,la,z);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath()}
-  function landP(c,fill,stroke,lw){if(!LAND)return;const lo=ptr.size>0||!!fly||isIn();c.beginPath();for(const r of LAND){let lx=0,ly=0;for(let i=0;i<r.length;i+=2){const p=P(Math.max(-45,Math.min(65,r[i])),Math.max(15,Math.min(80,r[i+1])),0);if(!i){c.moveTo(p[0],p[1]);lx=p[0];ly=p[1]}else if(!lo||i>=r.length-2||Math.abs(p[0]-lx)+Math.abs(p[1]-ly)>2.5){c.lineTo(p[0],p[1]);lx=p[0];ly=p[1]}}c.closePath()}
+  function landP(c,fill,stroke,lw){if(!LAND)return;const lo=ptr.size>0||!!fly||isIn();c.beginPath();for(const r of LAND){let lx=0,ly=0;for(let i=0;i<r.length;i+=2){const p=P(r[i]<-100?65:Math.max(-45,Math.min(65,r[i])),Math.max(15,Math.min(80,r[i+1])),0); /* east of the date line (Chukotka) folds onto the east edge, not across the map */if(!i){c.moveTo(p[0],p[1]);lx=p[0];ly=p[1]}else if(!lo||i>=r.length-2||Math.abs(p[0]-lx)+Math.abs(p[1]-ly)>2.5){c.lineTo(p[0],p[1]);lx=p[0];ly=p[1]}}c.closePath()}
     if(fill){c.fillStyle=fill;c.fill("evenodd")}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1;c.stroke()}}
   function arcAt(it,t){const G=it.g; if(MS==="atlas"){const a=P(O[1],O[0],0),b=P(G[1],G[0],0),L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=Math.sin(Math.PI*t)*L*.2;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-u]}
     const dist=Math.hypot((G[1]-O[1])*CL,G[0]-O[0]),hz=Math.max(1.2,dist*.42);return P(O[1]+(G[1]-O[1])*t,O[0]+(G[0]-O[0])*t,hz*Math.sin(Math.PI*t))}
@@ -5461,7 +5485,7 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
     if(sel===it){go(it)} else select(it)});
   function go(it){try{trk("map_open",{c:it.code})}catch(e){} openSheet(it.code)}
   function select(it){sel=it; if(!disc.has(it.code)){disc.add(it.code);saveD();it.el.classList.add("dv");const pr=$m("mapProg");pr.classList.remove("pulse");void pr.offsetWidth;pr.classList.add("pulse");prog()} card(); dirty=true; try{trk("map_pin",{c:it.code})}catch(e){}}
-  function prog(){const tot=items.length, n=items.filter(i=>disc.has(i.code)).length; $m("mapPt").innerHTML="🧭 "+n+"/"+tot+"<span class=\"mpW\"> "+bpT("discovered","scoperte","descubiertos")+"</span>"; $m("mapPb").style.width=(tot?n/tot*100:0)+"%"}
+  function prog(){setTimeout(()=>{try{pbSync()}catch(e){}},0);const tot=items.length, n=items.filter(i=>disc.has(i.code)).length; $m("mapPt").innerHTML="🧭 "+n+"/"+tot+"<span class=\"mpW\"> "+bpT("discovered","scoperte","descubiertos")+"</span>"; $m("mapPb").style.width=(tot?n/tot*100:0)+"%"}
   function card(){
     const c=$m("mapCard"),h=$m("mapHint"); if(!sel){c.hidden=true;h.hidden=false;hint();return}
     h.hidden=true;c.hidden=false; const u=(typeof PHOTO!=="undefined"&&PHOTO[sel.code])||"", ad=Math.max(1,+S.trip.adults||1);
@@ -5593,7 +5617,7 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
     on=!!on&&MQ.matches; if(on===open) return; open=on;
     try{ if(on&&!fromPop) history.pushState({faMap:1},""); else if(!on&&!fromPop&&history.state&&history.state.faMap){ fromPop=true; history.back(); setTimeout(()=>{fromPop=false},60) } }catch(e){} root.hidden=!on; if(!on&&sub){sub=null;root.classList.remove("sub")}
     lab();
-    document.body.classList.toggle("mapOn",on);
+    document.body.classList.toggle("mapOn",on); try{pbSync()}catch(e){}
     if(on){ if(!LAND){fetch("map-land.json").then(r=>r.json()).then(j=>{LAND=j;dirty=true}).catch(()=>{})}
       if(stale||!items.length){W=0;build()} sel=null; chipsBuild(); qApply(false); card(); vxLoadAll(); anim=true; t0=performance.now(); dirty=true; W=0; try{trk("map_on")}catch(e){} if(!raf) raf=requestAnimationFrame(frame) }
   }
@@ -5613,11 +5637,19 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
   $m("mapTro").addEventListener("click",top3Pop);
   const lab=()=>{ [tog,togIn].forEach(t=>{t.children[0].innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="16" rx="2.5"/><path d="M3.5 7v11a3 3 0 0 0 3 3h9"/></svg><span>'+bpT("Cards","Carte","Cartas")+'</span>';t.children[1].innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13M15 6.5v13"/></svg><span>'+bpT("Map","Mappa","Mapa")+'</span>';t.title=bpT("Switch view","Cambia vista","Cambiar vista");}); root.style.setProperty("--togw",(tog.offsetWidth||150)+"px"); [tog,togIn].forEach(t=>{t.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="map")===open)))})};
   const tgSync=()=>{};
+  /* phones: one round icon in the trip bar switches cards <-> map; desktop: Filters under Cards|Map on the map */
+  const pbV=document.getElementById("pbV");
+  const MAPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/></svg>';
+  const CARDI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="16" rx="2.5"/><path d="M3.5 7v11a3 3 0 0 0 3 3h9"/></svg>';
+  const pbSync=()=>{ if(pbV){pbV.innerHTML=open?CARDI:MAPI; pbV.setAttribute("aria-label",open?bpT("Cards","Carte","Cartas"):bpT("Map","Mappa","Mapa")); pbV.setAttribute("aria-pressed",String(open))}
+    const n=(document.getElementById("pillN")||{}).textContent||""; mf.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>'+bpT("Filters","Filtri","Filtros")+'</span>'+(n.trim()?'<i>'+esc_(n)+'</i>':'');
+    const lg=root.querySelector(".mapLeg"), mt=root.querySelector(".mapTop"); if(lg&&mt&&matchMedia("(min-width:1024px)").matches) lg.style.width=Math.max(250,mt.offsetWidth)+"px"; else if(lg) lg.style.width=""; };
+  if(pbV) pbV.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); setOpen(!open); pbSync() });
   const _st=window.showTab; window.showTab=function(t){ if(t!=="discover") setOpen(false); const r=_st.apply(this,arguments); tgSync(); return r};
   const _rd=window.renderDeck; window.renderDeck=function(){const r=_rd.apply(this,arguments); stale=true; if(open){try{const s=sel&&sel.code; build(); sel=s?items.find(i=>i.code===s)||null:null; card(); dirty=true; anim=false}catch(e){}} return r};
   window.addEventListener("fa-lang",()=>{lab();stale=true;if(open){const s=sel&&sel.code;build();sel=s?items.find(i=>i.code===s)||null:null;card()}});
   MQ.addEventListener&&MQ.addEventListener("change",()=>{if(!MQ.matches)setOpen(false);tgSync()});
-  lab(); tgSync(); window.__mapDbg={V,items:()=>items,flyTo:(lon,lat,K,dur)=>{fly={t0:performance.now(),dur:dur||1100,from:{clon:V.clon,clat:V.clat,K:V.K},to:{clon:lon,clat:lat,K:Math.min(V.Kmax||K,K)}}}};
+  lab(); tgSync(); pbSync(); window.__mapDbg={V,items:()=>items,flyTo:(lon,lat,K,dur)=>{fly={t0:performance.now(),dur:dur||1100,from:{clon:V.clon,clat:V.clat,K:V.K},to:{clon:lon,clat:lat,K:Math.min(V.Kmax||K,K)}}}};
 })();
 </script>
 <script>
@@ -5640,6 +5672,23 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
   addEventListener("resize",place); MQ.addEventListener&&MQ.addEventListener("change",place);
   const rd=window.renderDeck; if(typeof rd==="function") window.renderDeck=function(){const r=rd.apply(this,arguments); requestAnimationFrame(place); return r};
   setTimeout(place,300); setTimeout(place,1500);
+})();
+</script>
+
+<script>
+/* phones: size the card from what is really visible (Safari bars, home-screen app, offer row shown or not) */
+(function(){ const mq=matchMedia("(max-width:1023px)"); let raf=0;
+  const run=()=>{ raf=0; const root=document.documentElement, dw=document.querySelector(".deckwrap"), tb=document.querySelector(".tabbar");
+    if(!mq.matches||!dw||!tb){root.style.removeProperty("--dh");return}
+    if(document.body.classList.contains("mapOn")||!dw.offsetParent) return;
+    const vh=window.visualViewport?visualViewport.height:innerHeight, top=dw.getBoundingClientRect().top+(window.scrollY||0), tbh=tb.getBoundingClientRect().height;
+    root.style.setProperty("--dh",Math.round(Math.max(330,Math.min(680,vh-top-tbh-14)))+"px") };
+  const q=()=>{ if(!raf) raf=requestAnimationFrame(run) };
+  addEventListener("resize",q); addEventListener("orientationchange",q); if(window.visualViewport) visualViewport.addEventListener("resize",q);
+  mq.addEventListener&&mq.addEventListener("change",q);
+  const dl=document.querySelector(".dleft"); if(dl) new MutationObserver(q).observe(dl,{childList:true});
+  document.addEventListener("click",()=>setTimeout(q,60),true);
+  q(); setTimeout(q,700); setTimeout(q,2000);
 })();
 </script>
 </body>
