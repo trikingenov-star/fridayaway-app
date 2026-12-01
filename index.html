@@ -1528,6 +1528,7 @@ html body .pbSeg button{background:transparent}
 html body .pbSeg button:first-child{background:var(--gl-fill2);color:var(--ink)}
 html body .pbF{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
 html body.mapOn .pillBar{background:rgba(255,255,255,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.neg body.mapOn .pillBar{background:rgba(28,28,38,.96)}
 /* offer pill */
 html body .grpHint{background:rgba(255,210,63,.16);border-color:rgba(230,180,30,.35);color:#5a4300}
 /* Cards | Map: iOS segmented control */
@@ -5226,6 +5227,50 @@ body.mapOn .mapCard{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .mapCard .t small.offn{color:#c2410c;font-weight:700}
 .mapCard .t b{font-size:21px}
 .mapCard button{align-self:center;border:0;border-radius:14px;background:linear-gradient(100deg,#FF5A7A,#FF9F45);color:#fff;font:inherit;font-weight:800;padding:12px 14px;font-size:14px;cursor:pointer}
+
+/* ===== new map looks (?map=atlas | ?map=soft): our palette, light + dark, glass controls (no blur: the map moves underneath) ===== */
+#mapView.ms-atlas,#mapView.ms-soft{background:#EEF0F8;color:var(--ink)}
+html.neg #mapView.ms-atlas,html.neg #mapView.ms-soft{background:#0E0E14}
+#mapView.ms-soft{background:#F6F4FF}
+:is(.ms-atlas,.ms-soft) .mapBack,:is(.ms-atlas,.ms-soft) .mapTro{background:var(--gl-strong,rgba(255,255,255,.9));color:var(--ink);border:1px solid var(--gl-line,rgba(0,0,0,.08));box-shadow:0 4px 14px rgba(30,20,90,.12);-webkit-backdrop-filter:none;backdrop-filter:none}
+:is(.ms-atlas,.ms-soft) .mapHud{background:var(--gl-strong,rgba(255,255,255,.9));border:1px solid var(--gl-line,rgba(0,0,0,.08));border-radius:14px;padding:6px 10px;box-shadow:0 4px 14px rgba(30,20,90,.1)}
+:is(.ms-atlas,.ms-soft) .mapProg{color:var(--ink);text-shadow:none;gap:4px}
+:is(.ms-atlas,.ms-soft) .mapProg i{background:var(--gl-fill,rgba(0,0,0,.08))}
+:is(.ms-atlas,.ms-soft) .mapProg u{background:linear-gradient(90deg,#10B981,var(--primary),#FF5A7A)}
+body:has(#mapView.ms-atlas:not([hidden])) #mapTog,body:has(#mapView.ms-soft:not([hidden])) #mapTog,body:has(#mapView.ms-atlas:not([hidden])) #mapTogIn,body:has(#mapView.ms-soft:not([hidden])) #mapTogIn{background:var(--gl-strong,rgba(255,255,255,.92));border:1px solid var(--gl-line,rgba(0,0,0,.08));box-shadow:0 4px 14px rgba(30,20,90,.12)}
+:is(.ms-atlas,.ms-soft) #mapTog button,body:has(#mapView.ms-atlas:not([hidden])) #mapTogIn button,body:has(#mapView.ms-soft:not([hidden])) #mapTogIn button{color:var(--muted)}
+:is(.ms-atlas,.ms-soft) #mapTog button[aria-pressed="true"],body:has(#mapView.ms-atlas:not([hidden])) #mapTogIn button[aria-pressed="true"],body:has(#mapView.ms-soft:not([hidden])) #mapTogIn button[aria-pressed="true"]{background:var(--primary);color:#fff}
+/* price scale: up top, centred, with the real cheapest and dearest price */
+:is(.ms-atlas,.ms-soft) .mapLeg{left:50%;transform:translateX(-50%);top:calc(104px + env(safe-area-inset-top,0px));gap:8px;padding:6px 12px;border-radius:999px;background:var(--gl-strong,rgba(255,255,255,.92));border:1px solid var(--gl-line,rgba(0,0,0,.08));box-shadow:0 4px 14px rgba(30,20,90,.1);color:var(--ink);font-size:12.5px;white-space:nowrap}
+:is(.ms-atlas,.ms-soft) .mapLeg:empty{display:none}
+:is(.ms-atlas,.ms-soft) .mapLeg small{color:var(--muted);font-size:11.5px;font-weight:600}
+:is(.ms-atlas,.ms-soft) .mapLeg b{font-weight:800}
+:is(.ms-atlas,.ms-soft) .mapLeg u{width:96px;height:7px;background:linear-gradient(90deg,#10B981,var(--primary),#FF5A7A)}
+#mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapLeg{top:calc(58px + env(safe-area-inset-top,0px))}
+:is(.ms-atlas,.ms-soft) .mchip{background:var(--gl-strong,rgba(255,255,255,.92));color:var(--ink);border:1px solid var(--gl-line,rgba(0,0,0,.08))}
+:is(.ms-atlas,.ms-soft) .mchip[aria-pressed="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}
+:is(.ms-atlas,.ms-soft) .mapSub{background:var(--gl-strong,rgba(255,255,255,.92));color:var(--ink);border-color:var(--primary)}
+:is(.ms-atlas,.ms-soft) .mapSub button{background:var(--gl-fill,rgba(0,0,0,.06));color:var(--ink)}
+:is(.ms-atlas,.ms-soft) .mapHint{background:var(--gl-strong,rgba(255,255,255,.92));color:var(--ink);border:1px solid var(--gl-line,rgba(0,0,0,.08));box-shadow:0 4px 14px rgba(30,20,90,.12);font-weight:600}
+:is(.ms-atlas,.ms-soft) .mapCard{background:var(--surface,#fff);color:var(--ink);box-shadow:0 14px 40px rgba(30,20,90,.22);border:1px solid var(--gl-line,rgba(0,0,0,.06))}
+:is(.ms-atlas,.ms-soft) .mapCard .t small{color:var(--muted)}
+:is(.ms-atlas,.ms-soft) .mapSkip{background:var(--primary)!important}
+/* pins: white photo card, price pill outlined in the price colour */
+:is(.ms-atlas,.ms-soft) .mpin .mc{border:2.5px solid var(--surface,#fff);box-shadow:0 6px 16px rgba(30,20,90,.22);background:linear-gradient(135deg,#8577FF,#FF8FA3)}
+html.neg :is(.ms-atlas,.ms-soft) .mpin .mc{box-shadow:0 6px 16px rgba(0,0,0,.5)}
+:is(.ms-atlas,.ms-soft) .mpin .mp{background:var(--surface,#fff);color:var(--ink);border:2px solid var(--pc);box-shadow:0 3px 8px rgba(30,20,90,.18);padding:1px 8px}
+:is(.ms-atlas,.ms-soft) .mpin:after{background:var(--pc);width:2px;opacity:.7}
+:is(.ms-atlas,.ms-soft) .mpin.off{opacity:.5;filter:grayscale(.6)}
+:is(.ms-atlas,.ms-soft) .mpin.sel .mc{border-color:var(--primary);box-shadow:0 8px 22px rgba(30,20,90,.3),0 0 0 3px color-mix(in srgb,var(--primary) 30%,transparent)}
+:is(.ms-atlas,.ms-soft) .mpin.sel .mp{background:var(--primary);color:#fff;border-color:var(--primary)}
+:is(.ms-atlas,.ms-soft) .mpin.dot:after{border-color:var(--surface,#fff);box-shadow:0 2px 6px rgba(30,20,90,.3)}
+:is(.ms-atlas,.ms-soft) .mpin .mk{background:var(--primary);color:#fff}
+:is(.ms-atlas,.ms-soft) .mpin.hit .mc{box-shadow:0 0 0 3px var(--primary),0 6px 16px rgba(30,20,90,.25)}
+:is(.ms-atlas,.ms-soft) .mpin .mc b,:is(.ms-atlas,.ms-soft) .mpin .mc em{color:#fff}
+:is(.ms-atlas,.ms-soft) .mapTop{right:calc(var(--togw,120px) + 26px)}
+html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5) saturate(.8)}
+
+
 }
 </style>
 <script>
@@ -5243,17 +5288,33 @@ body.mapOn .mapCard{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   const togIn=document.createElement("div"); togIn.id="mapTogIn"; togIn.setAttribute("role","group"); togIn.innerHTML=TGH; const mt=$m("matches"); if(mt&&mt.parentNode) mt.parentNode.insertBefore(togIn,mt); else document.body.appendChild(togIn);
   const cv=$m("mapC"), cx=cv.getContext("2d"), bc=document.createElement("canvas"), bx=bc.getContext("2d"), pinsEl=$m("mapPins"); bc.id="mapB"; cv.parentNode.insertBefore(bc,cv);
   let introAll=false, open=false, W=0,H=0,DPR=1, LAND=null, items=[], sel=null, dirty=true, t0=0, anim=true, raf=0, stale=true;
+  /* map look: "" = classic (dark 3D), "atlas" = flat light/dark atlas with country borders, "soft" = tilted soft globe.
+     Try one with ?map=atlas | ?map=soft | ?map=classic (remembered on this device). MAP_DEFAULT is what everyone else sees. */
+  const MAP_DEFAULT="";
+  const MS=(()=>{let s=MAP_DEFAULT;try{const q=new URLSearchParams(location.search).get("map");if(q!==null){s=q==="classic"?"":q;localStorage.setItem("fa_mapstyle",s||"classic")}else{const v=localStorage.getItem("fa_mapstyle");if(v!==null)s=v==="classic"?"":v}}catch(e){} return s==="atlas"||s==="soft"?s:""})();
+  root.classList.add("ms-"+(MS||"classic"));
+  let BRD=null, brdReq=false;
+  const dkM=()=>document.documentElement.classList.contains("neg");
+  function TH(){ const dk=dkM();
+    if(MS==="atlas") return dk
+      ?{bg:"#0E0E14",sea:"#13121C",sea2:"#13121C",land:"#201F2E",coast:"rgba(150,140,255,.45)",brd:"rgba(150,140,255,.24)",glow:.22,spark:"#FFFFFF",dot:"rgba(255,255,255,.4)",o:"#8577FF",oInk:"#FFFFFF",fog:0}
+      :{bg:"#EEF0F8",sea:"#D5DCF2",sea2:"#DEE4F6",land:"#FFFFFF",coast:"rgba(108,92,231,.32)",brd:"rgba(108,92,231,.22)",glow:.14,spark:"#6C5CE7",dot:"rgba(108,92,231,.38)",o:"#6C5CE7",oInk:"#FFFFFF",fog:0};
+    return dk
+      ?{bg:"#0E0E14",sea:"#120F24",sea2:"#1B1638",land:"#2A2547",coast:"rgba(170,160,255,.5)",brd:"rgba(170,160,255,.22)",glow:.24,spark:"#FFFFFF",dot:"rgba(255,255,255,.4)",o:"#8577FF",oInk:"#FFFFFF",fog:1}
+      :{bg:"#F6F4FF",sea:"#E2DEFB",sea2:"#D3CDF8",land:"#FBFAFF",coast:"rgba(108,92,231,.45)",brd:"rgba(108,92,231,.22)",glow:.16,spark:"#6C5CE7",dot:"rgba(108,92,231,.38)",o:"#6C5CE7",oInk:"#FFFFFF",fog:1};
+  }
   const V={clon:10,clat:45,K:100,Kf:60,Kmax:900}; let TB=[-20,40,30,62], O=[45.46,9.19];
-  const F=2600,TILT=.78,CL=Math.cos(46*Math.PI/180),CT=Math.cos(TILT),ST=Math.sin(TILT);
+  const F=2600,TILT=MS==="atlas"?.3:.78,CL=Math.cos(46*Math.PI/180),CT=Math.cos(TILT),ST=Math.sin(TILT);
   let pmin=0,pmax=1;
   const isIn=()=>root.classList.contains('intro'), viewH=()=>Math.max(200,isIn()?H-170:H-300), cyOf=()=>isIn()?(H-170)*.5+34:(H-24)/2;
   let CYc=null;
   function P(lon,lat,z){const X=(lon-V.clon)*CL,Y=lat-V.clat,Z=z||0;const sy=-(Y*CT+Z*ST),d=Y*ST-Z*CT,s=F/(F+d*V.K);return[W/2+X*V.K*s,(CYc!==null?CYc:cyOf())+sy*V.K*s,s]}
-  function col(p){const t=Math.max(0,Math.min(1,(p-pmin)/((pmax-pmin)||1)));const a=[47,214,192],b=[143,123,255],e=[255,90,122];const m=t<.5?[a,b,t*2]:[b,e,(t-.5)*2];return m[0].map((v,i)=>Math.round(v+(m[1][i]-v)*m[2]))}
+  function col(p){const t=Math.max(0,Math.min(1,(p-pmin)/((pmax-pmin)||1)));const nw=!!MS,dk=dkM();const a=nw?(dk?[52,211,153]:[16,185,129]):[47,214,192],b=nw?(dk?[133,119,255]:[108,92,231]):[143,123,255],e=nw?(dk?[255,107,136]:[255,90,122]):[255,90,122];const m=t<.5?[a,b,t*2]:[b,e,(t-.5)*2];return m[0].map((v,i)=>Math.round(v+(m[1][i]-v)*m[2]))}
   function build(){
     const inS=new Set(pool().map(d=>d.code)); O=GEO[ORI()]||GEO.MIL; items=[];
     DATA.forEach(d=>{const g=GEO[d.code]; if(!g||!d.hotels||!d.hotels.length||d.code===ORI()) return; const h=hotelFor(d); items.push({d,code:d.code,g,price:Math.round(h.price),inS:introAll||inS.has(d.code),city:(function(){try{return fbCity({d})}catch(e){return d.city}})()})});
     const ps=items.filter(i=>i.inS).map(i=>i.price); pmin=ps.length?Math.min(...ps):0; pmax=ps.length?Math.max(...ps):1;
+    if(MS){const lg=root.querySelector(".mapLeg"); if(lg) lg.innerHTML=ps.length?`<small>${bpT("Flight + hotel","Volo + hotel","Vuelo + hotel")}</small><b>${eur(pmin)}</b><u></u><b>${eur(pmax)}</b>`:""}
     const lons=items.map(i=>i.g[1]).concat(O[1]), lats=items.map(i=>i.g[0]).concat(O[0]);
     TB=[Math.max(-30,Math.min(...lons)-3.5),Math.min(52,Math.max(...lons)+3.5),Math.max(22,Math.min(...lats)-3),Math.min(75,Math.max(...lats)+3)];
     pinsEl.innerHTML=""; items.forEach(it=>{const el=document.createElement("button"); el.type="button"; el.className="mpin"; el.dataset.c=it.code;
@@ -5276,9 +5337,23 @@ body.mapOn .mapCard{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   function landP(c,fill,stroke,lw){if(!LAND)return;const lo=ptr.size>0||!!fly||isIn();c.beginPath();for(const r of LAND){let lx=0,ly=0;for(let i=0;i<r.length;i+=2){const p=P(Math.max(-45,Math.min(65,r[i])),Math.max(15,Math.min(80,r[i+1])),0);if(!i){c.moveTo(p[0],p[1]);lx=p[0];ly=p[1]}else if(!lo||i>=r.length-2||Math.abs(p[0]-lx)+Math.abs(p[1]-ly)>2.5){c.lineTo(p[0],p[1]);lx=p[0];ly=p[1]}}c.closePath()}
     if(fill){c.fillStyle=fill;c.fill("evenodd")}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1;c.stroke()}}
   function arcPts(it,prog){const G=it.g,dist=Math.hypot((G[1]-O[1])*CL,G[0]-O[0]),hz=Math.max(1.2,dist*.42),N=36,pts=[];for(let k=0;k<=N*prog;k++){const t=k/N;pts.push(P(O[1]+(G[1]-O[1])*t,O[0]+(G[0]-O[0])*t,hz*Math.sin(Math.PI*t)))}return{pts,hz}}
+  function brdP(c,stroke,lw){if(!BRD)return;c.beginPath();for(const r of BRD){for(let i=0;i<r.length;i+=2){const p=P(r[i],r[i+1],0);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}}c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}
+  function drawBaseNew(T,c){
+    const t=TH(); if(!BRD&&!brdReq){brdReq=true;fetch("map-borders.json").then(r=>r.json()).then(j=>{BRD=j;dirty=true}).catch(()=>{})}
+    const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,t.sea2);g.addColorStop(1,t.sea);c.fillStyle=g;c.fillRect(0,0,W,H);
+    landP(c,t.land,null); if(!ptr.size) brdP(c,t.brd,1); landP(c,null,t.coast,1.1);
+    if(t.fog){const f=c.createLinearGradient(0,0,0,H*.5);f.addColorStop(0,t.bg);f.addColorStop(.42,t.bg);f.addColorStop(.7,t.bg+"88");f.addColorStop(1,t.bg+"00");c.fillStyle=f;c.fillRect(0,0,W,H*.5)}
+    let i=0; items.forEach(it=>{if(!it.inS)return; i++; const prog=anim?Math.min(1,Math.max(0,(T-.2-i*.05)/1.0)):1; if(prog<=0)return;
+      const [r,gg,b]=col(it.price), on=it===sel, {pts}=arcPts(it,prog), dm=qOn&&!it.hit&&!on;
+      c.lineCap="round";c.lineJoin="round";c.beginPath();pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));
+      if(dm){c.strokeStyle=`rgba(${r},${gg},${b},.08)`;c.lineWidth=1;c.stroke();return}
+      const hl=on||(qOn&&it.hit); if(hl){c.strokeStyle=`rgba(${r},${gg},${b},${t.glow*1.6})`;c.lineWidth=8;c.stroke()}
+      c.strokeStyle=`rgba(${r},${gg},${b},${hl?1:.7})`;c.lineWidth=hl?2.6:1.4;c.stroke()});
+  }
   function drawBase(T){
     const lo=ptr.size>0||!!fly||isIn(), d=lo?Math.min(1,DPR):DPR; if(bc._d!==d){bc._d=d;bc.width=Math.round(W*d);bc.height=Math.round(H*d)}
     const c=bx; c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H);
+    if(MS) return drawBaseNew(T,c);
     const g=c.createRadialGradient(W/2,cyOf(),10,W/2,cyOf(),W*.8);g.addColorStop(0,"rgba(120,110,255,.18)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(0,0,W,H);
     for(let z=-2.2;z<=-.1;z+=.25){tilePath(c,z);const k=(z+2.2)/2.1;c.fillStyle=`rgb(${10+k*8|0},${14+k*12|0},${62+k*30|0})`;c.fill()}
     c.save();tilePath(c,0);c.fillStyle="#161c6e";c.fill();c.clip();
@@ -5305,12 +5380,13 @@ body.mapOn .mapCard{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
     if(dirty||anim){drawBase(T);dirty=false}
     cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
     // sparks along arcs
-    let i=0; items.forEach(it=>{if(!it.inS||anim&&T<2||(qOn&&!it.hit))return; i++; const q=((T*.3+i*.13)%1),G=it.g,dist=Math.hypot((G[1]-O[1])*CL,G[0]-O[0]),hz=Math.max(1.2,dist*.42),p=P(O[1]+(G[1]-O[1])*q,O[0]+(G[0]-O[0])*q,hz*Math.sin(Math.PI*q));cx.fillStyle="#fff";cx.beginPath();cx.arc(p[0],p[1],it===sel?3:2,0,7);cx.fill()});
-    const op=P(O[1],O[0],0),pul=(T*1.2)%1;cx.strokeStyle=`rgba(47,214,192,${1-pul})`;cx.lineWidth=2;cx.beginPath();cx.ellipse(op[0],op[1],10+pul*26,(10+pul*26)*CT,0,0,7);cx.stroke();
-    cx.fillStyle="#2fd6c0";cx.beginPath();cx.arc(op[0],op[1],6,0,7);cx.fill();cx.strokeStyle="#fff";cx.lineWidth=2;cx.stroke();
-    {const t="📍 "+(()=>{try{return TX(oriName())}catch(e){return oriName()}})();cx.font="800 12px Inter,system-ui";const tw=cx.measureText(t).width+14;cx.fillStyle="#2fd6c0";cx.beginPath();cx.roundRect?cx.roundRect(op[0]-tw/2,op[1]+10,tw,22,11):cx.rect(op[0]-tw/2,op[1]+10,tw,22);cx.fill();cx.fillStyle="#06211d";cx.textAlign="center";cx.fillText(t,op[0],op[1]+25)}
+    let i=0; items.forEach(it=>{if(!it.inS||anim&&T<2||(qOn&&!it.hit))return; i++; const q=((T*.3+i*.13)%1),G=it.g,dist=Math.hypot((G[1]-O[1])*CL,G[0]-O[0]),hz=Math.max(1.2,dist*.42),p=P(O[1]+(G[1]-O[1])*q,O[0]+(G[0]-O[0])*q,hz*Math.sin(Math.PI*q));cx.fillStyle=MS?TH().spark:"#fff";cx.beginPath();cx.arc(p[0],p[1],it===sel?3:2,0,7);cx.fill()});
+    const th=MS?TH():null, oc=th?th.o:"#2fd6c0";
+    const op=P(O[1],O[0],0),pul=(T*1.2)%1;cx.globalAlpha=1-pul;cx.strokeStyle=oc;cx.lineWidth=2;cx.beginPath();cx.ellipse(op[0],op[1],10+pul*26,(10+pul*26)*CT,0,0,7);cx.stroke();cx.globalAlpha=1;
+    cx.fillStyle=oc;cx.beginPath();cx.arc(op[0],op[1],6,0,7);cx.fill();cx.strokeStyle="#fff";cx.lineWidth=2;cx.stroke();
+    {const t="📍 "+(()=>{try{return TX(oriName())}catch(e){return oriName()}})();cx.font="800 12px Inter,system-ui";const tw=cx.measureText(t).width+14;cx.fillStyle=oc;cx.beginPath();cx.roundRect?cx.roundRect(op[0]-tw/2,op[1]+10,tw,22,11):cx.rect(op[0]-tw/2,op[1]+10,tw,22);cx.fill();cx.fillStyle=th?th.oInk:"#06211d";cx.textAlign="center";cx.fillText(t,op[0],op[1]+25)}
     // ground dots
-    items.forEach(it=>{const b=P(it.g[1],it.g[0],0);cx.fillStyle=it.inS?"rgba(255,255,255,.35)":"rgba(255,255,255,.15)";cx.beginPath();cx.ellipse(b[0],b[1],5,2.5,0,0,7);cx.fill()});
+    items.forEach(it=>{cx.globalAlpha=1;const b=P(it.g[1],it.g[0],0);cx.fillStyle=th?th.dot:it.inS?"rgba(255,255,255,.35)":"rgba(255,255,255,.15)";if(th&&!it.inS)cx.globalAlpha=.4;cx.beginPath();cx.ellipse(b[0],b[1],5,2.5,0,0,7);cx.fill()});cx.globalAlpha=1;
     // pins: position, scale, collisions (only when something changed: 75 DOM pins every frame made the map stutter)
     const pk=[V.clon.toFixed(4),V.clat.toFixed(4),V.K.toFixed(2),W,H,sel&&sel.code,qOn,items.length,items.reduce((n,it)=>n+(it.hit?1:0)+(it.inS?2:0),0),disc.size].join("|");
     if(pk===frame.pk) return; frame.pk=pk;
