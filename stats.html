@@ -27,6 +27,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .filt input{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;background:var(--card);color:var(--ink)}
 .d{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;vertical-align:middle}
 .d.up{background:#E3F6EC;color:var(--good)}.d.dn{background:#FDE8EC;color:var(--bad)}.d.eq{background:var(--line);color:var(--muted)}
+.xdev{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin:0 0 14px}.xdev button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.xdev button.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .cmp{font-size:12.5px;color:var(--muted);margin:-8px 0 14px}
 .bar.click{cursor:pointer}.bar.click:hover .l{color:var(--primary);text-decoration:underline}
 </style>
@@ -40,6 +41,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <input type="date" id="day" aria-label="Pick a day">
   </div>
   <div class="cmp" id="cmp"></div>
+  <div class="xdev" id="xdev"><span id="xmsg"></span><button id="xbtn" type="button"></button></div>
   <div id="root"></div>
 </main>
 <script>
@@ -67,6 +69,17 @@ function load(){
   $("sub").textContent="Loading…"; $("cmp").textContent="";
   Promise.all([getStats(per),prev?getStats(prev):Promise.resolve(null)]).then(([cur,pv])=>render(cur,pv&&pv.ok?pv.j:null,per,prev)).catch(()=>{$("sub").textContent="";$("root").innerHTML=`<div class="err">Could not load stats.</div>`});
 }
+/* ---- exclude THIS device from all stats (past and future): the app's device id goes to a server list, and the device stops sending events */
+function myUid(){try{return localStorage.getItem("fa_uid")||""}catch(e){return ""}}
+function xdevPaint(){const on=(()=>{try{return localStorage.getItem("fa_excl")==="1"}catch(e){return false}})(), u=myUid();
+  $("xmsg").textContent=on?"This device is excluded from the stats (past and future visits).":(u?"Your own visits count in the stats.":"This browser has no visits recorded yet.");
+  const b=$("xbtn"); b.textContent=on?"Count this device again":"Exclude this device"; b.className=on?"":"on"; b.disabled=!on&&!u;}
+$("xbtn").addEventListener("click",async()=>{const on=(()=>{try{return localStorage.getItem("fa_excl")==="1"}catch(e){return false}})(), u=myUid(); if(!on&&!u) return; $("xbtn").disabled=true;
+  try{ if(u){const r=await fetch("/api/stats?key="+encodeURIComponent(key)+"&exclude="+encodeURIComponent(u)+(on?"&undo=1":""),{cache:"no-store"}); if(!r.ok) throw 0;}
+    try{ if(on){localStorage.removeItem("fa_excl");localStorage.removeItem("fa_notrack")}else{localStorage.setItem("fa_excl","1");localStorage.setItem("fa_notrack","1")} }catch(e){}
+  }catch(e){ $("xmsg").textContent="Could not save, try again."; $("xbtn").disabled=false; return }
+  xdevPaint(); load();});
+xdevPaint();
 document.getElementById("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(b){P=b.dataset.p;load()}});
 $("day").addEventListener("change",e=>{if(e.target.value){P=e.target.value;load()}});
 document.addEventListener("click",e=>{const b=e.target.closest(".bar.click");if(b&&b.dataset.day){P=b.dataset.day;load();scrollTo({top:0,behavior:"smooth"})}});

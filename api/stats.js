@@ -4,6 +4,16 @@ module.exports = async (req, res) => {
   res.setHeader("cache-control", "no-store");
   const key = String((req.query && req.query.key) || "");
   if (!process.env.STATS_KEY || key !== process.env.STATS_KEY) return res.status(401).json({ error: "wrong key" });
+  // Exclude a device from every statistic, past and future: ?exclude=<uid> (add) or ?exclude=<uid>&undo=1 (remove); ?excluded=1 lists how many
+  const okUid = (x) => /^[a-z0-9]{6,40}$/i.test(String(x || ""));
+  if (req.query && req.query.exclude !== undefined) {
+    const u = String(req.query.exclude); if (!okUid(u)) return res.status(400).json({ error: "bad id" });
+    try { await cmd([req.query.undo ? "SREM" : "SADD", "stats:excl", u]); } catch (e) { return res.status(500).json({ error: "could not save" }); }
+    let n = 0; try { n = Number(await cmd(["SCARD", "stats:excl"])) || 0; } catch (e) {}
+    return res.status(200).json({ ok: true, excluded: !req.query.undo, devices: n });
+  }
+  let EXTRA = []; try { EXTRA = ((await cmd(["SMEMBERS", "stats:excl"])) || []).filter(okUid); } catch (e) {}
+  if (req.query && req.query.excluded) return res.status(200).json({ devices: EXTRA.length });
   // Read events fast: past days are merged once into one summary file each (agg/DAY.json), only today is read file by file
   const subsAll = async () => { try { const h = (await cmd(["HVALS", "subs"])) || []; return h.map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; } };
   if (req.query && req.query.subs) { // Thursday alert sign-ups (latest record per email)
@@ -25,6 +35,7 @@ module.exports = async (req, res) => {
   }
   const S = {};
   const EXCL = new Set(String(process.env.STATS_EXCLUDE || "").split(",").map((x) => x.trim()).filter(Boolean));
+  EXTRA.forEach((x) => EXCL.add(x));
   recs.filter((r) => !String(r.sid).startsWith("selftest") && !EXCL.has(r.sid) && !(r.uid && EXCL.has(r.uid))).forEach((r) => { const s = S[r.sid] || (S[r.sid] = { sid: r.sid, uid: r.uid || "", dev: r.dev, os: r.os, country: r.country, first: r.at, ev: [] }); s.first = Math.min(s.first, r.at); if (r.uid) s.uid = r.uid; s.ev.push(...r.ev); });
   const sessions = Object.values(S).filter((s) => !qf || (local(s.first) >= qf && local(s.first) <= qt));
   const inc = (o, k, n = 1) => { if (k === undefined || k === null || k === "") k = "?"; o[k] = (o[k] || 0) + n; };
