@@ -4615,7 +4615,7 @@ function acMerge(){ // account saves whose destination is in the current results
 function acSync(){ if(!AC.tok) return; clearTimeout(AC.syncT); AC.syncT=setTimeout(()=>{acApi({action:"save",token:AC.tok,saved:S.saved.concat(AC.pend.filter(p=>!S.saved.find(x=>x.code===p.code)))}).catch(()=>{})},800); }
 const _ucount=updateCount; updateCount=function(){_ucount();acSync()};
 const _rdeck=renderDeck; renderDeck=function(){try{acMerge()}catch(e){} return _rdeck.apply(this,arguments)};
-function acSignedIn(j){AC.tok=j.token||AC.tok;AC.user=j.user;AC.pend=(j.user.saved||[]).filter(s=>!S.saved.find(x=>x.code===s.code));acStore();acBtn();acMerge();
+function acSignedIn(j){AC.tok=j.token||AC.tok;AC.user=j.user;AC.pend=(j.user.saved||[]).filter(s=>!S.saved.find(x=>x.code===s.code));acStore();acBtn();acMerge();try{pfSyncFromAccount()}catch(e){}
   if(j.user.alerts){try{localStorage.setItem("fa_alert","1")}catch(e){} renderAlertBtn()} }
 function acOpen(){
   let o=$("acOv"); if(!o){o=document.createElement("div");o.id="acOv";o.className="instOv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.addEventListener("click",e=>{if(e.target===o)o.hidden=true});document.body.appendChild(o);}
@@ -4943,48 +4943,111 @@ function openProfile(){ const st=$("setup"); if(st&&!st.hidden){const x=$("setup
 function renderProfile(){
   const el=$("profPage"); if(!el) return;
   const signed=typeof AC!=="undefined"&&AC.tok&&AC.user, B=badges(), got=B.filter(b=>b.on).length;
-  const name=signed?esc_(AC.user.first?(AC.user.first+" "+(AC.user.last||"")).trim():AC.user.email.split("@")[0]):L3("Guest","Ospite","Invitado");
-  const obRow=signed&&obNeed()?`<button class="pfRow pfOb" data-ob="1"><span><b>${L3("Complete your profile","Completa il profilo","Completa tu perfil")}</b><small>${L3("Name, birthday and home airport","Nome, compleanno e aeroporto di partenza","Nombre, cumpleaños y aeropuerto de salida")}</small></span><i>${L3("Add ›","Aggiungi ›","Añadir ›")}</i></button>`:"";
-  const sv=(S.saved||[]).length+((typeof AC!=="undefined"&&AC.pend)?AC.pend.length:0), al=(typeof alertDone==="function"&&alertDone())||(signed&&AC.user.alerts);
+  const u=signed?AC.user:{};
+  const name=signed?esc_(u.first?(u.first+" "+(u.last||"")).trim():u.email.split("@")[0]):L3("Guest","Ospite","Invitado");
+  const home=(signed&&u.home)||ORI(), homeName=(()=>{try{return obAirport(home)}catch(e){return home}})();
+  const sv=(S.saved||[]).length+((typeof AC!=="undefined"&&AC.pend)?AC.pend.length:0), al=(typeof alertDone==="function"&&alertDone())||(signed&&u.alerts);
   const wkRow=Array.from({length:8},(_,i)=>{const w=WK.w-7+i; return `<i class="${(WK.h||[]).includes(w)?"on":""}" title="${L3("week","settimana","semana")}"></i>`}).join("");
-  el.innerHTML=`
-    <div class="pfHead"><button class="pfAv" id="pfAv" aria-label="${L3("Change photo or avatar","Cambia foto o avatar","Cambiar foto o avatar")}">${avHTML()}<span class="pfEd" aria-hidden="true">✎</span></button>
-      <div><h2>${name}</h2><span class="pfLvl">${level(got)}</span></div></div>
-    <div class="pfPick" id="pfPick" hidden>${AVS.map(a=>`<button class="em" data-av="${a}" aria-pressed="${PROF.av===a&&!lsGet("fa_avimg","")}">${a}</button>`).join("")}
-      <label>${L3("Upload photo","Carica foto","Subir foto")}<input type="file" accept="image/*" id="pfFile" hidden></label>${lsGet("fa_avimg","")?`<button class="pfRm" id="pfRm">${L3("Remove photo","Togli foto","Quitar foto")}</button>`:""}</div>
-    <section class="pfCard pfStreak">
-      <div class="n">${WK.s}<small>${WK.s===1?L3("week in a row","settimana di fila","semana seguida"):L3("weeks in a row","settimane di fila","semanas seguidas")}</small></div>
-      <div class="wk" aria-label="${L3("Last 8 weeks","Ultime 8 settimane","Últimas 8 semanas")}">${wkRow}</div>
-      <p>${L3("Open Fridayaway once a week to keep your streak and level up.","Apri Fridayaway una volta a settimana per tenere la serie e salire di livello.","Abre Fridayaway una vez a la semana para mantener la racha y subir de nivel.")} ${L3("Best","Record","Récord")}: ${WK.b} · ${L3("Total","Totale","Total")}: ${WK.n}</p>
+  const dark=document.documentElement.classList.contains("neg");
+  const row=(attr,t,sub,act)=>`<button class="pfRow" ${attr}><span><b>${t}</b><small>${sub}</small></span><i>${act}</i></button>`;
+  const obRow=signed&&obNeed()?row('data-ob="1"',L3("Complete your profile","Completa il profilo","Completa tu perfil"),L3("Name, birthday and home airport","Nome, compleanno e aeroporto di partenza","Nombre, cumpleaños y aeropuerto de salida"),L3("Add ›","Aggiungi ›","Añadir ›")).replace('class="pfRow"','class="pfRow pfOb"'):"";
+  el.innerHTML=`<div class="pf2">
+   <div class="pfCol">
+    <section class="pfCard pfHero">
+      <div class="pfHead"><button class="pfAv" id="pfAv" aria-label="${L3("Change photo or avatar","Cambia foto o avatar","Cambiar foto o avatar")}">${avHTML()}<span class="pfEd" aria-hidden="true">✎</span></button>
+        <div><h2>${name}</h2><span class="pfSub">✈️ ${L3("From","Da","Desde")} ${esc_(homeName)}</span><span class="pfLvl">${level(got)}</span></div></div>
+      <div class="pfPick" id="pfPick" hidden>${AVS.map(a=>`<button class="em" data-av="${a}" aria-pressed="${PROF.av===a&&!lsGet("fa_avimg","")}">${a}</button>`).join("")}
+        <label>${L3("Upload photo","Carica foto","Subir foto")}<input type="file" accept="image/*" id="pfFile" hidden></label>${lsGet("fa_avimg","")?`<button class="pfRm" id="pfRm">${L3("Remove photo","Togli foto","Quitar foto")}</button>`:""}</div>
+      <div class="pfStats">
+        <div><b>🔥 ${WK.s}</b><small>${WK.s===1?L3("week in a row","settimana di fila","semana seguida"):L3("weeks in a row","settimane di fila","semanas seguidas")}</small></div>
+        <button type="button" data-go="saved"><b>❤️ ${sv}</b><small>${L3("saved","salvati","guardados")}</small></button>
+        <div><b>🏅 ${got}/${B.length}</b><small>${L3("badges","badge","insignias")}</small></div></div>
+      ${signed?`<button class="btn ghost pfEditBtn" data-edit="1">${L3("Edit profile","Modifica profilo","Editar perfil")}</button>`
+        :`<button class="btn pfEditBtn" data-acc="1">${L3("Sign up or log in","Registrati o accedi","Regístrate o inicia sesión")}</button><small class="pfHint">${L3("Keep your saved weekends on every device","Tieni i weekend salvati su tutti i dispositivi","Guarda tus escapadas en todos tus dispositivos")}</small>`}
     </section>
-    <section class="pfCard"><h3>${L3("Badges","Badge","Insignias")} · ${got}/${B.length}</h3><div class="pfBadges">${B.map(b=>`<div class="pfBadge${b.on?"":" off"}"><span class="ic">${b.ic}</span><b>${b.t}</b><small>${b.d}</small></div>`).join("")}</div></section>
+    <section class="pfCard"><h3>${L3("Your trips","I tuoi viaggi","Tus viajes")}</h3>
+      ${row('data-go="saved"',L3("Saved weekends","Weekend salvati","Fines de semana guardados"),`${sv} ${sv===1?L3("weekend","weekend","escapada"):L3("weekends","weekend","escapadas")}`,L3("Open ›","Apri ›","Abrir ›"))}
+      ${row('data-go="together"',L3("Travel together","Viaggia in gruppo","Viajar en grupo"),L3("Offers for 2 or more people","Offerte per 2 o più persone","Ofertas para 2 o más personas"),L3("See ›","Vedi ›","Ver ›"))}
+    </section>
+    <section class="pfCard"><h3>${L3("Badges","Badge","Insignias")} · ${got}/${B.length}</h3>
+      <div class="pfBadges pfStrip">${B.map(b=>`<div class="pfBadge${b.on?"":" off"}"><span class="ic">${b.ic}</span><b>${b.t}</b><small>${b.d}</small></div>`).join("")}</div>
+      <div class="pfStreak"><div class="wk" aria-label="${L3("Last 8 weeks","Ultime 8 settimane","Últimas 8 semanas")}">${wkRow}</div>
+      <p>${L3("Open Fridayaway once a week to keep your streak and level up.","Apri Fridayaway una volta a settimana per tenere la serie e salire di livello.","Abre Fridayaway una vez a la semana para mantener la racha y subir de nivel.")} ${L3("Best","Record","Récord")}: ${WK.b} · ${L3("Total","Totale","Total")}: ${WK.n}</p></div>
+    </section>
+   </div>
+   <div class="pfCol">
+    <section class="pfCard"><h3>${L3("Emails","Email","Correos")}</h3>
+      ${row('data-acc="1"',L3("The 3 best weekends every Thursday","I 3 migliori weekend ogni giovedì","Los 3 mejores fines de semana cada jueves"),al?L3("On","Attivo","Activado"):signed?L3("Off","Spento","Desactivado"):L3("Sign in to turn it on","Accedi per attivarlo","Inicia sesión para activarlo"),signed?L3("Manage ›","Gestisci ›","Gestionar ›"):L3("Sign in ›","Accedi ›","Entrar ›"))}
+      ${signed?`<button class="pfRow" data-mk="1"><span><b>${L3("Deals and reminders","Offerte e promemoria","Ofertas y recordatorios")}</b><small>${u.mk?L3("On · max 2 a week","Attive · max 2 a settimana","Activados · máx. 2 por semana"):L3("Off","Spente","Desactivados")}</small></span><span class="pfSw" aria-hidden="true" data-on="${!!u.mk}"><i></i></span></button>`:""}
+    </section>
     <section class="pfCard"><h3>${L3("Your interests","I tuoi interessi","Tus intereses")}</h3>
       <p>${L3("Pick what you like: destinations and things to do that match come first, and each card tells you why.","Scegli cosa ti piace: mete e cose da fare in linea con i tuoi gusti vengono prima, e ogni carta ti dice perché.","Elige lo que te gusta: los destinos y planes que encajan salen primero, y cada carta te dice por qué.")}</p>
       <div class="pfTags">${INTR.map(i=>`<button class="ichip" data-int="${i.k}" aria-pressed="${PROF.tags.includes(i.k)}">${L3(i.en,i.it,i.es)}</button>`).join("")}</div></section>
-    <section class="pfCard">${obRow}
-      <button class="pfRow" data-go="saved"><span><b>${L3("Saved weekends","Weekend salvati","Fines de semana guardados")}</b><small>${sv} ${sv===1?L3("weekend","weekend","escapada"):L3("weekends","weekend","escapadas")}</small></span><i>${L3("Open ›","Apri ›","Abrir ›")}</i></button>
-      <button class="pfRow" data-acc="1"><span><b>${L3("The 3 best weekends every Thursday","I 3 migliori weekend ogni giovedì","Los 3 mejores fines de semana cada jueves")}</b><small>${al?L3("On","Attivo","Activado"):signed?L3("Off","Spento","Desactivado"):L3("Sign in to turn it on","Accedi per attivarlo","Inicia sesión para activarlo")}</small></span><i>${signed?L3("Manage ›","Gestisci ›","Gestionar ›"):L3("Sign in ›","Accedi ›","Entrar ›")}</i></button>
-      ${signed?`<button class="pfRow" data-mk="1"><span><b>${L3("Deal emails","Email con offerte","Correos con ofertas")}</b><small>${AC.user.mk?L3("On: deals, reminders, max 2 a week","Attive: offerte e promemoria, max 2 a settimana","Activados: ofertas y recordatorios, máx. 2 por semana"):L3("Off","Spente","Desactivados")}</small></span><i>${AC.user.mk?L3("Turn off ›","Disattiva ›","Desactivar ›"):L3("Turn on ›","Attiva ›","Activar ›")}</i></button>`:""}
-      <button class="pfRow" data-acc="1"><span><b>${L3("Account","Account","Cuenta")}</b><small>${signed?esc_(AC.user.email):L3("Keep saved weekends on every device","Tieni i weekend salvati su tutti i dispositivi","Guarda tus escapadas en todos tus dispositivos")}</small></span><i>${signed?L3("Manage ›","Gestisci ›","Gestionar ›"):L3("Sign in ›","Accedi ›","Entrar ›")}</i></button>
+    <section class="pfCard"><h3>${L3("Settings","Impostazioni","Ajustes")}</h3>
+      <button class="pfRow" data-theme="1"><span><b>${L3("Dark mode","Tema scuro","Modo oscuro")}</b><small>${dark?L3("On","Attivo","Activado"):L3("Off","Spento","Desactivado")}</small></span><span class="pfSw" aria-hidden="true" data-on="${dark}"><i></i></span></button>
+      ${signed?row('data-edit="1"',L3("Account","Account","Cuenta"),esc_(u.email),L3("Edit ›","Modifica ›","Editar ›")):row('data-acc="1"',L3("Account","Account","Cuenta"),L3("Not signed in","Non hai effettuato l'accesso","No has iniciado sesión"),L3("Sign in ›","Accedi ›","Entrar ›"))}
+      ${signed?`<button class="pfRow pfOut" data-out="1"><span><b>${L3("Log out","Esci","Cerrar sesión")}</b></span><i>›</i></button>`:""}
     </section>
-    <p class="pfNote">${L3("Interests, streak and avatar are saved on this device.","Interessi, serie e avatar restano su questo dispositivo.","Intereses, racha y avatar se guardan en este dispositivo.")}</p>`;
+    <p class="pfNote">${signed?L3("Interests and avatar are saved to your account.","Interessi e avatar sono salvati nel tuo account.","Intereses y avatar se guardan en tu cuenta."):L3("Interests, streak and avatar are saved on this device.","Interessi, serie e avatar restano su questo dispositivo.","Intereses, racha y avatar se guardan en este dispositivo.")}</p>
+   </div></div>`;
   $("pfAv").onclick=()=>{const p=$("pfPick"); p.hidden=!p.hidden};
-  el.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{PROF.av=b.dataset.av; lsSet("fa_prof",PROF); try{localStorage.removeItem("fa_avimg")}catch(e){} renderProfile(); syncUserBtns();});
+  el.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{PROF.av=b.dataset.av; lsSet("fa_prof",PROF); try{localStorage.removeItem("fa_avimg")}catch(e){} pfPush({av:PROF.av}); renderProfile(); syncUserBtns();});
   const rm=$("pfRm"); if(rm) rm.onclick=()=>{try{localStorage.removeItem("fa_avimg")}catch(e){} renderProfile(); syncUserBtns();};
   $("pfFile").onchange=e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader();
     rd.onload=()=>{const im=new Image(); im.onload=()=>{const c=document.createElement("canvas"), z=192; c.width=c.height=z; const g=c.getContext("2d"), m=Math.min(im.width,im.height);
       g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z); try{localStorage.setItem("fa_avimg",JSON.stringify(c.toDataURL("image/jpeg",.82)))}catch(x){toast(L3("Photo too large for this device.","Foto troppo grande per questo dispositivo.","Foto demasiado grande para este dispositivo."))} renderProfile(); syncUserBtns(); try{trk("profile_photo",{})}catch(x){}};
       im.src=rd.result}; rd.readAsDataURL(f)};
   el.querySelectorAll("[data-int]").forEach(b=>b.onclick=()=>{const k=b.dataset.int, i=PROF.tags.indexOf(k); if(i>=0) PROF.tags.splice(i,1); else PROF.tags.push(k);
-    lsSet("fa_prof",PROF); b.setAttribute("aria-pressed",String(i<0)); resortTaste(); try{renderDeck()}catch(e){} syncTasteRow(); try{trk("profile_tag",{k,on:i<0,n:PROF.tags.length})}catch(e){}});
+    lsSet("fa_prof",PROF); b.setAttribute("aria-pressed",String(i<0)); pfPush({tags:PROF.tags}); resortTaste(); try{renderDeck()}catch(e){} syncTasteRow(); try{trk("profile_tag",{k,on:i<0,n:PROF.tags.length})}catch(e){}});
   el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
   el.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>acOpen());
   el.querySelectorAll("[data-ob]").forEach(b=>b.onclick=()=>obStart("profile"));
+  el.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>pfEdit());
+  el.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{const d=document.querySelector(".darkBtn"); if(d) d.click(); setTimeout(renderProfile,30)});
+  el.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>{acApi({action:"logout",token:AC.tok}).catch(()=>{}); AC.tok="";AC.user=null;AC.pend=[];acStore();acBtn(); toast(L3("Signed out","Sei uscito","Sesión cerrada")); renderProfile()});
   el.querySelectorAll("[data-mk]").forEach(b=>b.onclick=async()=>{ b.disabled=true; const on=!AC.user.mk;
     const r=await acApi({action:"mk",token:AC.tok,on,l:document.documentElement.lang}).catch(()=>({ok:false}));
     if(r.ok&&r.j&&r.j.user){AC.user=r.j.user; acStore(); trk("mail_pref",{on}); toast(on?L3("Deal emails on ✉️","Email con offerte attive ✉️","Correos con ofertas activados ✉️"):L3("Deal emails off","Email con offerte disattivate","Correos con ofertas desactivados"))}
     else toast(L3("Couldn't change it, try again.","Non è stato possibile, riprova.","No se pudo, inténtalo de nuevo."));
     renderProfile() });
+}
+/* interests and avatar follow the account (other devices) */
+function pfPush(x){ if(!(typeof AC!=="undefined"&&AC.tok&&AC.user)) return; acApi({action:"profile",token:AC.tok,...x}).then(r=>{if(r.ok&&r.j&&r.j.user){AC.user=r.j.user;acStore()}}).catch(()=>{}) }
+function pfSyncFromAccount(){ try{ const u=AC.user; if(!u) return; let ch=false;
+  if(Array.isArray(u.tags)&&u.tags.length&&!PROF.tags.length){PROF.tags=u.tags.slice();ch=true} else if(PROF.tags.length&&!(u.tags||[]).length) pfPush({tags:PROF.tags});
+  if(u.av&&!PROF.av){PROF.av=u.av;ch=true} else if(PROF.av&&!u.av) pfPush({av:PROF.av});
+  if(ch){lsSet("fa_prof",PROF); syncUserBtns(); try{resortTaste()}catch(e){}} }catch(e){} }
+/* edit profile: name, birthday, home airport; log out; delete account */
+function pfEdit(){
+  if(!(AC.tok&&AC.user)) return acOpen();
+  const u=AC.user, o=suOvEl(); delete o.dataset.ob; o.hidden=false;
+  const max=new Date(Date.now()-13*365.25*864e5).toISOString().slice(0,10), v=x=>String(x||"").replace(/[<>&"]/g,"");
+  o.innerHTML=`<div class="instCard alCard suCard pfEdCard notr" translate="no"><button class="instX" aria-label="Close">✕</button>
+    <h3>${L3("Edit profile","Modifica profilo","Editar perfil")}</h3>
+    <form class="acForm pfForm" novalidate>
+      <label><span>${L3("First name","Nome","Nombre")}</span><input id="pfF" type="text" maxlength="40" autocomplete="given-name" value="${v(u.first)}"></label>
+      <label><span>${L3("Last name","Cognome","Apellido")}</span><input id="pfL" type="text" maxlength="40" autocomplete="family-name" value="${v(u.last)}"></label>
+      <label><span>${L3("Birthday","Compleanno","Cumpleaños")}</span><input id="pfB" type="date" min="1920-01-01" max="${max}" value="${v(u.birth)}"></label>
+      <label><span>${L3("Home airport","Aeroporto di partenza","Aeropuerto de salida")}</span><select id="pfH">${Object.keys(ORIGINS).map(c=>`<option value="${c}" ${c===(u.home||ORI())?"selected":""}>${esc_(obAirport(c))}</option>`).join("")}</select></label>
+      <label><span>Email</span><input type="email" value="${v(u.email)}" disabled></label>
+      <button class="btn" type="submit">${L3("Save","Salva","Guardar")}</button>
+    </form>
+    <div class="pfDanger"><button type="button" class="suLater" id="pfOut2">${L3("Log out","Esci","Cerrar sesión")}</button><button type="button" class="suLater pfDel" id="pfDel">${L3("Delete account","Elimina account","Eliminar cuenta")}</button></div></div>`;
+  const close=()=>{o.hidden=true}; o.querySelector(".instX").onclick=close;
+  o.querySelector("form").onsubmit=async e=>{e.preventDefault(); const btn=o.querySelector("form .btn"); btn.disabled=true;
+    const body={action:"profile",token:AC.tok,first:$("pfF").value.trim(),last:$("pfL").value.trim(),birth:$("pfB").value||"",home:$("pfH").value};
+    const r=await acApi(body).catch(()=>({ok:false})); btn.disabled=false;
+    if(r.ok&&r.j&&r.j.user){ const oldHome=u.home||ORI(); AC.user=r.j.user; acStore(); acBtn(); close(); toast(L3("Profile saved","Profilo salvato","Perfil guardado")); try{trk("profile_edit",{})}catch(x){}
+      if(body.home&&body.home!==ORI()&&body.home!==oldHome) try{setOriginAuto(body.home,true)}catch(x){} renderProfile() }
+    else toast(L3("Couldn't save, try again.","Non salvato, riprova.","No se guardó, inténtalo de nuevo."))};
+  $("pfOut2").onclick=()=>{close(); const b=document.querySelector('#profPage [data-out]'); if(b) b.click()};
+  $("pfDel").onclick=()=>{ const d=o.querySelector(".pfDanger");
+    d.innerHTML=`<p class="pfWarn">${L3("Delete your profile for good? Your account, saved weekends on our servers and email settings are removed. This can't be undone.","Eliminare il profilo per sempre? Account, weekend salvati sui nostri server e impostazioni email vengono cancellati. Non si può annullare.","¿Eliminar tu perfil para siempre? Se borran tu cuenta, las escapadas guardadas en nuestros servidores y los ajustes de correo. No se puede deshacer.")}</p>
+      <button type="button" class="btn pfDelYes" id="pfDelYes">${L3("Yes, delete my account","Sì, elimina il mio account","Sí, eliminar mi cuenta")}</button><button type="button" class="suLater" id="pfDelNo">${L3("Cancel","Annulla","Cancelar")}</button>`;
+    $("pfDelNo").onclick=()=>pfEdit();
+    $("pfDelYes").onclick=async()=>{ const r=await acApi({action:"delete",token:AC.tok}).catch(()=>({ok:false}));
+      if(r.ok){ AC.tok="";AC.user=null;AC.pend=[];acStore();acBtn(); close(); toast(L3("Your account was deleted","Il tuo account è stato eliminato","Tu cuenta se ha eliminado")); try{trk("account_delete",{})}catch(x){} renderProfile() }
+      else toast(L3("Couldn't delete it, try again.","Non è stato possibile, riprova.","No se pudo, inténtalo de nuevo.")) } };
 }
 /* header button shows the avatar once one is chosen */
 function syncUserBtns(){const img=lsGet("fa_avimg",""); document.querySelectorAll(".userBtn").forEach(b=>{let x=b.querySelector(".uAv"); if(!img&&!PROF.av){if(x) x.remove(); b.classList.remove("hasAv"); return}
@@ -5367,6 +5430,44 @@ body{margin:0}
   #mapView:is(.ms-atlas,.ms-soft) .mapLeg,#mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapLeg{left:auto;right:12px;transform:none;justify-content:space-between;box-sizing:border-box}
   #mapView:is(.ms-atlas,.ms-soft) .mapLeg u{flex:1}
 }
+
+/* ===== profile v2: who you are + edit on top, trips, emails, interests, settings; two columns on desktop ===== */
+main[data-s="profile"]>.sec{max-width:980px}
+.pf2{display:grid;grid-template-columns:1fr;gap:12px;margin-top:8px}
+.pfCol{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:900px){.pf2{grid-template-columns:1fr 1fr;align-items:start}}
+.pfHero{gap:14px}
+.pfHero .pfHead{margin-top:0}
+.pfHero h2{margin:0 0 2px}
+.pfSub{display:block;font-size:13.5px;color:var(--muted);margin-bottom:4px}
+.pfStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pfStats>*{background:var(--gl-fill,var(--app));border:0;border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:var(--ink)}
+.pfStats>button{cursor:pointer}
+.pfStats b{font-size:17px}
+.pfStats small{font-size:11.5px;color:var(--muted);text-align:center}
+.pfEditBtn{width:100%}
+.pfHint{text-align:center;color:var(--muted);font-size:12.5px;margin-top:-6px}
+.pfStrip{display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;padding-bottom:2px}
+.pfStrip::-webkit-scrollbar{display:none}
+.pfStrip .pfBadge{flex:none;width:128px}
+.pfStreak .wk{display:flex;gap:6px;margin:2px 0 6px}
+.pfStreak p{margin:0;font-size:12.5px;color:var(--muted)}
+.pfSw{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .2s}
+.pfSw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.pfSw[data-on="true"]{background:var(--primary)}
+.pfSw[data-on="true"] i{transform:translateX(18px)}
+.pfOut b{color:#E5484D}
+.pfForm label{display:flex;flex-direction:column;gap:4px;text-align:left}
+.pfForm label span{font-size:12px;font-weight:700;color:var(--muted)}
+.pfForm select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--app);color:var(--ink);font:inherit;padding:0 12px}
+.pfForm input[type=date]{min-height:46px;-webkit-appearance:none;appearance:none}
+.pfForm input:disabled{opacity:.6}
+.pfEdCard{text-align:left}
+.pfEdCard h3{text-align:left}
+.pfDanger{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.pfDanger .pfDel{color:#E5484D}
+.pfWarn{margin:0;font-size:13px;color:var(--ink);line-height:1.45}
+.pfDelYes{background:#E5484D!important;color:#fff!important;width:100%}
 </style>
 <script>
 /* ===== Explore map: full-screen 3D map of every destination; drag, pinch to zoom, tap a pin to see its card, tap again to book ===== */
