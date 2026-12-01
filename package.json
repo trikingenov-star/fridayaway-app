@@ -1,1 +1,11 @@
-{ "name": "fridayaway", "version": "1.0.0", "private": true, "engines": { "node": ">=18" }, "dependencies": {} }
+{
+ "name": "fridayaway",
+ "version": "1.0.0",
+ "private": true,
+ "engines": {
+  "node": ">=18"
+ },
+ "dependencies": {
+  "nodemailer": "^10.6.2"
+ }
+}

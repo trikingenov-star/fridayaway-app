@@ -1,12 +1,15 @@
-// Email for Fridayaway: templates (EN/IT/ES), sending through Resend, unsubscribe links.
-// Sending is off until RESEND_API_KEY and MAIL_FROM are set in Vercel (MAIL_FROM must use a domain verified in Resend,
-// e.g. "Fridayaway <hello@fridayaway.app>"). Replies go to MAIL_REPLY_TO (default fridayawayapp@gmail.com).
+// Email for Fridayaway: templates (EN/IT/ES), sending, unsubscribe links.
+// Sends from Gmail (fridayawayapp@gmail.com) when GMAIL_APP_PASSWORD is set in Vercel (a Google "app password", 16 letters;
+// GMAIL_USER defaults to fridayawayapp@gmail.com). Gmail allows ~500 recipients a day.
+// Alternative: RESEND_API_KEY + MAIL_FROM (needs a domain verified in Resend). Nothing is sent until one of the two is set.
 const crypto = require("crypto");
 const SITE = "https://fridayaway.vercel.app";
-const KEY = process.env.RESEND_API_KEY || "", FROM = process.env.MAIL_FROM || "";
+const KEY = process.env.RESEND_API_KEY || "", GUSER = process.env.GMAIL_USER || "fridayawayapp@gmail.com", GPASS = String(process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
+const FROM = process.env.MAIL_FROM || (GPASS ? `Fridayaway <${GUSER}>` : "");
 const REPLY = process.env.MAIL_REPLY_TO || "fridayawayapp@gmail.com";
 const SECRET = process.env.MAIL_SECRET || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.STATS_KEY || "fridayaway";
-const canSend = () => !!(KEY && FROM);
+const canSend = () => !!(GPASS || (KEY && FROM));
+const via = () => (GPASS ? "gmail" : KEY && FROM ? "resend" : "off");
 
 const unsubToken = (email) => crypto.createHmac("sha256", SECRET).update("unsub:" + email).digest("hex").slice(0, 24);
 const unsubOk = (email, t) => { const a = Buffer.from(unsubToken(email)), b = Buffer.from(String(t || "")); return a.length === b.length && crypto.timingSafeEqual(a, b); };
@@ -96,9 +99,18 @@ function render(type, lang, data, email) {
   return { subject: m.subject, html, text, marketing: !m.tx };
 }
 
+let smtp = null;
 async function send(to, type, lang, data) {
   if (!canSend()) return { ok: false, off: true };
   const m = render(type, lang, data, to);
+  if (GPASS) {
+    if (!smtp) smtp = require("nodemailer").createTransport({ service: "gmail", auth: { user: GUSER, pass: GPASS }, pool: true, maxConnections: 1 });
+    try {
+      const info = await smtp.sendMail({ from: FROM, to, replyTo: REPLY, subject: m.subject, html: m.html, text: m.text,
+        headers: m.marketing ? { "List-Unsubscribe": `<${unsubUrl(to)}>, <mailto:${REPLY}?subject=unsubscribe>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : {} });
+      return { ok: true, id: info.messageId };
+    } catch (e) { return { ok: false, status: /quota|limit|421|454|550 5\.4\.5/i.test(String(e && e.message)) ? 429 : 500, error: String((e && e.message) || e).slice(0, 200) }; }
+  }
   const headers = { "content-type": "application/json", authorization: "Bearer " + KEY };
   const body = { from: FROM, to: [to], reply_to: REPLY, subject: m.subject, html: m.html, text: m.text, tags: [{ name: "type", value: type }] };
   if (m.marketing) body.headers = { "List-Unsubscribe": `<${unsubUrl(to)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
@@ -107,4 +119,4 @@ async function send(to, type, lang, data) {
   return { ok: r.ok, status: r.status, id: j.id, error: r.ok ? undefined : j.name || j.message || "send failed" };
 }
 
-module.exports = { render, send, canSend, unsubOk, unsubUrl, city, TYPES: Object.keys(T) };
+module.exports = { render, send, canSend, via, unsubOk, unsubUrl, city, TYPES: Object.keys(T) };

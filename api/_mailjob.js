@@ -4,10 +4,10 @@
 //   profile  profile older than 2 days without name or home airport             (once)
 //   weekly   Thursdays: top 3 saved weekends with this morning's prices, or else the 3 cheapest deals (within the budget of Thursday-alert subscribers)
 //   xmas     4–18 Dec: 3 cheap weekends for two; newyear 26–30 Dec: 3 cheap New Year weekends (once per campaign)
-// Never more than one marketing email per person in 2 days, and never more than DAY_CAP emails a day (Resend free plan: 100/day).
+// Never more than one marketing email per person in 2 days, and never more than DAY_CAP emails a run.
 const { cmd, pipe } = require("./_kv");
 const mail = require("./_mail");
-const DAY_CAP = 80, H = 3600e3;
+const H = 3600e3, DAY_CAP = Math.max(1, Math.min(400, Number(process.env.MAIL_DAY_CAP) || 150)); // Gmail: ~500/day; welcome emails come on top
 
 const romeNow = () => (/^\d{4}-\d{2}-\d{2}$/.test(process.env.MAIL_TODAY || "") ? new Date(process.env.MAIL_TODAY + "T09:00:00") : new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Rome" }))); // MAIL_TODAY: tests only
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -73,8 +73,8 @@ async function plan(opts) {
 
 async function run(opts) {
   const p = await plan(opts);
-  if (opts && opts.dry) return { dry: true, canSend: mail.canSend(), ...p, sends: p.sends.map((s) => ({ email: s.email.replace(/^(.).*(@.*)$/, "$1***$2"), type: s.type, lang: s.lang })) };
-  if (!mail.canSend()) return { off: true, reason: "RESEND_API_KEY or MAIL_FROM not set", would: p.sends.length };
+  if (opts && opts.dry) return { dry: true, canSend: mail.canSend(), via: mail.via(), ...p, sends: p.sends.map((s) => ({ email: s.email.replace(/^(.).*(@.*)$/, "$1***$2"), type: s.type, lang: s.lang })) };
+  if (!mail.canSend()) return { off: true, reason: "GMAIL_APP_PASSWORD (or RESEND_API_KEY + MAIL_FROM) not set", would: p.sends.length };
   let sent = 0, failed = 0;
   for (const s of p.sends) {
     const r = await mail.send(s.email, s.type, s.lang, s.data).catch((e) => ({ ok: false, error: String(e) }));
@@ -83,7 +83,7 @@ async function run(opts) {
       const lg = JSON.parse((await cmd(["HGET", "mlog", s.email])) || "{}") || {};
       lg[s.key] = Date.now(); await cmd(["HSET", "mlog", s.email, JSON.stringify(lg)]);
     } else { failed++; if (r.status === 429) break; }
-    await new Promise((ok) => setTimeout(ok, 150)); // Resend: 10 requests a second
+    await new Promise((ok) => setTimeout(ok, 300)); // gentle pace for Gmail / Resend
   }
   await cmd(["LPUSH", "mailruns", JSON.stringify({ at: Date.now(), sent, failed, planned: p.sends.length })]); await cmd(["LTRIM", "mailruns", 0, 60]);
   return { sent, failed, planned: p.sends.length, campaign: p.campaign };
