@@ -7,8 +7,18 @@ const nextWeekend = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() + 
 module.exports = async (req, res) => {
   res.setHeader("cache-control", "no-store");
   const ua = String(req.headers["user-agent"] || ""), q = req.query || {};
+  // email previews with sample data (no personal data): /api/prewarm?preview=weekly&l=it
+  if (q.preview) {
+    const mail = require("./_mail"); if (!mail.TYPES.includes(q.preview)) return res.status(404).json({ types: mail.TYPES });
+    const deals = [{ code: "ADB", price: 149 }, { code: "NAP", price: 206 }, { code: "LIS", price: 231 }];
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    return res.status(200).send(mail.render(q.preview, String(q.l || "en"), { first: "Bora", deals, saved: true, min: 149 }, "preview@example.com").html);
+  }
   const allowed = /vercel-cron/i.test(ua) || (process.env.CRON_SECRET && req.headers.authorization === `Bearer ${process.env.CRON_SECRET}`) || (process.env.STATS_KEY && q.key === process.env.STATS_KEY);
   if (!allowed) return res.status(401).json({ error: "not allowed" });
+  if (q.job === "mail") { // daily emails (see _mailjob.js); ?dry=1 lists who would get what, without sending
+    try { return res.status(200).json(await require("./_mailjob").run({ dry: q.dry === "1" })); } catch (e) { return res.status(500).json({ error: String(e.message || e) }); }
+  }
   const [f, t] = nextWeekend(), o = String(q.o || "MIL").toUpperCase(), t0 = Date.now(), done = {};
   for (const a of String(q.a || "1").split(",").slice(0, 1)) {
     const results = {};

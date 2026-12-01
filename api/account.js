@@ -3,11 +3,20 @@
 // GET /api/account?cfg=1 -> {google: "<Google OAuth client id>"} (empty when GOOGLE_CLIENT_ID is not set: the Google button stays hidden)
 //          save {token, saved:[{code,j}]} | alerts {token, on, b, o, a, l} | profile {token, first?, last?, birth? (YYYY-MM-DD), home? (3-letter city code)}
 const { cmd, pipe } = require("./_kv");
+const mail = require("./_mail");
 const crypto = require("crypto");
 const DAY = 86400, SESS_TTL = 180 * DAY;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 const scrypt = (pw, salt) => new Promise((ok, ko) => crypto.scrypt(pw, salt, 64, (e, k) => (e ? ko(e) : ok(k.toString("hex")))));
-const pub = (u) => ({ email: u.email, saved: u.saved || [], alerts: !!u.alerts, at: u.at, first: u.first || "", last: u.last || "", birth: u.birth || "", home: u.home || "" });
+const pub = (u) => ({ email: u.email, saved: u.saved || [], alerts: !!u.alerts, at: u.at, first: u.first || "", last: u.last || "", birth: u.birth || "", home: u.home || "", mk: !!u.mk });
+const langOf = (l) => (l === "it" || l === "es" ? l : "en");
+// welcome email right after a new profile (never blocks sign-up for more than ~3 s, and never fails it)
+async function welcome(u) {
+  if (!mail.canSend()) return;
+  try {
+    await Promise.race([mail.send(u.email, "welcome", u.lang, { first: u.first }).then((r) => r.ok && cmd(["HSET", "mlog", u.email, JSON.stringify({ welcome: Date.now() })])), new Promise((r) => setTimeout(r, 3000))]);
+  } catch (e) {}
+}
 const cleanName = (v) => String(v || "").replace(/[<>&"\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
 const cleanSaved = (list) => (Array.isArray(list) ? list : []).slice(0, 80)
   .map((s) => ({ code: String((s && s.code) || "").replace(/[^A-Z]/g, "").slice(0, 3), j: Math.max(0, Math.min(40, Number(s && s.j) || 0)) }))
@@ -45,15 +54,17 @@ module.exports = async (req, res) => {
     if (action === "google") {
       const email = await googleEmail(b.credential);
       if (!email) return res.status(401).json({ error: "google" });
-      let u = await getUser(email);
+      let u = await getUser(email), fresh = false;
       if (!u) {
-        u = { email, google: true, at: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) };
+        u = { email, google: true, at: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40), lang: langOf(b.l), mk: !!b.mk, mkAt: b.mk ? Date.now() : 0 };
+        fresh = true;
         await cmd(["SET", "acct:" + email, JSON.stringify(u), "NX"]); u = (await getUser(email)) || u;
         await cmd(["SADD", "accts", email]);
       } else {
         const add = cleanSaved(b.saved).filter((s) => !(u.saved || []).some((x) => x.code === s.code));
-        if (add.length || !u.google) { u.google = true; u.saved = (u.saved || []).concat(add).slice(0, 80); await putUser(u); }
+        if (add.length || !u.google || (b.mk && !u.mk)) { u.google = true; u.saved = (u.saved || []).concat(add).slice(0, 80); if (b.mk && !u.mk) { u.mk = true; u.mkAt = Date.now(); } await putUser(u); }
       }
+      if (fresh) await welcome(u);
       return res.status(200).json({ token: await newSession(email), user: pub(u) });
     }
     if (action === "register" || action === "login") {
@@ -67,10 +78,11 @@ module.exports = async (req, res) => {
       if (action === "register") {
         if (u) return res.status(409).json({ error: "exists" });
         const salt = crypto.randomBytes(16).toString("hex");
-        u = { email, salt, hash: await scrypt(pw, salt), at: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) };
+        u = { email, salt, hash: await scrypt(pw, salt), at: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40), lang: langOf(b.l), mk: !!b.mk, mkAt: b.mk ? Date.now() : 0 };
         const ok = await cmd(["SET", "acct:" + email, JSON.stringify(u), "NX"]);
         if (!ok) return res.status(409).json({ error: "exists" });
         await cmd(["SADD", "accts", email]);
+        await welcome(u);
       } else {
         if (u && !u.hash) return res.status(401).json({ error: "google" }); // profile made with Google: no password
         const good = u && crypto.timingSafeEqual(Buffer.from(await scrypt(pw, u.salt), "hex"), Buffer.from(u.hash, "hex"));
@@ -94,6 +106,11 @@ module.exports = async (req, res) => {
         await cmd(["HSET", "subs", s.u.email, JSON.stringify(rec)]);
       } else await cmd(["HDEL", "subs", s.u.email]);
       return res.status(200).json({ user: pub(s.u) });
+    }
+    if (action === "mk") { // yes/no to deal emails (profile switch)
+      s.u.mk = !!b.on; if (s.u.mk) { s.u.mkAt = Date.now(); await cmd(["HDEL", "unsub", s.u.email]); } else await cmd(["HSET", "unsub", s.u.email, String(Date.now())]);
+      if (b.l) s.u.lang = langOf(b.l);
+      await putUser(s.u); return res.status(200).json({ user: pub(s.u) });
     }
     if (action === "profile") {
       if (b.first !== undefined) s.u.first = cleanName(b.first);

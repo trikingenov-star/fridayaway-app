@@ -1,0 +1,110 @@
+// Email for Fridayaway: templates (EN/IT/ES), sending through Resend, unsubscribe links.
+// Sending is off until RESEND_API_KEY and MAIL_FROM are set in Vercel (MAIL_FROM must use a domain verified in Resend,
+// e.g. "Fridayaway <hello@fridayaway.app>"). Replies go to MAIL_REPLY_TO (default fridayawayapp@gmail.com).
+const crypto = require("crypto");
+const SITE = "https://fridayaway.vercel.app";
+const KEY = process.env.RESEND_API_KEY || "", FROM = process.env.MAIL_FROM || "";
+const REPLY = process.env.MAIL_REPLY_TO || "fridayawayapp@gmail.com";
+const SECRET = process.env.MAIL_SECRET || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.STATS_KEY || "fridayaway";
+const canSend = () => !!(KEY && FROM);
+
+const unsubToken = (email) => crypto.createHmac("sha256", SECRET).update("unsub:" + email).digest("hex").slice(0, 24);
+const unsubOk = (email, t) => { const a = Buffer.from(unsubToken(email)), b = Buffer.from(String(t || "")); return a.length === b.length && crypto.timingSafeEqual(a, b); };
+const unsubUrl = (email) => `${SITE}/api/subscribe?unsub=${encodeURIComponent(email)}&t=${unsubToken(email)}`;
+
+let DESTS = {};
+try { (require("../data/dests.json") || []).forEach((d) => { DESTS[d.code] = d; }); } catch (e) {}
+const PHOTO_URL = { ADB: "https://images.unsplash.com/photo-1669897146521-ddd2c039f28e?w=600&h=400&fit=crop&crop=entropy&fm=jpg&q=70" };
+const photo = (c) => PHOTO_URL[c] || `${SITE}/photos/${c}.jpg`;
+const city = (c) => (DESTS[c] && DESTS[c].city) || c;
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
+const L = (lang, en, it, es) => (lang === "it" ? it : lang === "es" ? es : en);
+const link = (kind) => `${SITE}/?g=mail_${kind}`;
+
+/* Each template: subject, preheader, heading, paragraphs, button, optional deals (up to 3 cities with a price). */
+const T = {
+  welcome: (l, d) => ({
+    subject: L(l, "Welcome to Fridayaway ✈️", "Benvenuto su Fridayaway ✈️", "Bienvenido a Fridayaway ✈️"),
+    pre: L(l, "Your saved weekends are safe in your profile.", "I tuoi weekend salvati sono al sicuro nel profilo.", "Tus escapadas guardadas están a salvo en tu perfil."),
+    h: d.first ? L(l, `Welcome, ${d.first}!`, `Benvenuto, ${d.first}!`, `¡Bienvenido, ${d.first}!`) : L(l, "Welcome aboard!", "Benvenuto a bordo!", "¡Bienvenido a bordo!"),
+    p: [L(l, "Your profile is ready. Everything you save is now kept, on any device.", "Il tuo profilo è pronto. Tutto quello che salvi ora resta tuo, su ogni dispositivo.", "Tu perfil está listo. Todo lo que guardes se queda contigo, en cualquier dispositivo."),
+        L(l, "Every week we find the cheapest flight + hotel weekends from your city. Swipe right on the ones you like and we'll tell you when they're worth booking.", "Ogni settimana troviamo i weekend volo + hotel più convenienti dalla tua città. Scorri a destra quelli che ti piacciono e ti diremo quando conviene prenotare.", "Cada semana buscamos las escapadas de vuelo + hotel más baratas desde tu ciudad. Desliza a la derecha las que te gusten y te avisamos cuando valga la pena reservar.")],
+    btn: L(l, "Find my weekend", "Trova il mio weekend", "Encuentra mi escapada"), kind: "welcome", tx: true }),
+  finish: (l) => ({
+    subject: L(l, "You're one step away from saving your weekends", "Ti manca un passo per salvare i tuoi weekend", "Te falta un paso para guardar tus escapadas"),
+    pre: L(l, "Add a password and your saves stay with you.", "Aggiungi una password e i tuoi salvati restano tuoi.", "Añade una contraseña y tus guardados se quedan contigo."),
+    h: L(l, "Finish your sign-up", "Completa l'iscrizione", "Termina tu registro"),
+    p: [L(l, "You started creating your Fridayaway profile but didn't finish. It takes 10 seconds: add a password (or use Google) and your saved weekends are kept for good.", "Hai iniziato a creare il tuo profilo Fridayaway ma non l'hai finito. Bastano 10 secondi: aggiungi una password (o usa Google) e i tuoi weekend salvati restano per sempre.", "Empezaste a crear tu perfil de Fridayaway pero no lo terminaste. Son 10 segundos: añade una contraseña (o usa Google) y tus escapadas guardadas se quedan para siempre.")],
+    btn: L(l, "Finish sign-up", "Completa l'iscrizione", "Terminar registro"), kind: "finish" }),
+  profile: (l, d) => ({
+    subject: L(l, "Tell us where you fly from", "Dicci da dove parti", "Dinos desde dónde vuelas"),
+    pre: L(l, "So the weekends we show start from your airport.", "Così i weekend che ti mostriamo partono dal tuo aeroporto.", "Así las escapadas que te mostramos salen de tu aeropuerto."),
+    h: d.first ? L(l, `${d.first}, your profile is almost done`, `${d.first}, il tuo profilo è quasi pronto`, `${d.first}, tu perfil está casi listo`) : L(l, "Your profile is almost done", "Il tuo profilo è quasi pronto", "Tu perfil está casi listo"),
+    p: [L(l, "Add your name, birthday and home airport. It takes a minute, and the weekends we find will start from where you actually fly.", "Aggiungi nome, compleanno e aeroporto di partenza. Ci vuole un minuto, e i weekend che troviamo partiranno da dove voli davvero.", "Añade tu nombre, cumpleaños y aeropuerto de salida. Es un minuto, y las escapadas que encontremos saldrán desde donde vuelas de verdad.")],
+    btn: L(l, "Complete my profile", "Completa il profilo", "Completar mi perfil"), kind: "profile" }),
+  weekly: (l, d) => ({
+    subject: d.saved ? L(l, `This weekend: your top ${d.deals.length} saved trips`, `Questo weekend: i tuoi ${d.deals.length} preferiti`, `Este fin de semana: tus ${d.deals.length} favoritas`) : L(l, "This weekend's best flight + hotel deals", "Le migliori offerte volo + hotel di questo weekend", "Las mejores ofertas de vuelo + hotel de este fin de semana"),
+    pre: L(l, `From €${d.min} for flight + hotel. Don't miss it.`, `Da €${d.min} volo + hotel. Non perderlo.`, `Desde €${d.min} vuelo + hotel. No te lo pierdas.`),
+    h: L(l, "Don't miss this weekend", "Non perderti questo weekend", "No te pierdas este fin de semana"),
+    p: [d.saved ? L(l, "Prices for the weekends you saved, checked this morning:", "I prezzi dei weekend che hai salvato, controllati stamattina:", "Precios de las escapadas que guardaste, revisados esta mañana:") : L(l, "The cheapest flight + hotel weekends we found this morning:", "I weekend volo + hotel più convenienti che abbiamo trovato stamattina:", "Las escapadas de vuelo + hotel más baratas que encontramos esta mañana:")],
+    deals: d.deals, btn: L(l, "See this weekend", "Vedi questo weekend", "Ver este fin de semana"), kind: "weekly" }),
+  xmas: (l, d) => ({
+    subject: L(l, "🎁 The Christmas gift that's a whole weekend", "🎁 Il regalo di Natale che è un weekend intero", "🎁 El regalo de Navidad que es un fin de semana entero"),
+    pre: L(l, "Flight + hotel for two, from one tap.", "Volo + hotel per due, con un tap.", "Vuelo + hotel para dos, en un toque."),
+    h: L(l, "Gift a weekend away this Christmas", "Regala un weekend fuori per Natale", "Regala una escapada esta Navidad"),
+    p: [L(l, "Still looking for a present? A weekend away beats another sweater. To give you an idea, this weekend's prices for two:", "Cerchi ancora un regalo? Un weekend fuori batte l'ennesimo maglione. Per farti un'idea, i prezzi per due di questo weekend:", "¿Aún buscas regalo? Una escapada gana a otro jersey. Para que te hagas una idea, los precios para dos de este fin de semana:")],
+    deals: d.deals, btn: L(l, "Find a weekend to gift", "Trova un weekend da regalare", "Encuentra una escapada para regalar"), kind: "xmas" }),
+  newyear: (l, d) => ({
+    subject: L(l, "🥂 New Year's weekend: where are you going?", "🥂 Weekend di Capodanno: dove vai?", "🥂 Fin de semana de Nochevieja: ¿adónde vas?"),
+    pre: L(l, "1–3 January, flight + hotel, still bookable.", "1–3 gennaio, volo + hotel, ancora prenotabile.", "1–3 de enero, vuelo + hotel, aún reservable."),
+    h: L(l, "Don't spend New Year's at home", "Non passare Capodanno a casa", "No pases Nochevieja en casa"),
+    p: [L(l, "The 31st is a Thursday this year, so 1–3 January is a long weekend. These were the cheapest flight + hotel deals for it this morning:", "Quest'anno il 31 è giovedì, quindi dall'1 al 3 gennaio è un ponte. Le offerte volo + hotel più convenienti stamattina:", "Este año el 31 cae en jueves, así que del 1 al 3 de enero es puente. Las ofertas de vuelo + hotel más baratas de esta mañana:")],
+    deals: d.deals, btn: L(l, "Plan my New Year's", "Organizza il mio Capodanno", "Planear mi Nochevieja"), kind: "newyear" }),
+};
+
+function render(type, lang, data, email) {
+  const l = lang === "it" || lang === "es" ? lang : "en", d = data || {}, m = T[type](l, d), url = link(m.kind);
+  const deals = (m.deals || []).slice(0, 3).map((x) => `
+    <tr><td style="padding:0 0 12px">
+      <a href="${url}" style="display:block;text-decoration:none;color:#1A1A2E;border:1px solid #ECEAF5;border-radius:16px;overflow:hidden">
+        <img src="${esc(photo(x.code))}" width="520" alt="${esc(city(x.code))}" style="display:block;width:100%;max-width:520px;height:auto;border:0">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+          <td style="padding:12px 16px;font:600 17px/1.3 -apple-system,Segoe UI,Roboto,Arial,sans-serif">${esc(city(x.code))}<br><span style="font:400 13px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#6B6880">${esc(L(l, "Flight + hotel from", "Volo + hotel da", "Vuelo + hotel desde"))}</span></td>
+          <td align="right" style="padding:12px 16px;font:800 22px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1A1A2E">€${esc(x.price)}</td>
+        </tr></table>
+      </a></td></tr>`).join("");
+  const foot = m.tx
+    ? L(l, "You're getting this because you created a Fridayaway profile.", "Ricevi questa email perché hai creato un profilo Fridayaway.", "Recibes este correo porque creaste un perfil en Fridayaway.")
+    : L(l, "You're getting this because you asked for Fridayaway emails.", "Ricevi questa email perché hai chiesto le email di Fridayaway.", "Recibes este correo porque pediste los correos de Fridayaway.");
+  const unsub = email ? `<a href="${unsubUrl(email)}" style="color:#6B6880">${esc(L(l, "Unsubscribe", "Disiscriviti", "Darse de baja"))}</a>` : "";
+  const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(m.subject)}</title></head>
+<body style="margin:0;padding:0;background:#F4F3FA">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(m.pre)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F3FA"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:24px">
+  <tr><td style="padding:28px 20px 6px;font:800 24px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1A1A2E">Friday<span style="color:#FF5A7A">away</span></td></tr>
+  <tr><td style="padding:14px 20px 4px;font:800 26px/1.2 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1A1A2E">${esc(m.h)}</td></tr>
+  ${m.p.map((t) => `<tr><td style="padding:8px 20px;font:400 16px/1.55 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#3A3850">${esc(t)}</td></tr>`).join("")}
+  ${deals ? `<tr><td style="padding:12px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${deals}</table></td></tr>` : ""}
+  <tr><td align="center" style="padding:16px 20px 30px"><a href="${url}" style="display:inline-block;background:#FF5A7A;background-image:linear-gradient(90deg,#FF5A7A,#FF9F4A);color:#FFFFFF;text-decoration:none;font:700 17px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:16px 30px;border-radius:999px">${esc(m.btn)} ›</a></td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td align="center" style="padding:16px 20px;font:400 12px/1.6 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#6B6880">
+  ${esc(foot)}<br>Fridayaway · <a href="mailto:${REPLY}" style="color:#6B6880">${REPLY}</a>${unsub ? " · " + unsub : ""}
+</td></tr></table>
+</td></tr></table></body></html>`;
+  const text = [m.h, "", ...m.p, ...(m.deals || []).slice(0, 3).map((x) => `- ${city(x.code)}: €${x.price}`), "", `${m.btn}: ${url}`, "", foot, email ? `${L(l, "Unsubscribe", "Disiscriviti", "Darse de baja")}: ${unsubUrl(email)}` : ""].join("\n");
+  return { subject: m.subject, html, text, marketing: !m.tx };
+}
+
+async function send(to, type, lang, data) {
+  if (!canSend()) return { ok: false, off: true };
+  const m = render(type, lang, data, to);
+  const headers = { "content-type": "application/json", authorization: "Bearer " + KEY };
+  const body = { from: FROM, to: [to], reply_to: REPLY, subject: m.subject, html: m.html, text: m.text, tags: [{ name: "type", value: type }] };
+  if (m.marketing) body.headers = { "List-Unsubscribe": `<${unsubUrl(to)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, id: j.id, error: r.ok ? undefined : j.name || j.message || "send failed" };
+}
+
+module.exports = { render, send, canSend, unsubOk, unsubUrl, city, TYPES: Object.keys(T) };
