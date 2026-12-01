@@ -2927,7 +2927,7 @@ function bpSlide(el,i){
         <li><span>❤️</span><div><b>${bpT("Keep your favourites","Tieni i preferiti","Guarda tus favoritas")}</b><small>${bpT("They wait for you in Saved","Ti aspettano in Salvati","Te esperan en Guardados")}</small></div></li>
         <li><span>🎟️</span><div><b>${bpT("Book in 3 steps","Prenota in 3 passi","Reserva en 3 pasos")}</b><small>${bpT("Flight, hotel, done","Volo, hotel, fatto","Vuelo, hotel, listo")}</small></div></li>
       </ol></div>${bpDots(1)}${nx}`;
-  else return bpGo(el);
+  else { el.dataset.slides="1"; return bpGo(el); }
   el.querySelector("[data-skip]").onclick=()=>{try{trk("intro_skip",{at:i})}catch(e){} bpDone(el,null)};
   el.querySelector("[data-next]").onclick=()=>bpSlide(el,i+1);
   try{trk("intro_slide",{i})}catch(e){}
@@ -2940,7 +2940,7 @@ function bpStart(){
   bpGo(el); /* the two explanation slides (bpSlide) are not shown any more: the boarding pass with its swipe hint explains the app */
 }
 function bpGo(el){
-  el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl"><div class="bpArt"><span class="bpTile">🥂</span></div><h1>${bpT("Your next weekend starts here","Il tuo prossimo weekend parte da qui","Tu próximo fin de semana empieza aquí")}</h1><p>${bpT("I look for the best flight + hotel deal from near you. Enjoy!","Cerco il volo + hotel più conveniente da vicino a te. Buon divertimento!","Busco el vuelo + hotel más barato cerca de ti. ¡Disfruta!")}</p></div>${bpMember()?"":bpDots(2)}<button class="bpBtn" data-go>${bpT("Find my weekend","Trova il mio weekend","Encuentra mi fin de semana")}</button><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
+  el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl"><div class="bpArt"><span class="bpTile">🥂</span></div><h1>${bpT("Your next weekend starts here","Il tuo prossimo weekend parte da qui","Tu próximo fin de semana empieza aquí")}</h1><p>${bpT("I look for the best flight + hotel deal from near you. Enjoy!","Cerco il volo + hotel più conveniente da vicino a te. Buon divertimento!","Busco el vuelo + hotel más barato cerca de ti. ¡Disfruta!")}</p></div>${bpMember()||!el.dataset.slides?"":bpDots(2)}<button class="bpBtn" data-go>${bpT("Find my weekend","Trova il mio weekend","Encuentra mi fin de semana")}</button><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
   el.querySelector("[data-skip]").onclick=()=>bpDone(el,null);
   el.querySelector("[data-go]").onclick=async()=>{
     el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSpin"></div><p>${bpT("Looking for your weekend…","Cerco il tuo weekend…","Buscando tu fin de semana…")}</p><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
@@ -5031,6 +5031,28 @@ async function wzPeekFlights(w){
     return w.p;
   }catch(e){return null}
 }
+/* step 1: other flight times for this weekend, right here (price difference vs the price you saw) */
+async function wzAlt0(w,p){
+  const box=$("wzAlt0"); if(!box||!p||!p.pricing_id) return;
+  const rp=(p.room_options||[]).map(r=>+r.price).filter(v=>v>0), base=rp.length?Math.min(...rp):null;
+  if(!w.alts){
+    box.innerHTML=`<div class="step"><span class="spin"></span>${L3("Looking for other flight times…","Cerco altri orari di volo…","Buscando otros horarios…")}</div>`;
+    try{const r=await mcp.callTool(LM,"get_alternative_flights",{pricing_id:p.pricing_id}); if(!wzLive(w)) return; w.alts=((r.payload||{}).flights||[]).filter(x=>x&&x.outbound&&x.inbound&&x.price);}
+    catch(e){ w.alts=[]; }
+    if(!wzLive(w)||w.step!==4) return;
+  }
+  const b2=$("wzAlt0"); if(!b2) return;
+  const srt=w.flSort||"price";
+  let alts=w.alts.slice().sort(srt==="time"?(a,b)=>String(a.outbound.departure.time).localeCompare(String(b.outbound.departure.time))||a.price.total-b.price.total:(a,b)=>a.price.total-b.price.total).slice(0,6);
+  if(!alts.length){ b2.innerHTML=""; return; }
+  const dtx=v=>{ if(base==null) return eur(v); const x=Math.round(v-base); return Math.abs(x)<1?L3("Same price","Stesso prezzo","Mismo precio"):(x>0?"+":"−")+eur(Math.abs(x)) }, dcl=v=>{ if(base==null) return ""; const x=Math.round(v-base); return Math.abs(x)<1?"":x>0?"up":"dn" };
+  b2.innerHTML=`<span class="eyebrow">${L3("Other flight times","Altri orari di volo","Otros horarios")}</span>
+    <div class="flSort"><button type="button" data-fs="price" class="${srt==="price"?"on":""}">${L3("Cheapest","Più economici","Más baratos")}</button><button type="button" data-fs="time" class="${srt==="time"?"on":""}">${L3("Earliest","Prima partenza","Salida más temprana")}</button></div>
+    <label class="fopt"><input type="radio" name="fl0" value="pkg" ${w.flSel==="pkg"?"checked":""}><span class="fo-h"><b>${L3("The flights above","I voli qui sopra","Los vuelos de arriba")}</b><small>${L3("Included in your price","Inclusi nel tuo prezzo","Incluidos en tu precio")}</small></span></label>
+    ${alts.map(x=>{const v=String(x.transport_id);return `<label class="fopt"><input type="radio" name="fl0" value="${esc_(v)}" ${w.flSel===v?"checked":""}><span class="fo-h"><b>${esc_(x.outbound.carrier&&x.outbound.carrier.code||"")} · ${esc_(x.outbound.departure.time)} / ${esc_(x.inbound.departure.time)}</b><small class="${dcl(x.price.total)}">${dtx(x.price.total)}</small></span></label>`}).join("")}`;
+  b2.querySelectorAll('input[name="fl0"]').forEach(i=>i.onchange=()=>{ w.flSel=i.value; try{trk("book_step",{c:w.d.city,s:i.value==="pkg"?"flight_pkg":"flight_alt0"})}catch(e){} });
+  b2.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{ w.flSort=b.dataset.fs; wzAlt0(w,p) });
+}
 function wzFlight0(){
   const w=WZ, d=w.d, h=hotelFor(d), code=w.code;
   const F=FL[code], legs=fcLegs(code)?fcBlock(code):(F&&!S.trip.live&&!timeIssue(code))?`<div class="legs"><div class="leg"><span>${dayFrom()}</span><b>${F.o[0]} ${F.o[2]} → ${F.o[1]} ${F.o[3]}</b><span class="fn">${F.o[4]}</span></div><div class="leg"><span>${dayTo()}</span><b>${F.i[0]} ${F.i[2]} → ${F.i[1]} ${F.i[3]}</b><span class="fn">${F.i[4]}</span></div></div>`:"";
@@ -5038,11 +5060,13 @@ function wzFlight0(){
     <p class="muted wzMeta">${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${wzPeople()}</p>
     ${legs?`<span class="eyebrow">Your flights</span>${legs}${F&&F.note?`<div class="warnline">${F.note}</div>`:""}`:""}
     ${legs?"":`<div id="wzFl0"><span class="eyebrow">Your flights</span><div class="step"><span class="spin"></span>Checking flights…</div></div>`}
+    <div id="wzAlt0"></div>
     <div id="wzFlX"></div>
     <div class="wzFrom"><span>Flight + hotel from</span><b>${eur(h.price)}</b></div>`;
   try{wzFlX()}catch(e){}
-  if(!legs) wzPeekFlights(w).then(p=>{const box=$("wzFl0"); if(!box||WZ!==w||w.step!==4) return;
-    if(p&&p.flight_details&&(p.flight_details.outbound||p.flight_details.inbound)) box.innerHTML=`<span class="eyebrow">Your flights</span><div class="legs">${wzPkgLegs(p).html}</div><small class="muted">${L3("With "+esc_(h.name)+" · you can change flights in the summary","Con "+esc_(h.name)+" · puoi cambiare i voli nel riepilogo","Con "+esc_(h.name)+" · puedes cambiar los vuelos en el resumen")}</small>`;
+  if(legs) wzPeekFlights(w).then(p=>{ if(p&&WZ===w&&w.step===4) wzAlt0(w,p) });
+  if(!legs) wzPeekFlights(w).then(p=>{ if(p&&WZ===w&&w.step===4) wzAlt0(w,p); const box=$("wzFl0"); if(!box||WZ!==w||w.step!==4) return;
+    if(p&&p.flight_details&&(p.flight_details.outbound||p.flight_details.inbound)) box.innerHTML=`<span class="eyebrow">Your flights</span><div class="legs">${wzPkgLegs(p).html}</div><small class="muted">${L3("With "+esc_(h.name)+" · other times below","Con "+esc_(h.name)+" · altri orari qui sotto","Con "+esc_(h.name)+" · otros horarios abajo")}</small>`;
     else box.remove();});
   $("wzFoot").innerHTML=`<button class="btn ghost wzSave" id="sheetSave">Save</button><button class="btn" id="wzNext">Choose hotel ›</button>`;
   $("sheetSave").onclick=()=>{const j=hotelFor(d).j;const ex=S.saved.find(s=>s.code===code);if(ex)ex.j=j;else S.saved.push({code,j});S.seen.add(code);updateCount();bookCtl.n++;WZ=null;$("layer").innerHTML="";renderDeck();toast(`Saved ${d.city}`)};
@@ -5326,9 +5350,10 @@ body{margin:0}
 @media (min-width:1024px){ html body header.top{box-shadow:0 0 0 100vmax var(--gl-strong,var(--gl));clip-path:inset(0 -100vmax)} }
 .pbV{display:none}
 @media (max-width:1023px){
-  .pbV{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--gl-fill,rgba(0,0,0,.06));color:var(--ink);cursor:pointer}
+  .pbV{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--primary) 62%,#fff);color:#fff;cursor:pointer;box-shadow:0 2px 8px color-mix(in srgb,var(--primary) 25%,transparent)}
+  html.neg .pbV{background:color-mix(in srgb,var(--primary) 70%,#fff)}
   .pbV svg{width:19px;height:19px}
-  html body.mapOn .pbV{background:var(--primary);color:#fff}
+  html body.mapOn .pbV{background:color-mix(in srgb,var(--primary) 62%,#fff);color:#fff}
   html body #mapTogIn,html body #mapView #mapTog{display:none!important}
   html body .tabbar{padding-bottom:calc(env(safe-area-inset-bottom,0px) * .55)}
 }
