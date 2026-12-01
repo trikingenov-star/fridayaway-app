@@ -5229,8 +5229,8 @@ body.mapOn .mapCard{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .mapCard button{align-self:center;border:0;border-radius:14px;background:linear-gradient(100deg,#FF5A7A,#FF9F45);color:#fff;font:inherit;font-weight:800;padding:12px 14px;font-size:14px;cursor:pointer}
 
 /* ===== new map looks (?map=atlas | ?map=soft): our palette, light + dark, glass controls (no blur: the map moves underneath) ===== */
-#mapView.ms-atlas,#mapView.ms-soft{background:#EEF0F8;color:var(--ink)}
-html.neg #mapView.ms-atlas,html.neg #mapView.ms-soft{background:#0E0E14}
+#mapView.ms-atlas,#mapView.ms-soft{background:#DAE0F4;color:var(--ink)}
+html.neg #mapView.ms-atlas,html.neg #mapView.ms-soft{background:#13121C}
 #mapView.ms-soft{background:#F6F4FF}
 :is(.ms-atlas,.ms-soft) .mapBack,:is(.ms-atlas,.ms-soft) .mapTro{background:var(--gl-strong,rgba(255,255,255,.9));color:var(--ink);border:1px solid var(--gl-line,rgba(0,0,0,.08));box-shadow:0 4px 14px rgba(30,20,90,.12);-webkit-backdrop-filter:none;backdrop-filter:none}
 :is(.ms-atlas,.ms-soft) .mapHud{background:var(--gl-strong,rgba(255,255,255,.9));border:1px solid var(--gl-line,rgba(0,0,0,.08));border-radius:14px;padding:6px 10px;box-shadow:0 4px 14px rgba(30,20,90,.1)}
@@ -5326,8 +5326,8 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
   const dkM=()=>document.documentElement.classList.contains("neg");
   function TH(){ const dk=dkM();
     if(MS==="atlas") return dk
-      ?{bg:"#0E0E14",sea:"#13121C",sea2:"#13121C",land:"#201F2E",coast:"rgba(150,140,255,.45)",brd:"rgba(150,140,255,.24)",glow:.22,spark:"#FFFFFF",dot:"rgba(255,255,255,.4)",o:"#8577FF",oInk:"#FFFFFF",fog:0}
-      :{bg:"#EEF0F8",sea:"#D5DCF2",sea2:"#DEE4F6",land:"#FFFFFF",coast:"rgba(108,92,231,.32)",brd:"rgba(108,92,231,.22)",glow:.14,spark:"#6C5CE7",dot:"rgba(108,92,231,.38)",o:"#6C5CE7",oInk:"#FFFFFF",fog:0};
+      ?{bg:"#13121C",sea:"#13121C",sea2:"#13121C",land:"#201F2E",coast:"rgba(150,140,255,.45)",brd:"rgba(150,140,255,.24)",glow:.22,spark:"#FFFFFF",dot:"rgba(255,255,255,.4)",o:"#8577FF",oInk:"#FFFFFF",fog:0}
+      :{bg:"#DAE0F4",sea:"#DAE0F4",sea2:"#DAE0F4",land:"#FFFFFF",coast:"rgba(108,92,231,.32)",brd:"rgba(108,92,231,.22)",glow:.14,spark:"#6C5CE7",dot:"rgba(108,92,231,.38)",o:"#6C5CE7",oInk:"#FFFFFF",fog:0};
     return dk
       ?{bg:"#0E0E14",sea:"#120F24",sea2:"#1B1638",land:"#2A2547",coast:"rgba(170,160,255,.5)",brd:"rgba(170,160,255,.22)",glow:.24,spark:"#FFFFFF",dot:"rgba(255,255,255,.4)",o:"#8577FF",oInk:"#FFFFFF",fog:1}
       :{bg:"#F6F4FF",sea:"#E2DEFB",sea2:"#D3CDF8",land:"#FBFAFF",coast:"rgba(108,92,231,.45)",brd:"rgba(108,92,231,.22)",glow:.16,spark:"#6C5CE7",dot:"rgba(108,92,231,.38)",o:"#6C5CE7",oInk:"#FFFFFF",fog:1};
@@ -5359,9 +5359,11 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
     let a=Math.min(...lons)-1.5,b=Math.max(...lons)+1.5,c=Math.min(...lats)-1.2,d=Math.max(...lats)+1.2; if(b-a<16){const m=(a+b)/2;a=m-8;b=m+8} if(d-c<9){const m=(c+d)/2;c=m-4.5;d=m+4.5}
     const fitK=(sw,sh)=>Math.min(W*.92/(sw*CL),viewH()*.7/(sh*CT));
     const k0=fitK(b-a,d-c); V.k0=k0; V.fc=[(a+b)/2,(c+d)/2]; V.clon=O[1]+((a+b)/2-O[1])*.45; V.clat=O[0]+((c+d)/2-O[0])*.45; V.K=k0*1.75;
-    V.Kf=Math.min(fitK(TB[1]-TB[0],TB[3]-TB[2]),k0); V.Kmax=Math.max(V.K*5,V.Kf*10); dirty=true;
+    V.Kf=Math.min(fitK(TB[1]-TB[0],TB[3]-TB[2]),k0); V.Kmax=Math.max(V.K*5,V.Kf*10);
+    /* atlas: zooming out stops while the map still fills the screen (the faded edges just show at the sides) */
+    V.Kmin=MS==="atlas"?Math.min(V.K,Math.max(W/((TB[1]-TB[0])*CL),H/((TB[3]-TB[2])*CT))*.85):V.Kf*.9; dirty=true;
   }
-  function clamp(){V.K=Math.max(V.Kf*.9,Math.min(V.Kmax,V.K)); V.clon=Math.max(TB[0],Math.min(TB[1],V.clon)); V.clat=Math.max(TB[2],Math.min(TB[3],V.clat))}
+  function clamp(){V.K=Math.max(V.Kmin||V.Kf*.9,Math.min(V.Kmax,V.K)); V.clon=Math.max(TB[0],Math.min(TB[1],V.clon)); V.clat=Math.max(TB[2],Math.min(TB[3],V.clat))}
   function tilePath(c,z){c.beginPath();[[TB[0],TB[3]],[TB[1],TB[3]],[TB[1],TB[2]],[TB[0],TB[2]]].forEach(([lo,la],i)=>{const p=P(lo,la,z);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath()}
   function landP(c,fill,stroke,lw){if(!LAND)return;const lo=ptr.size>0||!!fly||isIn();c.beginPath();for(const r of LAND){let lx=0,ly=0;for(let i=0;i<r.length;i+=2){const p=P(Math.max(-45,Math.min(65,r[i])),Math.max(15,Math.min(80,r[i+1])),0);if(!i){c.moveTo(p[0],p[1]);lx=p[0];ly=p[1]}else if(!lo||i>=r.length-2||Math.abs(p[0]-lx)+Math.abs(p[1]-ly)>2.5){c.lineTo(p[0],p[1]);lx=p[0];ly=p[1]}}c.closePath()}
     if(fill){c.fillStyle=fill;c.fill("evenodd")}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1;c.stroke()}}
@@ -5371,11 +5373,16 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
   function brdP(c,stroke,lw){if(!BRD)return;c.beginPath();for(const r of BRD){for(let i=0;i<r.length;i+=2){const p=P(r[i],r[i+1],0);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}}c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}
   function drawBaseNew(T,c){
     const t=TH(); if(!BRD&&!brdReq){brdReq=true;fetch("map-borders.json").then(r=>r.json()).then(j=>{BRD=j;dirty=true}).catch(()=>{})}
-    let rr=null;
-    if(MS==="atlas"){const a=P(-31,73,0),b=P(61,23,0);rr=[a[0],a[1],b[0]-a[0],b[1]-a[1]];c.fillStyle=t.bg;c.fillRect(0,0,W,H);c.save();c.beginPath();c.roundRect?c.roundRect(rr[0],rr[1],rr[2],rr[3],22):c.rect(rr[0],rr[1],rr[2],rr[3]);c.clip()}
     const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,t.sea2);g.addColorStop(1,t.sea);c.fillStyle=g;c.fillRect(0,0,W,H);
     landP(c,t.land,null); if(!ptr.size) brdP(c,t.brd,1); landP(c,null,t.coast,1.1);
-    if(rr){c.restore();c.beginPath();c.roundRect?c.roundRect(rr[0],rr[1],rr[2],rr[3],22):c.rect(rr[0],rr[1],rr[2],rr[3]);c.strokeStyle=t.coast;c.lineWidth=1;c.stroke()}
+    if(MS==="atlas"){ /* outside the area we fly to, the land melts into the sea: no hard edges, no countries we don't sell */
+      const a=P(TB[0],TB[3],0),b=P(TB[1],TB[2],0),fe=Math.max(60,Math.min(160,(b[0]-a[0])*.12)),hx=t.sea;
+      const side=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=c.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,hx+"00");gr.addColorStop(1,hx);c.fillStyle=gr;c.fillRect(rx,ry,rw,rh)};
+      side(a[0]+fe,0,a[0]-fe*.4,0, -1,0,a[0]+fe+1,H);            // west
+      side(b[0]-fe,0,b[0]+fe*.4,0, b[0]-fe,0,W-b[0]+fe+1,H);     // east
+      side(0,a[1]+fe,0,a[1]-fe*.4, 0,-1,W,a[1]+fe+1);            // north
+      side(0,b[1]-fe,0,b[1]+fe*.4, 0,b[1]-fe,W,H-b[1]+fe+1);     // south
+    }
     if(t.fog){const f=c.createLinearGradient(0,0,0,H*.5);f.addColorStop(0,t.bg);f.addColorStop(.42,t.bg);f.addColorStop(.7,t.bg+"88");f.addColorStop(1,t.bg+"00");c.fillStyle=f;c.fillRect(0,0,W,H*.5)}
     let i=0; items.forEach(it=>{if(!it.inS)return; i++; const prog=anim?Math.min(1,Math.max(0,(T-.2-i*.05)/1.0)):1; if(prog<=0)return;
       const [r,gg,b]=col(it.price), on=it===sel, {pts}=arcPts(it,prog), dm=qOn&&!it.hit&&!on;
@@ -5532,7 +5539,7 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
     h.textContent=qCnt.tot?(qCnt.tot+" "+bpT(qCnt.tot===1?"place for you":"places for you",qCnt.tot===1?"meta per te":"mete per te",qCnt.tot===1?"destino para ti":"destinos para ti")+(qCnt.inS<qCnt.tot?" · "+qCnt.inS+" "+bpT("in your search","nella tua ricerca","en tu búsqueda"):"")):bpT("Nothing yet for this · try another word","Ancora niente per questa ricerca · prova un'altra parola","Nada aún · prueba otra palabra")}
   function flyHits(){ const hs=items.filter(i=>i.hit); if(!hs.length) return; const lons=hs.map(i=>i.g[1]).concat(O[1]), lats=hs.map(i=>i.g[0]).concat(O[0]);
     let a=Math.min(...lons)-1.5,b=Math.max(...lons)+1.5,c=Math.min(...lats)-1.2,d=Math.max(...lats)+1.2; if(b-a<14){const m=(a+b)/2;a=m-7;b=m+7} if(d-c<8){const m=(c+d)/2;c=m-4;d=m+4}
-    const K=Math.max(V.Kf*.9,Math.min(V.Kmax,Math.min(W*.92/((b-a)*CL),viewH()*.62/((d-c)*CT)))); fly={t0:performance.now(),dur:900,from:{clon:V.clon,clat:V.clat,K:V.K},to:{clon:(a+b)/2,clat:(c+d)/2,K}} }
+    const K=Math.max(V.Kmin||V.Kf*.9,Math.min(V.Kmax,Math.min(W*.92/((b-a)*CL),viewH()*.62/((d-c)*CT)))); fly={t0:performance.now(),dur:900,from:{clon:V.clon,clat:V.clat,K:V.K},to:{clon:(a+b)/2,clat:(c+d)/2,K}} }
   function flyStep(now){ const t=Math.min(1,(now-fly.t0)/fly.dur), e=1-Math.pow(1-t,3); V.clon=fly.from.clon+(fly.to.clon-fly.from.clon)*e; V.clat=fly.from.clat+(fly.to.clat-fly.from.clat)*e; V.K=fly.from.K*Math.pow(fly.to.K/fly.from.K,e); clamp(); dirty=true; if(t>=1) fly=null }
   let qDeb=0; const qIn=$m("mapQ");
   qIn.addEventListener("input",()=>{qText=qIn.value; clearTimeout(qDeb); qDeb=setTimeout(()=>qApply(true),220)});
