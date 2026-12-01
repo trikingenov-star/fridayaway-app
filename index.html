@@ -2937,7 +2937,7 @@ function bpStart(){
   document.body.appendChild(el); el.dataset.sl="1";
   let x0=null; el.addEventListener("pointerdown",e=>{x0=el.querySelector("[data-next]")?e.clientX:null},{passive:true});
   el.addEventListener("pointerup",e=>{if(x0==null)return; const dx=e.clientX-x0; x0=null; const n=el.querySelector("[data-next]"); if(n&&dx<-60) n.click()},{passive:true});
-  if(bpMember()) bpGo(el); else bpSlide(el,0);
+  bpGo(el); /* the two explanation slides (bpSlide) are not shown any more: the boarding pass with its swipe hint explains the app */
 }
 function bpGo(el){
   el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl"><div class="bpArt"><span class="bpTile">🥂</span></div><h1>${bpT("Your next weekend starts here","Il tuo prossimo weekend parte da qui","Tu próximo fin de semana empieza aquí")}</h1><p>${bpT("I look for the best flight + hotel deal from near you. Enjoy!","Cerco il volo + hotel più conveniente da vicino a te. Buon divertimento!","Busco el vuelo + hotel más barato cerca de ti. ¡Disfruta!")}</p></div>${bpMember()?"":bpDots(2)}<button class="bpBtn" data-go>${bpT("Find my weekend","Trova il mio weekend","Encuentra mi fin de semana")}</button><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
@@ -4703,12 +4703,14 @@ function signupClose(how){const o=$("suOv"); if(!o||o.hidden) return; o.hidden=t
 
 /* ===== right after a new profile: name, surname, birthday, home airport. One question per screen, each can be skipped ===== */
 const OB={v:{}};
-function obNeed(){const u=(AC&&AC.user)||{}; return !!(AC.tok&&AC.user)&&!(u.first&&u.last&&u.birth&&u.home)}
-function obMaybe(){let done=false; try{done=!!localStorage.getItem("fa_ob_done")}catch(e){} if(!done&&obNeed()) setTimeout(()=>obStart("signup"),350)}
+const obGeo=()=>{try{return localStorage.getItem("fa_orig")||""}catch(e){return ""}};
+/* profile questions: name, surname and birthday are no longer asked. The home airport is asked only if the visitor did not share the location (otherwise it is already known and saved silently) */
+function obNeed(){const u=(AC&&AC.user)||{}; return !!(AC.tok&&AC.user)&&!u.home&&!obGeo()}
+function obMaybe(){let done=false; try{done=!!localStorage.getItem("fa_ob_done")}catch(e){} try{const u=(AC&&AC.user)||{}, g=obGeo(); if(AC.tok&&AC.user&&!u.home&&g&&!localStorage.getItem("fa_home_sent")){localStorage.setItem("fa_home_sent","1"); acApi({action:"profile",token:AC.tok,home:g}).catch(()=>{})}}catch(e){} if(!done&&obNeed()) setTimeout(()=>obStart("signup"),350)}
 function obStart(src){
   if(!obNeed()) return; const u=AC.user, o=suOvEl(); o.dataset.ob="1";
   OB.v={first:u.first||"",last:u.last||"",birth:u.birth||"",home:u.home||""}; OB.src=src;
-  const order=["first","last","birth","home"]; OB.steps=order.filter(k=>!u[k]); if(!OB.steps.length) return;
+  const order=["home"]; OB.steps=order.filter(k=>!u[k]); if(!OB.steps.length) return;
   o.hidden=false; obStep(o,0); trk("ob_shown",{src,n:OB.steps.length});
 }
 function obAirport(c){const a=AIRP[c]; return a?L3(a[3],a[2],a[3]):(ORIGINS[c]||c)}
