@@ -1700,6 +1700,12 @@ html.neg body .setupIn .when input:focus,html.neg body .setupIn .when select:foc
 .wzFootTot small{font-size:11.5px;color:var(--muted)}
 .wzFootTot b{font-size:19px}
 .wzFoot:has(.wzFootTot) .wzGo{flex:1;margin:0}
+
+/* Book button: lastminute.com pink, short label, partner line under it */
+.wzFoot:has(.wzFootTot) .wzGoW{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+html body .wzFoot .wzGo{background:#F2007D!important;border-color:#F2007D!important;color:#fff!important;box-shadow:0 6px 18px rgba(242,0,125,.28)!important;margin:0}
+html body .wzFoot .wzGo:hover{background:#D9006F!important}
+.wzGoNote{font-size:10.5px;line-height:1.25;text-align:center;opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -3479,7 +3485,7 @@ async function wzReview(){
     const was=w.card!=null?w.card:null, chg=was!=null&&pr>0&&Math.abs(pr-was)>=1;
     if(pr>0&&!w.logged){w.logged=1; try{trk("price_diff",{c:d.city,card:Math.round(was||0),final:Math.round(pr),fl:w.flSel==="pkg"?0:1})}catch(e){}}
     $("wzTotal").innerHTML=`<div class="totalbox"><span>Total price · all included</span><b>${eur(pr,true)}</b><small>Return flights + hotel · ${wzPeople()}${L.sum&&L.sum.cancellation_policy?` · ${esc_(L.sum.cancellation_policy)}`:""}</small></div>${chg||S.budgetOn?`<div class="wzNotes">${chg?`<div class="pchg">${w.flSel==="pkg"?L3("Today's live price","Prezzo live di oggi","Precio en vivo de hoy"):L3("Includes the flights you picked","Include i voli che hai scelto","Incluye los vuelos que elegiste")} · ${L3("the card showed","la carta mostrava","la carta mostraba")} ${eur(was)}</div>`:""}${S.budgetOn?marginHTML(pr):""}</div>`:""}${planHTML(d,pr)}${splitHTML(d.code,pr,true)}`;
-    $("wzFoot").innerHTML=`<div class="wzFootTot"><small>${L3("Total","Totale","Total")}</small><b>${eur(pr,true)}</b></div><a class="checkout wzGo" href="${esc_(awin(L.url,"fa_"+w.code))}" target="_blank" rel="noopener sponsored">Book on lastminute.com ↗</a>`;
+    $("wzFoot").innerHTML=`<div class="wzFootTot"><small>${L3("Total","Totale","Total")}</small><b>${eur(pr,true)}</b></div><div class="wzGoW"><a class="checkout wzGo" href="${esc_(awin(L.url,"fa_"+w.code))}" target="_blank" rel="noopener sponsored">${L3("Book now","Prenota ora","Reservar ahora")} ↗</a><small class="wzGoNote">${L3("Secure booking on lastminute.com · official partner","Prenoti su lastminute.com · partner ufficiale","Reservas en lastminute.com · socio oficial")}</small></div>`;
     const post=`${tqHTML(d)}${esimHTML(d)}${carHTML(d)}`;
     $("wzBody").insertAdjacentHTML("beforeend",`${promoHTML(pr)}${vxSlot(d)}${post?`<div class="postBook" id="postBook" hidden><span class="eyebrow">${L3("Booked? Get ready for your trip","Prenotato? Preparati al viaggio","¿Reservado? Prepara tu viaje")}</span>${post}</div>`:""}`);
     const go=$("wzFoot").querySelector(".wzGo"); if(go&&post) go.addEventListener("click",()=>{const pb=$("postBook"); if(!pb||!pb.hidden) return; pb.hidden=false; setTimeout(()=>{try{pb.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}},400)});
