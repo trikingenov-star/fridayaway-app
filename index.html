@@ -5267,7 +5267,36 @@ html.neg :is(.ms-atlas,.ms-soft) .mpin .mc{box-shadow:0 6px 16px rgba(0,0,0,.5)}
 :is(.ms-atlas,.ms-soft) .mpin .mk{background:var(--primary);color:#fff}
 :is(.ms-atlas,.ms-soft) .mpin.hit .mc{box-shadow:0 0 0 3px var(--primary),0 6px 16px rgba(30,20,90,.25)}
 :is(.ms-atlas,.ms-soft) .mpin .mc b,:is(.ms-atlas,.ms-soft) .mpin .mc em{color:#fff}
-:is(.ms-atlas,.ms-soft) .mapTop{right:calc(var(--togw,120px) + 26px)}
+/* layout of the new looks: Cards|Map top-left (same corner as on the cards page), discovered + trophy top-right as round pills,
+   price scale under them, activity chips at the bottom next to the filters */
+#mapView:is(.ms-atlas,.ms-soft) #mapTog{right:auto;left:12px;top:calc(8px + env(safe-area-inset-top,0px))}
+:is(.ms-atlas,.ms-soft) .mapTop{left:auto;right:12px;top:calc(8px + env(safe-area-inset-top,0px));height:40px}
+:is(.ms-atlas,.ms-soft) .mapHud{height:38px;box-sizing:border-box;border-radius:999px;padding:0 14px;display:flex;flex:none;width:auto;align-items:center}
+:is(.ms-atlas,.ms-soft) .mapProg,:is(.ms-atlas,.ms-soft) .mapProg span{flex:none;width:auto}
+:is(.ms-atlas,.ms-soft) .mapProg{flex-direction:row;align-items:center;gap:8px}
+:is(.ms-atlas,.ms-soft) .mapProg i{width:46px!important;height:5px}
+:is(.ms-atlas,.ms-soft) .mapTro{width:38px;height:38px;border-radius:50%}
+#mapView:is(.ms-atlas,.ms-soft) .mapLeg,#mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapLeg{top:calc(58px + env(safe-area-inset-top,0px))}
+#mapView:is(.ms-atlas,.ms-soft) .mapChips,#mapView:is(.ms-atlas,.ms-soft) .mapSub{top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+#mapView:is(.ms-atlas,.ms-soft) .mapChips{padding:2px 12px 4px}
+body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapHint{bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+#mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapHint,body.mapOn #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapCard{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+@media (min-width:1024px){
+  #mapView:is(.ms-atlas,.ms-soft) .mapChips,#mapView:is(.ms-atlas,.ms-soft) .mapSub{bottom:20px;justify-content:safe center}
+  #mapView:is(.ms-atlas,.ms-soft) .mapSub{max-width:520px;margin:0 auto}
+  body #mapView:is(.ms-atlas,.ms-soft) .mapHint,body #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:72px}
+  body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapHint,body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapCard{bottom:24px}
+}
+/* ♥ on the place card */
+.mapCard .mcSave{flex:none;align-self:center;width:44px;height:44px;padding:0;border-radius:50%;background:var(--gl-fill,rgba(0,0,0,.06));border:1px solid var(--gl-line,rgba(0,0,0,.08));display:grid;place-items:center;cursor:pointer}
+.mapCard .mcSave svg{width:22px;height:22px;fill:none;stroke:#FF5A7A;stroke-width:2;stroke-linejoin:round;transition:transform .15s}
+.mapCard .mcSave[aria-pressed="true"]{background:#FF5A7A;border-color:#FF5A7A}
+.mapCard .mcSave[aria-pressed="true"] svg{fill:#fff;stroke:#fff}
+.mapCard .mcSave:active svg{transform:scale(1.2)}
+.mapCard{gap:10px}
+@media (max-width:479px){:is(.ms-atlas,.ms-soft) .mpW{display:none} :is(.ms-atlas,.ms-soft) .mapHud{padding:0 12px}}
+@media (max-width:379px){#mapView:is(.ms-atlas,.ms-soft) #mapTog button{font-size:0;gap:0;padding:7px 10px}}
 html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5) saturate(.8)}
 
 
@@ -5290,7 +5319,7 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
   let introAll=false, open=false, W=0,H=0,DPR=1, LAND=null, items=[], sel=null, dirty=true, t0=0, anim=true, raf=0, stale=true;
   /* map look: "" = classic (dark 3D), "atlas" = flat light/dark atlas with country borders, "soft" = tilted soft globe.
      Try one with ?map=atlas | ?map=soft | ?map=classic (remembered on this device). MAP_DEFAULT is what everyone else sees. */
-  const MAP_DEFAULT="";
+  const MAP_DEFAULT="atlas";
   const MS=(()=>{let s=MAP_DEFAULT;try{const q=new URLSearchParams(location.search).get("map");if(q!==null){s=q==="classic"?"":q;localStorage.setItem("fa_mapstyle",s||"classic")}else{const v=localStorage.getItem("fa_mapstyle");if(v!==null)s=v==="classic"?"":v}}catch(e){} return s==="atlas"||s==="soft"?s:""})();
   root.classList.add("ms-"+(MS||"classic"));
   let BRD=null, brdReq=false;
@@ -5304,7 +5333,7 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
       :{bg:"#F6F4FF",sea:"#E2DEFB",sea2:"#D3CDF8",land:"#FBFAFF",coast:"rgba(108,92,231,.45)",brd:"rgba(108,92,231,.22)",glow:.16,spark:"#6C5CE7",dot:"rgba(108,92,231,.38)",o:"#6C5CE7",oInk:"#FFFFFF",fog:1};
   }
   const V={clon:10,clat:45,K:100,Kf:60,Kmax:900}; let TB=[-20,40,30,62], O=[45.46,9.19];
-  const F=2600,TILT=MS==="atlas"?.3:.78,CL=Math.cos(46*Math.PI/180),CT=Math.cos(TILT),ST=Math.sin(TILT);
+  const F=2600,TILT=MS==="atlas"?0:.78,CL=Math.cos(46*Math.PI/180),CT=Math.cos(TILT),ST=Math.sin(TILT);
   let pmin=0,pmax=1;
   const isIn=()=>root.classList.contains('intro'), viewH=()=>Math.max(200,isIn()?H-170:H-300), cyOf=()=>isIn()?(H-170)*.5+34:(H-24)/2;
   let CYc=null;
@@ -5336,12 +5365,17 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
   function tilePath(c,z){c.beginPath();[[TB[0],TB[3]],[TB[1],TB[3]],[TB[1],TB[2]],[TB[0],TB[2]]].forEach(([lo,la],i)=>{const p=P(lo,la,z);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath()}
   function landP(c,fill,stroke,lw){if(!LAND)return;const lo=ptr.size>0||!!fly||isIn();c.beginPath();for(const r of LAND){let lx=0,ly=0;for(let i=0;i<r.length;i+=2){const p=P(Math.max(-45,Math.min(65,r[i])),Math.max(15,Math.min(80,r[i+1])),0);if(!i){c.moveTo(p[0],p[1]);lx=p[0];ly=p[1]}else if(!lo||i>=r.length-2||Math.abs(p[0]-lx)+Math.abs(p[1]-ly)>2.5){c.lineTo(p[0],p[1]);lx=p[0];ly=p[1]}}c.closePath()}
     if(fill){c.fillStyle=fill;c.fill("evenodd")}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1;c.stroke()}}
-  function arcPts(it,prog){const G=it.g,dist=Math.hypot((G[1]-O[1])*CL,G[0]-O[0]),hz=Math.max(1.2,dist*.42),N=36,pts=[];for(let k=0;k<=N*prog;k++){const t=k/N;pts.push(P(O[1]+(G[1]-O[1])*t,O[0]+(G[0]-O[0])*t,hz*Math.sin(Math.PI*t)))}return{pts,hz}}
+  function arcAt(it,t){const G=it.g; if(MS==="atlas"){const a=P(O[1],O[0],0),b=P(G[1],G[0],0),L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=Math.sin(Math.PI*t)*L*.2;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-u]}
+    const dist=Math.hypot((G[1]-O[1])*CL,G[0]-O[0]),hz=Math.max(1.2,dist*.42);return P(O[1]+(G[1]-O[1])*t,O[0]+(G[0]-O[0])*t,hz*Math.sin(Math.PI*t))}
+  function arcPts(it,prog){const N=36,pts=[];for(let k=0;k<=N*prog;k++)pts.push(arcAt(it,k/N));return{pts}}
   function brdP(c,stroke,lw){if(!BRD)return;c.beginPath();for(const r of BRD){for(let i=0;i<r.length;i+=2){const p=P(r[i],r[i+1],0);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}}c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}
   function drawBaseNew(T,c){
     const t=TH(); if(!BRD&&!brdReq){brdReq=true;fetch("map-borders.json").then(r=>r.json()).then(j=>{BRD=j;dirty=true}).catch(()=>{})}
+    let rr=null;
+    if(MS==="atlas"){const a=P(-31,73,0),b=P(61,23,0);rr=[a[0],a[1],b[0]-a[0],b[1]-a[1]];c.fillStyle=t.bg;c.fillRect(0,0,W,H);c.save();c.beginPath();c.roundRect?c.roundRect(rr[0],rr[1],rr[2],rr[3],22):c.rect(rr[0],rr[1],rr[2],rr[3]);c.clip()}
     const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,t.sea2);g.addColorStop(1,t.sea);c.fillStyle=g;c.fillRect(0,0,W,H);
     landP(c,t.land,null); if(!ptr.size) brdP(c,t.brd,1); landP(c,null,t.coast,1.1);
+    if(rr){c.restore();c.beginPath();c.roundRect?c.roundRect(rr[0],rr[1],rr[2],rr[3],22):c.rect(rr[0],rr[1],rr[2],rr[3]);c.strokeStyle=t.coast;c.lineWidth=1;c.stroke()}
     if(t.fog){const f=c.createLinearGradient(0,0,0,H*.5);f.addColorStop(0,t.bg);f.addColorStop(.42,t.bg);f.addColorStop(.7,t.bg+"88");f.addColorStop(1,t.bg+"00");c.fillStyle=f;c.fillRect(0,0,W,H*.5)}
     let i=0; items.forEach(it=>{if(!it.inS)return; i++; const prog=anim?Math.min(1,Math.max(0,(T-.2-i*.05)/1.0)):1; if(prog<=0)return;
       const [r,gg,b]=col(it.price), on=it===sel, {pts}=arcPts(it,prog), dm=qOn&&!it.hit&&!on;
@@ -5380,7 +5414,7 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
     if(dirty||anim){drawBase(T);dirty=false}
     cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
     // sparks along arcs
-    let i=0; items.forEach(it=>{if(!it.inS||anim&&T<2||(qOn&&!it.hit))return; i++; const q=((T*.3+i*.13)%1),G=it.g,dist=Math.hypot((G[1]-O[1])*CL,G[0]-O[0]),hz=Math.max(1.2,dist*.42),p=P(O[1]+(G[1]-O[1])*q,O[0]+(G[0]-O[0])*q,hz*Math.sin(Math.PI*q));cx.fillStyle=MS?TH().spark:"#fff";cx.beginPath();cx.arc(p[0],p[1],it===sel?3:2,0,7);cx.fill()});
+    let i=0; items.forEach(it=>{if(!it.inS||anim&&T<2||(qOn&&!it.hit))return; i++; const q=((T*.3+i*.13)%1),p=arcAt(it,q);cx.fillStyle=MS?TH().spark:"#fff";cx.beginPath();cx.arc(p[0],p[1],it===sel?3:2,0,7);cx.fill()});
     const th=MS?TH():null, oc=th?th.o:"#2fd6c0";
     const op=P(O[1],O[0],0),pul=(T*1.2)%1;cx.globalAlpha=1-pul;cx.strokeStyle=oc;cx.lineWidth=2;cx.beginPath();cx.ellipse(op[0],op[1],10+pul*26,(10+pul*26)*CT,0,0,7);cx.stroke();cx.globalAlpha=1;
     cx.fillStyle=oc;cx.beginPath();cx.arc(op[0],op[1],6,0,7);cx.fill();cx.strokeStyle="#fff";cx.lineWidth=2;cx.stroke();
@@ -5420,13 +5454,19 @@ html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5
     if(sel===it){go(it)} else select(it)});
   function go(it){try{trk("map_open",{c:it.code})}catch(e){} openSheet(it.code)}
   function select(it){sel=it; if(!disc.has(it.code)){disc.add(it.code);saveD();it.el.classList.add("dv");const pr=$m("mapProg");pr.classList.remove("pulse");void pr.offsetWidth;pr.classList.add("pulse");prog()} card(); dirty=true; try{trk("map_pin",{c:it.code})}catch(e){}}
-  function prog(){const tot=items.length, n=items.filter(i=>disc.has(i.code)).length; $m("mapPt").textContent="🧭 "+n+"/"+tot+" "+bpT("discovered","scoperte","descubiertos"); $m("mapPb").style.width=(tot?n/tot*100:0)+"%"}
+  function prog(){const tot=items.length, n=items.filter(i=>disc.has(i.code)).length; $m("mapPt").innerHTML="🧭 "+n+"/"+tot+"<span class=\"mpW\"> "+bpT("discovered","scoperte","descubiertos")+"</span>"; $m("mapPb").style.width=(tot?n/tot*100:0)+"%"}
   function card(){
     const c=$m("mapCard"),h=$m("mapHint"); if(!sel){c.hidden=true;h.hidden=false;hint();return}
     h.hidden=true;c.hidden=false; const u=(typeof PHOTO!=="undefined"&&PHOTO[sel.code])||"", ad=Math.max(1,+S.trip.adults||1);
-    c.innerHTML=`<div class="ph" ${u?`style="background-image:url('${u}')"`:""}></div><div class="t"><h3>${esc_(sel.city)}</h3><small ${sel.inS?"":'class="offn"'}>${sel.inS?esc_(pillDates())+" · "+ad+" "+(ad>1?bpT("adults","adulti","adultos"):bpT("adult","adulto","adulto")):bpT("Outside your search","Fuori dalla tua ricerca","Fuera de tu búsqueda")}</small>${sel.hit?`<small class="hitn">${sel.hit[0].a.e} ${esc_(sel.hit[0].n?(sel.hit[0].n.length>44?sel.hit[0].n.slice(0,43)+"…":sel.hit[0].n)+(sel.hit[0].p?" · "+bpT("from","da","desde")+" "+eur(sel.hit[0].p):""):lblA(sel.hit[0].a))}${sel.hit[0].cnt>1?" (+"+(sel.hit[0].cnt-1)+")":""}</small>`:""}<b>${bpT("from","da","desde")} ${eur(sel.price)}</b></div><button type="button">${bpT("Discover ›","Scopri ›","Descubrir ›")}</button>`;
+    c.innerHTML=`<div class="ph" ${u?`style="background-image:url('${u}')"`:""}></div><div class="t"><h3>${esc_(sel.city)}</h3><small ${sel.inS?"":'class="offn"'}>${sel.inS?esc_(pillDates())+" · "+ad+" "+(ad>1?bpT("adults","adulti","adultos"):bpT("adult","adulto","adulto")):bpT("Outside your search","Fuori dalla tua ricerca","Fuera de tu búsqueda")}</small>${sel.hit?`<small class="hitn">${sel.hit[0].a.e} ${esc_(sel.hit[0].n?(sel.hit[0].n.length>44?sel.hit[0].n.slice(0,43)+"…":sel.hit[0].n)+(sel.hit[0].p?" · "+bpT("from","da","desde")+" "+eur(sel.hit[0].p):""):lblA(sel.hit[0].a))}${sel.hit[0].cnt>1?" (+"+(sel.hit[0].cnt-1)+")":""}</small>`:""}<b>${bpT("from","da","desde")} ${eur(sel.price)}</b></div>${(()=>{const sv=!!S.saved.find(x=>x.code===sel.code);return `<button type="button" class="mcSave" aria-pressed="${sv}" aria-label="${sv?bpT("Saved","Salvato","Guardado"):bpT("Save","Salva","Guardar")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button>`})()}<button type="button" class="mcGo">${bpT("Discover ›","Scopri ›","Descubrir ›")}</button>`;
   }
-  $m("mapCard").addEventListener("click",()=>{if(sel)go(sel)});
+  $m("mapCard").addEventListener("click",e=>{ if(!sel) return;
+    if(e.target.closest(".mcSave")){ e.stopPropagation(); /* ♥ saves straight from the map, no need to open the place */
+      const code=sel.code, i=S.saved.findIndex(x=>x.code===code);
+      if(i>=0){S.saved.splice(i,1); toast(bpT(`Removed ${sel.city}`,`${sel.city} rimossa`,`${sel.city} quitado`))}
+      else {let j=0; try{j=hotelFor(sel.d).j}catch(x){} S.saved.push({code,j}); toast(bpT(`Saved ${sel.city} ❤️`,`${sel.city} salvata ❤️`,`${sel.city} guardado ❤️`))}
+      updateCount(); try{trk("map_save",{c:code,on:i<0})}catch(x){} card(); return }
+    go(sel)});
   /* ===== search by activity: only what the app really offers (Viator experiences); chips are categories found in their titles ===== */
   const TAGACTS=[{k:"t:sea",tag:"sea",it:"Mare",en:"Sea",es:"Mar",e:"🏖️",kw:"mare,spiaggia,spiagge,beach,sea,playa,mar"},{k:"t:food",tag:"food",it:"Cibo",en:"Food",es:"Comida",e:"🍝",kw:"cibo,mangiare,food,gastronomia,ristoranti,tapas,cucina"},{k:"t:culture",tag:"culture",it:"Arte & cultura",en:"Art & culture",es:"Arte y cultura",e:"🏛️",kw:"arte,cultura,musei,museo,art,culture,storia,monumenti,museum"},{k:"t:nightlife",tag:"nightlife",it:"Vita notturna",en:"Nightlife",es:"Vida nocturna",e:"🪩",kw:"notte,locali,discoteca,party,nightlife,clubbing,movida,aperitivo"},{k:"t:relax",tag:"relax",it:"Relax",en:"Relax",es:"Relax",e:"🧘",kw:"relax,tranquillo,calmo,riposo,rilassarsi"}];
   const VCATS=[
