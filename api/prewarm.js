@@ -17,6 +17,7 @@ module.exports = async (req, res) => {
   const allowed = /vercel-cron/i.test(ua) || (process.env.CRON_SECRET && req.headers.authorization === `Bearer ${process.env.CRON_SECRET}`) || (process.env.STATS_KEY && q.key === process.env.STATS_KEY);
   if (!allowed) return res.status(401).json({ error: "not allowed" });
   if (q.job === "mail") { // daily emails (see _mailjob.js); ?dry=1 lists who would get what, without sending
+    if (q.dry !== "1") { try { await require("./digest").snapshot(); } catch (e) {} } // also keep one stats snapshot per day (history for trends)
     try { return res.status(200).json(await require("./_mailjob").run({ dry: q.dry === "1" })); } catch (e) { return res.status(500).json({ error: String(e.message || e) }); }
   }
   const [f, t] = nextWeekend(), o = String(q.o || "MIL").toUpperCase(), t0 = Date.now(), done = {};

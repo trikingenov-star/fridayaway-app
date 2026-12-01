@@ -1,6 +1,7 @@
 // GET /api/digest?key=...   Short daily summary of the stats (yesterday, the day before, last 7 days vs the 7 before), meant for an automation (Make).
 // Needs STATS_KEY_AUTO (a separate key just for automations); it can read nothing else.
 const stats = require("./stats.js");
+const { cmd } = require("./_kv");
 const rome = (d) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
 const shift = (d, n) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 const get = (from, to) => new Promise((resolve) => {
@@ -19,15 +20,27 @@ function brief(j) {
     installs: j.installs || 0, accountsTotal: j.accounts || 0, thursdaySignupsTotal: j.subscribers || 0, sources: top(j.sources, 5), countries: top(j.countries, 4), topCities: cities,
   };
 }
-module.exports = async (req, res) => {
-  res.setHeader("cache-control", "no-store");
-  const key = String((req.query && req.query.key) || "");
-  if (!process.env.STATS_KEY_AUTO || key !== process.env.STATS_KEY_AUTO) return res.status(401).json({ error: "wrong key" });
-  if (!process.env.STATS_KEY) return res.status(500).json({ error: "stats not configured" });
+async function build() {
   const today = rome(new Date()), y = shift(today, -1), y2 = shift(today, -2);
   const [d1, d0, w1, w0] = await Promise.all([get(y, y), get(y2, y2), get(shift(today, -7), y), get(shift(today, -14), shift(today, -8))]);
   const out = { day: y, yesterday: brief(d1), dayBefore: brief(d0), last7: brief(w1), previous7: brief(w0), generated: new Date().toISOString() };
   const a = out.yesterday || {}, b = out.last7 || {};
   out.text = `Fridayaway ${y}: ${a.sessions || 0} sessioni, ${a.users || 0} utenti, ${a.swipeRatePct || 0}% ha fatto almeno uno swipe, ${a.shortUnder30sPct || 0}% sotto i 30 s. Prenota premuto: ${(a.funnel || {}).pressedBook || 0}. Ultimi 7 giorni: ${b.sessions || 0} sessioni, ${b.swipeRatePct || 0}% swipe.`;
-  return res.status(200).json(out);
+  return out;
+}
+// computes the summary and keeps one snapshot per day (history), so trends can be compared later
+async function snapshot() { const out = await build(); try { await cmd(["SET", "digest:" + out.day, JSON.stringify({ day: out.day, ...out.yesterday, text: out.text }), "EX", 400 * 86400]); } catch (e) {} return out; }
+module.exports = async (req, res) => {
+  res.setHeader("cache-control", "no-store");
+  const q = req.query || {}, key = String(q.key || "");
+  if (!process.env.STATS_KEY_AUTO || key !== process.env.STATS_KEY_AUTO) return res.status(401).json({ error: "wrong key" });
+  if (!process.env.STATS_KEY) return res.status(500).json({ error: "stats not configured" });
+  if (q.history) { // ?history=30 -> the last N saved daily snapshots, oldest first
+    const n = Math.min(Math.max(parseInt(q.history, 10) || 14, 1), 120), days = []; const t = rome(new Date());
+    for (let i = n; i >= 1; i--) days.push(shift(t, -i));
+    let vals = []; try { vals = await Promise.all(days.map((d) => cmd(["GET", "digest:" + d]).catch(() => null))); } catch (e) {}
+    return res.status(200).json({ days: vals.map((v) => { try { return JSON.parse(v); } catch (e) { return null; } }).filter(Boolean) });
+  }
+  return res.status(200).json(await snapshot());
 };
+module.exports.snapshot = snapshot;
