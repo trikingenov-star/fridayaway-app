@@ -12,11 +12,11 @@ const unsubToken = (email) => crypto.createHmac("sha256", SECRET).update("unsub:
 const unsubOk = (email, t) => { const a = Buffer.from(unsubToken(email)), b = Buffer.from(String(t || "")); return a.length === b.length && crypto.timingSafeEqual(a, b); };
 const unsubUrl = (email) => `${SITE}/api/subscribe?unsub=${encodeURIComponent(email)}&t=${unsubToken(email)}`;
 
-let DESTS = {};
-try { (require("../data/dests.json") || []).forEach((d) => { DESTS[d.code] = d; }); } catch (e) {}
+// city names (copy of data/dests.json: JSON files outside api/ are not bundled with the function)
+const CITY = {"BCN":"Barcelona","LIS":"Lisbon","VLC":"Valencia","AGP":"Málaga","PMO":"Palermo","NAP":"Naples","CAG":"Cagliari","ATH":"Athens","OPO":"Porto","TFS":"Tenerife","PRG":"Prague","BUD":"Budapest","VIE":"Vienna","PAR":"Paris","SPU":"Split","AMS":"Amsterdam","CPH":"Copenhagen","MAD":"Madrid","SVQ":"Seville","PMI":"Palma de Mallorca","IBZ":"Ibiza","MAH":"Menorca","ALC":"Alicante","BIO":"Bilbao","GRX":"Granada","LPA":"Gran Canaria","ACE":"Lanzarote","FUE":"Fuerteventura","FAO":"Faro & Algarve","FNC":"Madeira","LYS":"Lyon","MRS":"Marseille","NCE":"Nice","BOD":"Bordeaux","LON":"London","EDI":"Edinburgh","DUB":"Dublin","BRU":"Brussels","BER":"Berlin","MUC":"Munich","HAM":"Hamburg","STO":"Stockholm","OSL":"Oslo","HEL":"Helsinki","REK":"Reykjavik","RIX":"Riga","TLL":"Tallinn","WAW":"Warsaw","KRK":"Krakow","GDN":"Gdansk","DBV":"Dubrovnik","ZAD":"Zadar","ZAG":"Zagreb","TIA":"Tirana","BEG":"Belgrade","SOF":"Sofia","OTP":"Bucharest","JTR":"Santorini","JMK":"Mykonos","HER":"Crete","RHO":"Rhodes","CFU":"Corfu","SKG":"Thessaloniki","MLA":"Malta","LCA":"Cyprus (Larnaca)","IST":"Istanbul","ADB":"Izmir","RAK":"Marrakech","ROM":"Rome","CTA":"Catania","BRI":"Bari","BDS":"Salento (Brindisi)","OLB":"Olbia","AHO":"Alghero","SUF":"Calabria (Lamezia)"};
 const PHOTO_URL = { ADB: "https://images.unsplash.com/photo-1669897146521-ddd2c039f28e?w=600&h=400&fit=crop&crop=entropy&fm=jpg&q=70" };
 const photo = (c) => PHOTO_URL[c] || `${SITE}/photos/${c}.jpg`;
-const city = (c) => (DESTS[c] && DESTS[c].city) || c;
+const city = (c) => CITY[c] || c;
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
 const L = (lang, en, it, es) => (lang === "it" ? it : lang === "es" ? es : en);
 const link = (kind) => `${SITE}/?g=mail_${kind}`;
