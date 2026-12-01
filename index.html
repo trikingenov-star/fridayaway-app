@@ -1668,6 +1668,8 @@ html.neg body .setupIn .when input:focus,html.neg body .setupIn .when select:foc
 /* very narrow phones: Cards|Map shows icons only, so the offer chip keeps "See offer" */
 @media (max-width:379px){html body .dleft>#mapTogIn button{font-size:0;gap:0;padding:7px 10px}}
 
+.suMk{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;line-height:1.4;color:var(--muted);cursor:pointer;padding:2px 2px 4px}
+.suMk input{width:18px;height:18px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--primary);padding:0}
 /* intro screens + onboarding steps */
 .bp .bpSl{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(360px,100%);animation:bpIn .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes bpIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
@@ -4552,7 +4554,7 @@ function alertOpen(src){
     if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)){er.textContent="Check your email address.";er.hidden=false;return}
     bt.disabled=true; bt.textContent="…";
     let uid=""; try{uid=localStorage.getItem("fa_uid")||""}catch(x){}
-    try{ const r=await fetch("/api/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:em,b:S.budgetOn?S.budget:0,o:ORI(),a:S.trip.adults,l:(document.documentElement.lang==="it"?"it":"en"),uid,g:CAMP,t:TRK_OFF===true})});
+    try{ const r=await fetch("/api/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:em,b:S.budgetOn?S.budget:0,o:ORI(),a:S.trip.adults,l:document.documentElement.lang,uid,g:CAMP,t:TRK_OFF===true})});
       if(!r.ok&&r.status!==204) throw 0;
       try{localStorage.setItem("fa_alert","1");localStorage.setItem("fa_alert_email",em)}catch(x){} trk("alert_signup",{src,b:S.budgetOn?S.budget:0}); trkFlush();
       o.hidden=true; toast("Done! Your first deals arrive on Thursday 🔔"); renderAlertBtn();
@@ -4612,7 +4614,7 @@ function acRender(mode){
       <button class="acOut">${acT("Esci","Sign out")}</button></div>`;
     o.querySelector(".acSw").onclick=async e=>{const b=e.currentTarget,on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",String(on));
       let uid="";try{uid=localStorage.getItem("fa_uid")||""}catch(x){}
-      const r=await acApi({action:"alerts",token:AC.tok,on,b:S.budgetOn?S.budget:0,o:ORI(),a:S.trip.adults,l:isIT()?"it":"en",uid,t:TRK_OFF===true}).catch(()=>({ok:false}));
+      const r=await acApi({action:"alerts",token:AC.tok,on,b:S.budgetOn?S.budget:0,o:ORI(),a:S.trip.adults,l:document.documentElement.lang,uid,t:TRK_OFF===true}).catch(()=>({ok:false}));
       if(!r.ok){b.setAttribute("aria-checked",String(!on));toast(acT("Qualcosa è andato storto, riprova.","Something went wrong, try again."));return}
       AC.user=r.j.user;acStore();try{on?localStorage.setItem("fa_alert","1"):localStorage.removeItem("fa_alert")}catch(x){} renderAlertBtn(); if(on) trk("alert_signup",{src:"profile",b:S.budgetOn?S.budget:0});};
     o.querySelector(".acOut").onclick=()=>{acApi({action:"logout",token:AC.tok}).catch(()=>{});AC.tok="";AC.user=null;AC.pend=[];acStore();acBtn();o.hidden=true;toast(acT("Sei uscito.","Signed out."))};
@@ -4635,7 +4637,7 @@ function acRender(mode){
       if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) return err(acT("Controlla l'indirizzo email.","Check your email address."));
       if(pw.length<6) return err(acT("La password deve avere almeno 6 caratteri.","The password needs at least 6 characters."));
       AC.busy=true;bt.disabled=true;bt.textContent="…";er.hidden=true;
-      const r=await acApi({action:reg?"register":"login",email:em,password:pw,saved:S.saved,g:CAMP}).catch(()=>({ok:false,j:{}}));
+      const r=await acApi({action:reg?"register":"login",email:em,password:pw,saved:S.saved,g:CAMP,mk:SU.mk,l:document.documentElement.lang}).catch(()=>({ok:false,j:{}}));
       AC.busy=false;bt.disabled=false;bt.textContent=lbl;
       if(r.ok){acSignedIn(r.j);trk("account",{a:reg?"register":"login"});o.hidden=true;if(reg) obMaybe(); else toast(acT("Bentornato!","Welcome back!"));return}
       const c=r.j&&r.j.error;
@@ -4659,7 +4661,7 @@ async function gisMount(wrap,done){
   try{await gisLoad()}catch(e){return}
   const box=wrap.querySelector(".gBtn"); if(!box||!document.body.contains(box)) return;
   google.accounts.id.initialize({client_id:cid,ux_mode:"popup",callback:async resp=>{
-    const r=await acApi({action:"google",credential:resp.credential,saved:S.saved,g:CAMP}).catch(()=>({ok:false}));
+    const r=await acApi({action:"google",credential:resp.credential,saved:S.saved,g:CAMP,mk:SU.mk,l:document.documentElement.lang}).catch(()=>({ok:false}));
     if(!r.ok){toast(L3("Google sign-in failed, try again.","Accesso con Google non riuscito, riprova.","No se pudo entrar con Google, inténtalo de nuevo."));return}
     acSignedIn(r.j); trk("account",{a:"google"}); done&&done();
     if(obNeed()) obMaybe(); else toast(L3("Your saved weekends are now kept in your profile 🎉","I tuoi weekend salvati ora restano nel tuo profilo 🎉","Tus fines de semana guardados ahora se quedan en tu perfil 🎉"));
@@ -4737,10 +4739,15 @@ async function obEnd(how){
 function suHead(){const n=S.saved.length; return `<button class="instX" aria-label="Close">✕</button><div class="alIco" aria-hidden="true">❤️</div>
   <h3>${L3("Keep your saved weekends","Tieni i tuoi weekend salvati","Guarda tus fines de semana")}</h3>
   <p class="alSub">${n?L3(`You have ${n} saved. Create a free profile so they stay on every device.`,`Ne hai ${n} salvati. Crea un profilo gratis per ritrovarli su ogni dispositivo.`,`Tienes ${n} guardados. Crea un perfil gratis para tenerlos en todos tus dispositivos.`):L3("Create a free profile so your saves stay on every device.","Crea un profilo gratis per ritrovare i salvati su ogni dispositivo.","Crea un perfil gratis para tener tus guardados en todos tus dispositivos.")}</p>`}
+/* the email typed here is kept even if the password step is never finished, with the yes/no to emails (unticked by default) */
+const SU={mk:false};
+function suLead(email){ let uid=""; try{uid=localStorage.getItem("fa_uid")||""}catch(x){}
+  fetch("/api/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lead:true,email,mk:SU.mk,l:document.documentElement.lang,o:ORI(),uid,g:CAMP})}).catch(()=>{}) }
 function suEmail(o,em){
   o.innerHTML=`<div class="instCard alCard suCard notr">${suHead()}
     <div class="gWrap" hidden><div class="gBtn"></div><div class="suOr"><span>${L3("or","oppure","o")}</span></div></div>
     <form class="acForm" novalidate><input type="email" id="suEmail" placeholder="${L3("Your email","La tua email","Tu email")}" autocomplete="email" inputmode="email" required>
+    <label class="suMk"><input type="checkbox" id="suMk"${SU.mk?" checked":""}><span>${L3("Email me weekend deals and reminders (max 2 a week). Unsubscribe anytime.","Mandami offerte weekend e promemoria (max 2 a settimana). Puoi disiscriverti quando vuoi.","Envíame ofertas de escapadas y recordatorios (máx. 2 por semana). Puedes darte de baja cuando quieras.")}</span></label>
     <button class="btn" type="submit">${L3("Continue","Continua","Continuar")}</button></form>
     <p class="alErr" id="suErr" hidden></p>
     <button class="suLater" type="button">${L3("Not now","Non ora","Ahora no")}</button></div>`;
@@ -4748,7 +4755,8 @@ function suEmail(o,em){
   o.querySelector(".instX").onclick=()=>signupClose("x"); o.querySelector(".suLater").onclick=()=>signupClose("later");
   o.querySelector("form").onsubmit=e=>{e.preventDefault(); const v=$("suEmail").value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)){const er=$("suErr");er.textContent=L3("Check your email address.","Controlla l'indirizzo email.","Revisa tu email.");er.hidden=false;return}
-    trk("signup_email",{}); suPass(o,v,"register")};
+    SU.mk=$("suMk").checked; suLead(v); trk("signup_email",{mk:SU.mk}); suPass(o,v,"register")};
+  $("suMk").onchange=e=>{SU.mk=e.target.checked};
   gisMount(o.querySelector(".gWrap"),()=>{o.hidden=true});
   setTimeout(()=>{try{$("suEmail").focus({preventScroll:true})}catch(e){}},250);
 }
@@ -4767,7 +4775,7 @@ function suPass(o,em,mode){
     const pw=$("suPw").value, er=$("suErr"), bt=o.querySelector("form .btn"), lbl=bt.textContent, err=m=>{er.textContent=m;er.hidden=false};
     if(pw.length<6) return err(L3("The password needs at least 6 characters.","La password deve avere almeno 6 caratteri.","La contraseña necesita al menos 6 caracteres."));
     AC.busy=true; bt.disabled=true; bt.textContent="…"; er.hidden=true;
-    const r=await acApi({action:reg?"register":"login",email:em,password:pw,saved:S.saved,g:CAMP}).catch(()=>({ok:false,j:{}}));
+    const r=await acApi({action:reg?"register":"login",email:em,password:pw,saved:S.saved,g:CAMP,mk:SU.mk,l:document.documentElement.lang}).catch(()=>({ok:false,j:{}}));
     AC.busy=false; bt.disabled=false; bt.textContent=lbl;
     if(r.ok){ acSignedIn(r.j); trk("account",{a:reg?"register":"login",src:"signup_prompt"}); o.hidden=true;
       if(reg) obMaybe(); else toast(L3("Welcome back!","Bentornato!","¡Bienvenido de nuevo!")); return }
@@ -4936,6 +4944,7 @@ function renderProfile(){
     <section class="pfCard">${obRow}
       <button class="pfRow" data-go="saved"><span><b>${L3("Saved weekends","Weekend salvati","Fines de semana guardados")}</b><small>${sv} ${sv===1?L3("weekend","weekend","escapada"):L3("weekends","weekend","escapadas")}</small></span><i>${L3("Open ›","Apri ›","Abrir ›")}</i></button>
       <button class="pfRow" data-acc="1"><span><b>${L3("The 3 best weekends every Thursday","I 3 migliori weekend ogni giovedì","Los 3 mejores fines de semana cada jueves")}</b><small>${al?L3("On","Attivo","Activado"):signed?L3("Off","Spento","Desactivado"):L3("Sign in to turn it on","Accedi per attivarlo","Inicia sesión para activarlo")}</small></span><i>${signed?L3("Manage ›","Gestisci ›","Gestionar ›"):L3("Sign in ›","Accedi ›","Entrar ›")}</i></button>
+      ${signed?`<button class="pfRow" data-mk="1"><span><b>${L3("Deal emails","Email con offerte","Correos con ofertas")}</b><small>${AC.user.mk?L3("On: deals, reminders, max 2 a week","Attive: offerte e promemoria, max 2 a settimana","Activados: ofertas y recordatorios, máx. 2 por semana"):L3("Off","Spente","Desactivados")}</small></span><i>${AC.user.mk?L3("Turn off ›","Disattiva ›","Desactivar ›"):L3("Turn on ›","Attiva ›","Activar ›")}</i></button>`:""}
       <button class="pfRow" data-acc="1"><span><b>${L3("Account","Account","Cuenta")}</b><small>${signed?esc_(AC.user.email):L3("Keep saved weekends on every device","Tieni i weekend salvati su tutti i dispositivi","Guarda tus escapadas en todos tus dispositivos")}</small></span><i>${signed?L3("Manage ›","Gestisci ›","Gestionar ›"):L3("Sign in ›","Accedi ›","Entrar ›")}</i></button>
     </section>
     <p class="pfNote">${L3("Interests, streak and avatar are saved on this device.","Interessi, serie e avatar restano su questo dispositivo.","Intereses, racha y avatar se guardan en este dispositivo.")}</p>`;
@@ -4951,6 +4960,11 @@ function renderProfile(){
   el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
   el.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>acOpen());
   el.querySelectorAll("[data-ob]").forEach(b=>b.onclick=()=>obStart("profile"));
+  el.querySelectorAll("[data-mk]").forEach(b=>b.onclick=async()=>{ b.disabled=true; const on=!AC.user.mk;
+    const r=await acApi({action:"mk",token:AC.tok,on,l:document.documentElement.lang}).catch(()=>({ok:false}));
+    if(r.ok&&r.j&&r.j.user){AC.user=r.j.user; acStore(); trk("mail_pref",{on}); toast(on?L3("Deal emails on ✉️","Email con offerte attive ✉️","Correos con ofertas activados ✉️"):L3("Deal emails off","Email con offerte disattivate","Correos con ofertas desactivados"))}
+    else toast(L3("Couldn't change it, try again.","Non è stato possibile, riprova.","No se pudo, inténtalo de nuevo."));
+    renderProfile() });
 }
 /* header button shows the avatar once one is chosen */
 function syncUserBtns(){const img=lsGet("fa_avimg",""); document.querySelectorAll(".userBtn").forEach(b=>{let x=b.querySelector(".uAv"); if(!img&&!PROF.av){if(x) x.remove(); b.classList.remove("hasAv"); return}
