@@ -1,14 +1,14 @@
 // POST /api/account {action, ...}  ->  Fridayaway user accounts (email + password), stored in Redis.
 // actions: register {email,password} | login {email,password} | google {credential} | me {token} | logout {token}
 // GET /api/account?cfg=1 -> {google: "<Google OAuth client id>"} (empty when GOOGLE_CLIENT_ID is not set: the Google button stays hidden)
-//          save {token, saved:[{code,j}]} | alerts {token, on, b, o, a, l} | profile {token, first?, last?, birth? (YYYY-MM-DD), home? (3-letter city code)}
+//          save {token, saved:[{code,j}]} | alerts {token, on, b, o, a, l} | profile {token, first?, last?, birth? (YYYY-MM-DD), home? (3-letter city code), tags?, av?} | mk {token, on} | delete {token}
 const { cmd, pipe } = require("./_kv");
 const mail = require("./_mail");
 const crypto = require("crypto");
 const DAY = 86400, SESS_TTL = 180 * DAY;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 const scrypt = (pw, salt) => new Promise((ok, ko) => crypto.scrypt(pw, salt, 64, (e, k) => (e ? ko(e) : ok(k.toString("hex")))));
-const pub = (u) => ({ email: u.email, saved: u.saved || [], alerts: !!u.alerts, at: u.at, first: u.first || "", last: u.last || "", birth: u.birth || "", home: u.home || "", mk: !!u.mk });
+const pub = (u) => ({ email: u.email, saved: u.saved || [], alerts: !!u.alerts, at: u.at, first: u.first || "", last: u.last || "", birth: u.birth || "", home: u.home || "", mk: !!u.mk, tags: u.tags || [], av: u.av || "" });
 const langOf = (l) => (l === "it" || l === "es" ? l : "en");
 // welcome email right after a new profile (never blocks sign-up for more than ~3 s, and never fails it)
 async function welcome(u) {
@@ -96,6 +96,12 @@ module.exports = async (req, res) => {
     const s = await fromToken(b.token);
     if (!s) return res.status(401).json({ error: "session" });
     if (action === "me") return res.status(200).json({ user: pub(s.u) });
+    if (action === "delete") { // the person deletes their profile: account, sessions, email lists and send log
+      const e = s.u.email;
+      await cmd(["DEL", "acct:" + e]); await cmd(["SREM", "accts", e]); await cmd(["DEL", "sess:" + s.t]);
+      await cmd(["HDEL", "leads", e]); await cmd(["HDEL", "subs", e]); await cmd(["HDEL", "mlog", e]); await cmd(["HDEL", "unsub", e]);
+      return res.status(204).end();
+    }
     if (action === "logout") { await cmd(["DEL", "sess:" + s.t]); return res.status(204).end(); }
     if (action === "save") { s.u.saved = cleanSaved(b.saved); await putUser(s.u); return res.status(204).end(); }
     if (action === "alerts") {
@@ -120,6 +126,8 @@ module.exports = async (req, res) => {
         s.u.birth = /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)) && y >= 1920 && y <= new Date().getFullYear() ? d : "";
       }
       if (b.home !== undefined) s.u.home = String(b.home || "").replace(/[^A-Z]/g, "").slice(0, 3);
+      if (Array.isArray(b.tags)) s.u.tags = b.tags.map((t) => String(t).replace(/[^a-z0-9_-]/gi, "").slice(0, 24)).filter(Boolean).slice(0, 20);
+      if (b.av !== undefined) s.u.av = String(b.av || "").replace(/[<>&"]/g, "").slice(0, 8);
       await putUser(s.u);
       return res.status(200).json({ user: pub(s.u) });
     }
