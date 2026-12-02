@@ -1920,11 +1920,8 @@ html body .tabbar button[data-tab="discover"][aria-current="page"] svg{color:var
   html body .tabbar>button{position:relative;z-index:1}
   html body .tabbar::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:0;
     background:radial-gradient(ellipse 34% 115% at 50% 18%,color-mix(in srgb,var(--primary) 92%,transparent) 0%,color-mix(in srgb,var(--primary) 70%,transparent) 38%,color-mix(in srgb,var(--primary) 22%,transparent) 68%,transparent 100%)}
-  html body .tabbar::after{content:"";position:absolute;left:50%;top:-13px;width:200px;height:14px;transform:translateX(-50%);pointer-events:none;z-index:0;
-    background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--primary) 55%,transparent) 30%,color-mix(in srgb,var(--primary) 92%,transparent) 50%,color-mix(in srgb,var(--primary) 55%,transparent) 70%,transparent 100%);
-    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C55 14 62 0 100 0 C138 0 145 14 200 14 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
-            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C55 14 62 0 100 0 C138 0 145 14 200 14 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-  html body .tabbar button[data-tab="discover"]{color:#fff!important;font-weight:800;background:none!important;margin-top:-6px}
+  html body .tabbar::after{content:none}
+  html body .tabbar button[data-tab="discover"]{color:#fff!important;font-weight:800;background:none!important}
   html body .tabbar button[data-tab="discover"] svg{color:#fff!important}
   html body .tabbar button[data-tab="discover"]:active{transform:scale(.96)}
   html body.mapOn .pillBar{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
@@ -1941,6 +1938,9 @@ html body .xpTabs button[aria-pressed="false"]{background:var(--c-grey)!importan
 html body .xpAdd{background:var(--c-pastel)!important;color:var(--primary)!important;border:0!important}
 html body .xpIt.on .xpAdd{background:var(--c-dark)!important;color:#fff!important}
 html body .xpMap{background:var(--c-soft)!important;color:var(--primary)!important;border:0!important}
+
+/* logo: "away" in brand turquoise everywhere (same as Instagram) */
+html body .brand b,html body .bpBrand b,html body #setupBrand b{color:#2DC8C3!important}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
