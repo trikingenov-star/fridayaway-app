@@ -2586,7 +2586,7 @@ function pkgLegs(fo,fi){
   return {o:L(fo),i:L(fi)};
 }
 async function pkgVerify(d){
-  const r1=await mcp.callTool(LM,"search_flight_and_hotel_package",{origin:ORI(),destination:d.code,date_from:S.trip.from,date_to:S.trip.to,adults:String(S.trip.adults),max_results:20,lang:"it",sort:"recommended"});
+  const r1=await lmPkg({origin:ORI(),destination:d.code,date_from:S.trip.from,date_to:S.trip.to,adults:String(S.trip.adults),max_results:30,lang:"it",sort:"recommended"});
   const p1=(r1&&r1.payload)||{}; const list=(p1.products_summary||[]).slice().sort((a,b)=>a.price_total-b.price_total);
   if(!list.length||!p1.search_id) return false;
   const hit=(S.budgetOn&&list.find(x=>x.price_total<=S.budget))||list[0];
@@ -3443,7 +3443,7 @@ async function wzLoadRooms(w,stepNo){
   const d=w.d, h=hotelFor(d);
   if(w.p&&w.p.hid===h.hid&&w.p.lang===uiLang()) return true;
   try{
-    const r1=await mcp.callTool(LM,"search_flight_and_hotel_package",{origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:20,lang:uiLang(),sort:"recommended"});
+    const r1=await lmPkg({origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:30,lang:uiLang(),sort:"recommended"},h&&h.hid);
     if(!wzLive(w)||w.step!==stepNo) return false;
     const p1=r1.payload||{}, hit=(p1.products_summary||[]).find(x=>x.internal_id_hotel===h.hid);
     if(!hit){
@@ -3617,7 +3617,7 @@ async function startBooking(d,h){
   const step=t=>{if(run===bookCtl.n) area.innerHTML=`<div class="step"><span class="spin"></span>${t}</div>`};
   try{
     step("Checking today's price for this weekend…");
-    const r1=await mcp.callTool(LM,"search_flight_and_hotel_package",{origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:20,lang:"it",sort:"recommended"});
+    const r1=await lmPkg({origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:30,lang:"it",sort:"recommended"},h&&h.hid);
     if(run!==bookCtl.n) return;
     const p1=r1.payload||{}; const list=p1.products_summary||[];
     let hit=list.find(x=>x.internal_id_hotel===h.hid);
@@ -3837,7 +3837,7 @@ async function loadDetail(d,h){
     let r;
     if(mcp.detail) r=await mcp.detail({o:ORI(),d:d.code,f:S.trip.from,t:S.trip.to,a:S.trip.adults,h:h.hid});
     else{
-      const r1=await mcp.callTool(LM,"search_flight_and_hotel_package",{origin:ORI(),destination:d.code,date_from:S.trip.from,date_to:S.trip.to,adults:String(S.trip.adults),max_results:20,lang:"it",sort:"recommended"});
+      const r1=await lmPkg({origin:ORI(),destination:d.code,date_from:S.trip.from,date_to:S.trip.to,adults:String(S.trip.adults),max_results:30,lang:"it",sort:"recommended"},h&&h.hid);
       const p1=(r1&&r1.payload)||{}; if(!p1.search_id) throw {};
       const hit=(p1.products_summary||[]).find(x=>x.internal_id_hotel===h.hid);
       const r2=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:h.hid,date_from:S.trip.from,date_to:S.trip.to});
@@ -5225,11 +5225,17 @@ function wzFlX(){
   box.querySelectorAll(".fxC").forEach(a=>a.addEventListener("click",()=>{try{trk(a.dataset.fxk==="act"?"vx_click":"events_open",{c:d.city,src:"flight_step"})}catch(e){}}));
 }
 /* flight step: load the package's real flights for the hotel shown, silently (reused by the next steps) */
+/* package search that makes sure the card's hotel is in the results: the API returns max 30 per sort,
+   so when the hotel isn't in "recommended" we also try "stars" and "price" (e.g. a 5* hotel in Cagliari was #31) */
+async function lmPkg(args,hid){ let first=null;
+  for(const sort of ["recommended","stars","price"]){ const r=await mcp.callTool(LM,"search_flight_and_hotel_package",{...args,sort}); if(!first) first=r;
+    const L=((r&&r.payload)||{}).products_summary||[]; if(!hid||L.some(x=>x.internal_id_hotel===hid)) return r; }
+  return first; }
 async function wzPeekFlights(w){
   const d=w.d,h=hotelFor(d); if(!mcp||!h||!h.hid) return null;
   try{
     if(!(w.p&&w.p.hid===h.hid&&w.p.lang===uiLang())){
-      const r1=await mcp.callTool(LM,"search_flight_and_hotel_package",{origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:20,lang:uiLang(),sort:"recommended"});
+      const r1=await lmPkg({origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:30,lang:uiLang(),sort:"recommended"},h&&h.hid);
       const p1=r1.payload||{}, hit=(p1.products_summary||[]).find(x=>x.internal_id_hotel===h.hid); if(!hit||!wzLive(w)) return null;
       const r=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:h.hid,...DATES_()});
       const p=r.payload||{}; if(!p.success||!wzLive(w)) return null;
