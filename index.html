@@ -1958,6 +1958,25 @@ html body .xpMap span{overflow:hidden;text-overflow:ellipsis;min-width:0}
 html body .xpMap em{font-style:normal;flex:none}
 html body .xpTabs i{font-style:normal;opacity:.7;margin-left:3px;font-size:12px}
 .xpNone{color:var(--muted);font-size:13.5px;padding:14px 2px;margin:0}
+/* ===== phone Filters sheet: no repeat of the trip bar (city, dates, people, budget); every filter visible; more moods with emoji ===== */
+@media (max-width:1023px){
+  html body .setup[data-m="full"] .setupIn .ask>.budget,html body .setup[data-m="full"] .setupIn .ask>.detBtn{display:none!important}
+  html body .setup[data-m="full"] .setupIn .ask>.filtSet,html body .setup[data-m="full"] .setupIn .ask>.flyrow{display:flex!important}
+  html body .setup[data-m="full"] .setupIn .ask>.flyrow{flex-wrap:wrap}
+  html body .setup[data-m="full"] .setupIn .ask>.flyrow .chipLbl{flex-basis:100%}
+  html body .setup[data-m="full"] .setupIn .when label:is(:nth-child(1),:nth-child(2),:nth-child(3),:nth-child(6)){display:none!important}
+  html body .setup[data-m="full"] .setupIn .when label:is(:nth-child(4),:nth-child(5)){display:grid!important}
+  html body .setup[data-m="full"] .setupIn .ask>details.more{order:8!important}
+  html body .setup[data-m="full"] .setupIn .ask>.moodSet{order:4!important}
+  html body .setup[data-m="full"] .setupIn .ask>.filtSet{order:5!important}
+  html body .setup[data-m="full"] .setupIn .ask>.flyrow{order:6!important}
+  html body .setup:not([data-m="full"]) .timeLbl{display:none!important}
+  html body .setup[data-m="full"] .setupIn .ask>.moodSet .chips{flex-wrap:wrap!important;overflow:visible}
+}
+.timeLbl{display:block;margin:0 0 6px}
+html body .setupIn .moodSet .chip[data-v]::before{margin-right:5px}
+.moodSet .chip[data-v="sea"]::before{content:"🏖️"}.moodSet .chip[data-v="food"]::before{content:"🍝"}.moodSet .chip[data-v="culture"]::before{content:"🏛️"}.moodSet .chip[data-v="city"]::before{content:"🏙️"}.moodSet .chip[data-v="nightlife"]::before{content:"🍸"}.moodSet .chip[data-v="relax"]::before{content:"🧖"}.moodSet .chip[data-v="sun"]::before{content:"☀️"}.moodSet .chip[data-v="island"]::before{content:"🏝️"}.moodSet .chip[data-v="nature"]::before{content:"🌿"}.moodSet .chip[data-v="romantic"]::before{content:"💕"}.moodSet .chip[data-v="shopping"]::before{content:"🛍️"}
+.filtSet .chip[data-f="flex"]::before{content:"↩️ "}.filtSet .chip[data-f="direct"]::before{content:"✈️ "}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -2022,6 +2041,11 @@ html body .xpTabs i{font-style:normal;opacity:.7;margin-left:3px;font-size:12px}
         <button class="chip" data-v="city">City</button>
         <button class="chip" data-v="nightlife">Nightlife</button>
         <button class="chip" data-v="relax">Relax</button>
+        <button class="chip" data-v="sun">Sun</button>
+        <button class="chip" data-v="island">Islands</button>
+        <button class="chip" data-v="nature">Nature</button>
+        <button class="chip" data-v="romantic">Romantic</button>
+        <button class="chip" data-v="shopping">Shopping</button>
       </div></div>
       <div class="chipSet"><span class="chipLbl">Filters</span><div class="chips" role="group" aria-label="Filters">
         <button class="chip" data-f="flex">Free cancel</button>
@@ -2253,7 +2277,7 @@ const I18N=(()=>{
   "Checking today's price and rooms…":"Controllo prezzo di oggi e camere…","Locking your room…":"Blocco la camera…","Looking for other flight times…":"Cerco altri orari di volo…","Preparing your checkout…":"Preparo il checkout…",
   "Total price · all included":"Prezzo totale · tutto incluso","Open lastminute.com ↗":"Apri lastminute.com ↗",
   "Edit your search":"Modifica la ricerca","Edit ✎":"Modifica ✎","Top sights":"Da vedere","Describe your weekend":"Descrivi il tuo weekend","Describe your weekend…":"Descrivi il tuo weekend…","Go":"Vai","Moods":"Mood",
-  "Sea":"Mare","Food":"Cibo","Culture":"Cultura","City":"Città","Nightlife":"Vita notturna","Relax":"Relax","Free cancel":"Cancellazione gratis","Direct":"Diretti","Any":"Tutti","Maximum flight time":"Durata massima del volo",
+  "Nature":"Natura","Islands":"Isole","Romantic":"Romantico","Sun":"Sole","nature":"natura","islands":"isole","romantic":"romantico","sun":"sole","Flight times":"Orari dei voli","Flights & hotel":"Voli e hotel","Sea":"Mare","Food":"Cibo","Culture":"Cultura","City":"Città","Nightlife":"Vita notturna","Relax":"Relax","Free cancel":"Cancellazione gratis","Direct":"Diretti","Any":"Tutti","Maximum flight time":"Durata massima del volo",
   "From":"Da","Depart":"Andata","Return":"Ritorno","Leave after":"Parti dopo le","Fly home after":"Rientra dopo le","Adults":"Adulti","Update":"Aggiorna","Budget":"Budget","No budget":"Nessun budget","Set":"Imposta","No limit":"Nessun limite",
   "Pass the phone":"Passa il telefono","Skip":"Scarta","Back":"Indietro","Save":"Salva","SAVE":"SALVA","SKIP":"SCARTA","Bring back the last card":"Riporta l'ultima carta",
   
@@ -2401,7 +2425,7 @@ const I18N=(()=>{
   "Checking today's price and rooms…":"Comprobando el precio de hoy y las habitaciones…","Locking your room…":"Bloqueando tu habitación…","Looking for other flight times…":"Buscando otros horarios de vuelo…",
   "Preparing your checkout…":"Preparando tu pago…","Total price · all included":"Precio total · todo incluido","Open lastminute.com ↗":"Abrir lastminute.com ↗",
   "Edit your search":"Edita tu búsqueda","Edit ✎":"Editar ✎","Top sights":"Imprescindibles","Describe your weekend":"Describe tu fin de semana","Describe your weekend…":"Describe tu fin de semana…",
-  "Go":"Ir","Moods":"Estados de ánimo","Sea":"Mar","Food":"Comida","Culture":"Cultura","City":"Ciudad","Nightlife":"Vida nocturna","Relax":"Relax","Free cancel":"Cancelación gratis","Direct":"Directos",
+  "Go":"Ir","Moods":"Estados de ánimo","Nature":"Naturaleza","Islands":"Islas","Romantic":"Romántico","Sun":"Sol","nature":"naturaleza","islands":"islas","romantic":"romántico","sun":"sol","Flight times":"Horarios de vuelo","Flights & hotel":"Vuelos y hotel","Sea":"Mar","Food":"Comida","Culture":"Cultura","City":"Ciudad","Nightlife":"Vida nocturna","Relax":"Relax","Free cancel":"Cancelación gratis","Direct":"Directos",
   "Any":"Cualquiera","Maximum flight time":"Tiempo máximo de vuelo","From":"Desde","Depart":"Ida","Return":"Vuelta","Leave after":"Salir después de","Fly home after":"Volver después de",
   "Adults":"Adultos","Update":"Actualizar","Budget":"Presupuesto","No budget":"Sin presupuesto","Set":"Fijar","No limit":"Sin límite","Pass the phone":"Pasa el móvil",
   "Skip":"Descartar","Back":"Atrás","Save":"Guardar","SAVE":"GUARDAR","SKIP":"DESCARTAR","Bring back the last card":"Recuperar la última carta","Saved weekends":"Fines de semana guardados",
@@ -2722,6 +2746,10 @@ nightlife:/\b(?:nightlife|party|parties|club|bar\b|bars\b|movida|disco|cocktail|
 relax:/\b(?:relax|spa\b|calm|chill|terme\b|wellness|quiet|tranquill|pace\b|peace|massag|slow\b|riposo|rest\b|hot ?spring|pool\b|piscina|benessere|staccare|disconnect)/i};
 const VIBE_WORDS={sea:["sea"],city:["city"],food:["food"],culture:["culture"],nightlife:["nightlife"],relax:["relax"]};
 const VLABEL={sea:"sea",city:"city",food:"food",culture:"culture",nightlife:"nightlife",relax:"relax & spa"};
+/* extra moods: tags added from curated lists (+ "sun" = warm places) */
+Object.assign(VLABEL,{sun:"sun",island:"islands",nature:"nature",romantic:"romantic",shopping:"shopping"});
+{ const X={nature:"TFS FNC REK LPA ACE FUE SPU ZAD DBV OSL HEL MAH CFU OLB SUF CAG AHO HER FAO EDI STO",island:"PMI IBZ MAH TFS LPA ACE FUE FNC JTR JMK HER RHO CFU MLA LCA CTA PMO CAG OLB AHO",romantic:"PAR PRG VIE LIS SVQ GRX JTR DBV BUD ROM NCE FNC KRK EDI BRU",shopping:"LON PAR MAD BCN AMS IST BER MUC CPH STO VIE ROM"};
+  DATA.forEach(d=>{ for(const k in X) if(X[k].split(" ").includes(d.code)&&!d.tags.includes(k)) d.tags.push(k); if((d.temp||0)>=21&&!d.tags.includes("sun")) d.tags.push("sun"); }); }
 
 /* ===== state ===== */
 const S={budget:450,budgetOn:true,filterOn:false,vibes:new Set(["sea","food"]),flex:false,direct:false,hotelPref:{stars4:true,central:true},
@@ -5699,7 +5727,7 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
     const b=document.createElement("button"); b.type="button"; b.className="detBtn"; b.setAttribute("translate","no");
     const lab=()=>bpT("Details","Dettagli","Detalles")+(ask.classList.contains("det")?" ▴":" ▾"); b.textContent=lab();
     b.onclick=()=>{ask.classList.toggle("det");b.textContent=lab()}; window.addEventListener("fa-lang",()=>{b.textContent=lab()});
-    const cs=ask.querySelectorAll(".chipSet"); if(cs[0]) cs[0].classList.add("moodSet"); if(cs[1]) cs[1].classList.add("filtSet"); const gb=ask.querySelector("#liveStatus"); ask.insertBefore(b,gb||null);
+    const cs=ask.querySelectorAll(".chipSet"); if(cs[0]) cs[0].classList.add("moodSet"); if(cs[1]) cs[1].classList.add("filtSet"); const wh=ask.querySelector("details.more .when"); if(wh&&!ask.querySelector(".timeLbl")){ const tl=document.createElement("span"); tl.className="chipLbl timeLbl"; tl.setAttribute("translate","no"); const tt=()=>{tl.textContent=bpT("Flight times","Orari dei voli","Horarios de vuelo")}; tt(); window.addEventListener("fa-lang",tt); wh.parentNode.insertBefore(tl,wh); } const gb=ask.querySelector("#liveStatus"); ask.insertBefore(b,gb||null);
   }
   pillSync();
 })();
