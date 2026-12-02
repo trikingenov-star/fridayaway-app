@@ -1990,6 +1990,14 @@ html body #pillBar .pbSeg{gap:8px!important}
   html body #mapView:is(.ms-atlas,.ms-soft) .mapLeg,html body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapLeg{left:12px!important;right:auto!important;transform:none!important;top:calc(8px + env(safe-area-inset-top,0px))!important;height:38px;box-sizing:border-box;display:flex;align-items:center;max-width:calc(100% - 140px)}
   html body #mapView:is(.ms-atlas,.ms-soft) .mapLeg u{width:64px;flex:none}
 }
+/* phone map: chips sit 9px above the trip bar (same as bar to tab bar); legend and counter on exactly the same line */
+@media (max-width:959px){
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapChips,html body #mapView:is(.ms-atlas,.ms-soft) .mapSub{bottom:calc(113px + env(safe-area-inset-bottom,0px) * .55)!important}
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapHint,html body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:calc(163px + env(safe-area-inset-bottom,0px) * .55)!important}
+}
+@media (max-width:1023px){
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapLeg,html body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapLeg{top:calc(9px + env(safe-area-inset-top,0px))!important;height:38px!important}
+}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
