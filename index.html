@@ -3135,7 +3135,7 @@ function renderDeck(){
     renderLearned();return}
   if(fcOn()&&!DATA.some(d=>d.hotels.length&&FC.res[d.code])){
     w.innerHTML=`<div class="empty"><h3>No flights at those times</h3><p class="muted">${FC.err||`No city has flights that match your times (${timeTxt()}). Try earlier times.`}</p><button class="btn" id="clrT">Clear times</button></div>`;
-    $("clrT").onclick=()=>{$("tOut").value="";$("tIn").value="";S.trip.tOut="";S.trip.tIn="";S.seen.clear();checkTimes()};renderLearned();return}
+    $("clrT").onclick=()=>{$("tOut").value="";$("tIn").value="";S.trip.tOut="";S.trip.tIn="";S.seen.clear();checkTimes();try{pillSync()}catch(e){}};renderLearned();return}
   if(!deck.length){
     setHook(null);
     const none=S.filterOn&&!S.poolN;
@@ -5728,7 +5728,7 @@ function pillDates(){const t=S.trip,L=bpL()==="it"?"it-IT":bpL()==="es"?"es-ES":
 function pillSync(){
   const pb=$("pillBar"); if(!pb) return;
   const cur=document.querySelector(".tabbar button[aria-current='page']"); pb.hidden=!!cur&&cur.dataset.tab!=="discover";
-  const ad=Math.max(1,+S.trip.adults||1), n=S.vibes.size+(S.flex?1:0)+(S.direct?1:0)+(S.maxFly?1:0);
+  const ad=Math.max(1,+S.trip.adults||1), n=S.vibes.size+(S.flex?1:0)+(S.direct?1:0)+(S.maxFly?1:0)+(S.trip.tOut?1:0)+(S.trip.tIn?1:0);
   $("pbO").textContent="📍 "+oriName(); $("pbD").textContent=pillDates(); $("pbA").textContent="👤 "+ad; $("pbB").textContent=S.budgetOn?eur(S.budget):bpT("Budget","Budget","Presupuesto");
   $("pbFt").innerHTML='<svg class="pbFi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="pbFl">'+bpT("Filters","Filtri","Filtros")+'</span>'; $("pillN").textContent=n?String(n):"";
 }
