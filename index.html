@@ -4068,7 +4068,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 /* top Viator experiences (api/snapshot?kind=exp). Shown only with a production key; add ?vx=1 to the URL to preview sandbox data */
 const VX={}, VXP={}, VX_ALL=/[?&]vx=1/.test(location.search);
 const vxL=()=>uiLang()==="it"?"it":"en", vxNow=d=>VX[d.code+vxL()], vxOk=j=>!!(j&&j.items&&j.items.length&&(j.env==="prod"||VX_ALL));
-function vxGet(d){const l=vxL(),k=d.code+l; if(!VXP[k]) VXP[k]=fetch(`/api/snapshot?kind=exp&c=${d.code}&n=${encodeURIComponent(d.city)}&l=${l}`).then(r=>r.json()).catch(()=>({items:[]})).then(j=>{j=j||{items:[]}; if(Array.isArray(j.items)) j.items=tasteSort(j.items,vxTxt); return VX[k]=j}); return VXP[k]}
+function vxGet(d){const l=vxL(),k=d.code+l; if(!VXP[k]) VXP[k]=fetch(`/api/snapshot?kind=exp&c=${d.code}&n=${encodeURIComponent(d.city)}&l=${l}`).then(r=>r.json()).catch(()=>({items:[]})).then(j=>{j=j||{items:[]}; if(Array.isArray(j.items)){ j.items=tasteSort(j.items,vxTxt); j.items.forEach(x=>{ if(x&&!x.img&&PHOTO[d.code]){ x.img=PHOTO[d.code]; x.imgFb=1; } }); } return VX[k]=j}); return VXP[k]}
 function vxSlot(d){setTimeout(()=>loadVX(d),0); return `<div class="vxBox" id="vxBox" hidden></div>`}
 async function loadVX(d){const j=await vxGet(d);
   const el=document.getElementById("vxBox"); if(!el||!vxOk(j)||planOf(d.code).length) return;
