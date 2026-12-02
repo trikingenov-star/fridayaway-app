@@ -1775,6 +1775,14 @@ html body #mapView #mapTro{display:none!important}
 html body .setupIn #dFrom,html body .setupIn #dTo{display:flex;align-items:center;line-height:normal;padding-top:0!important;padding-bottom:0!important;padding-left:42px!important;background-position:14px 50%!important}
 html body input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;padding:0;min-height:1.25em;line-height:1.25}
 html body .setupIn input[type=date]::-webkit-datetime-edit{padding:0;line-height:1.25}
+
+/* activity cards add to the plan instead of leaving the app */
+button.fxC,button.vxC{font:inherit;text-align:left;cursor:pointer;padding:0}
+.fxC .fxI,.vxC{position:relative}
+.fxPlus{position:absolute;z-index:3;right:7px;bottom:7px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;line-height:1;background:var(--surface);color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.vxC .fxPlus{top:7px;right:7px;bottom:auto}
+.fxC.on{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 35%,transparent)}
+.fxC.on .fxPlus{background:var(--primary);color:#fff}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -3374,6 +3382,7 @@ function wzNoMcp(){ $("wzBody").innerHTML+=`<div class="errbox">${mcpMsg({code:"
 /* events of the weekend, right under the hotel: names first, tap for the full list */
 function wzEvents(){
   if(WZ&&WZ.step===4){wzFlX();return}
+  { const b=$("wzEv"); if(b) b.innerHTML=""; return; } /* hotel step: no activities (step 1 + summary have them) */
   const box=$("wzEv"); if(!box||!WZ) return; const d=WZ.d;
   if(EVT[evKey(d)]===undefined&&mcp&&mcp.events) loadEvents(d);
   if(!vxNow(d)){vxGet(d).then(()=>{try{if(WZ&&WZ.code===d.code&&(WZ.step===0||WZ.step===4)) wzEvents()}catch(e){}}); }
@@ -4071,9 +4080,11 @@ const vxL=()=>uiLang()==="it"?"it":"en", vxNow=d=>VX[d.code+vxL()], vxOk=j=>!!(j
 function vxGet(d){const l=vxL(),k=d.code+l; if(!VXP[k]) VXP[k]=fetch(`/api/snapshot?kind=exp&c=${d.code}&n=${encodeURIComponent(d.city)}&l=${l}`).then(r=>r.json()).catch(()=>({items:[]})).then(j=>{j=j||{items:[]}; if(Array.isArray(j.items)){ j.items=tasteSort(j.items,vxTxt); j.items.forEach(x=>{ if(x&&!x.img&&PHOTO[d.code]){ x.img=PHOTO[d.code]; x.imgFb=1; } }); } return VX[k]=j}); return VXP[k]}
 function vxSlot(d){setTimeout(()=>loadVX(d),0); return `<div class="vxBox" id="vxBox" hidden></div>`}
 async function loadVX(d){const j=await vxGet(d);
-  const el=document.getElementById("vxBox"); if(!el||!vxOk(j)||planOf(d.code).length) return;
+  const el=document.getElementById("vxBox"); if(!el||!vxOk(j)) return;
+  const inP=x=>planOf(d.code).some(y=>y.id==="a:"+(x.id||x.u)), top=j.items.filter(x=>!inP(x)).slice(0,3); if(!top.length){el.hidden=true;el.innerHTML="";return}
   const it=vxL()==="it";
-  el.innerHTML=`<div class="vxH">${it?"Esperienze più amate":"Top experiences"}${j.env!=="prod"?" · TEST":""}</div><div class="vxRow">${j.items.slice(0,3).map(x=>`<a class="vxC" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored" data-vx="${esc_(d.city)}">${x.img?`<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="vxNo">🎟️</span>`}<b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)} (${x.n.toLocaleString(it?"it-IT":"en-GB")}) · `:""}${x.p?`${it?"da":"from"} ${eur(x.p)}`:""}</small></a>`).join("")}</div>`;
+  el.innerHTML=`<div class="vxH">${it?"Esperienze più amate · tocca per aggiungere":"Top experiences · tap to add"}${j.env!=="prod"?" · TEST":""}</div><div class="vxRow">${top.map(x=>`<button type="button" class="vxC" data-vxid="${esc_("a:"+(x.id||x.u))}" data-vx="${esc_(d.city)}">${x.img?`<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="vxNo">🎟️</span>`}<i class="fxPlus" aria-hidden="true">+</i><b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)} · `:""}${x.p?`${it?"da":"from"} ${eur(x.p)}`:""}</small></button>`).join("")}</div>`;
+  el.querySelectorAll(".vxC").forEach(b=>b.onclick=()=>{const x=j.items.find(y=>"a:"+(y.id||y.u)===b.dataset.vxid); if(x) planToggle(d.code,{k:"act",id:b.dataset.vxid,t:x.t,p:x.p||0,u:x.u,img:x.img}); try{trk("plan_tap",{c:d.city,src:"summary_top"})}catch(e){}});
   el.hidden=false; try{trk("vx_shown",{c:d.city})}catch(e){}}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".vxC"); if(a){try{trk("vx_click",{c:a.dataset.vx})}catch(x){}}});
 /* lastminute.com offers from the Awin Promotions API (/api/promos); nothing is shown when there are none */
@@ -4155,6 +4166,7 @@ function xpRefresh(code){const d=DATA.find(x=>x.code===code); if(!d) return; con
   document.querySelectorAll(`[data-xp="${code}"]`).forEach(el=>{el.innerHTML=xpRowInner(d)});
   if(h) document.querySelectorAll(`[data-xs="${code}"]`).forEach(el=>{el.innerHTML=xpSumInner(d,h)});
   try{if(WZ&&WZ.code===code&&(WZ.step===0||WZ.step===4)) wzEvents()}catch(e){}
+  try{if(WZ&&WZ.code===code&&document.getElementById("vxBox")) loadVX(d)}catch(e){}
   const P=document.getElementById("wzPlan"); if(P&&P.dataset.code===code) P.outerHTML=planHTML(d,+P.dataset.pr||0);
   try{if(WZF&&WZF.code===code) wzFootRender()}catch(e){}
   try{if(S.saved.some(s=>s.code===code)) renderSaved()}catch(e){}}
@@ -4238,7 +4250,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function planHTML(d,pr){const L=planOf(d.code), it=xpIt();
   if(!L.length) return `<button class="planEmpty" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}" data-ac="${d.code}">🎟️ ${it?"+ Aggiungi attività ed eventi al weekend":"+ Add activities and events to your weekend"}</button>`;
   const v=planSum(d.code), ad=planAdults();
-  return `<div class="plan" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}"><h4><span>🎟️ ${it?"Il tuo piano":"Your plan"}</span><button data-ac="${d.code}">${it?"Cambia":"Change"}</button></h4>${L.map(x=>`<div class="planRow"><div><b translate="no">${esc_(x.t)}</b><small>${x.k==="act"?(x.p?`${eur(x.p*ad)}${ad>1?` (${ad} × ${eur(x.p)})`:""}`:(it?"prezzo sul sito":"price on site")):esc_(x.when||"")+" · "+(it?"prezzo sul sito":"price on site")}</small></div><a href="${esc_(x.u)}" target="_blank" rel="noopener${x.k==="act"?" sponsored":""}" data-pl="${esc_(d.city)}">${it?"Prenota":"Book"}${ad>1?` ×${ad}`:""} ↗</a><button data-prm="${esc_(x.id)}" aria-label="${it?"Rimuovi":"Remove"}">✕</button></div>`).join("")}${pr>0&&v>0?`<div class="planTot"><span>${it?"Viaggio + attività":"Trip + activities"}<small>${it?"Stima: volo e hotel su lastminute.com, attività su Viator":"Estimate: flight + hotel on lastminute.com, activities on Viator"}</small></span><b>≈ ${eur(pr+v)}</b></div>`:""}${ad>1?`<p class="planNote">👥 ${it?`Su Viator e Ticketmaster scegli ${ad} persone: il prezzo qui è già per ${ad}.`:`On Viator and Ticketmaster pick ${ad} people: the price here is already for ${ad}.`}</p>`:""}</div>`;
+  return `<div class="plan" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}"><h4><span>🎟️ ${it?"Il tuo piano":"Your plan"}</span><button data-ac="${d.code}">${it?"Cambia":"Change"}</button></h4>${L.map(x=>`<div class="planRow"><div><b translate="no">${esc_(x.t)}</b><small>${x.k==="act"?(x.p?`${eur(x.p*ad)}${ad>1?` (${ad} × ${eur(x.p)})`:""}`:(it?"prezzo sul sito":"price on site")):esc_(x.when||"")+" · "+(it?"prezzo sul sito":"price on site")}</small></div><button data-prm="${esc_(x.id)}" aria-label="${it?"Rimuovi":"Remove"}">✕</button></div>`).join("")}${pr>0&&v>0?`<div class="planTot"><span>${it?"Viaggio + attività":"Trip + activities"}<small>${it?"Stima: volo e hotel su lastminute.com, attività sui siti partner":"Estimate: flight + hotel on lastminute.com, activities on partner sites"}</small></span><b>≈ ${eur(pr+v)}</b></div>`:""}${ad>1?`<p class="planNote">👥 ${it?`Su Viator e Ticketmaster scegli ${ad} persone: il prezzo qui è già per ${ad}.`:`On Viator and Ticketmaster pick ${ad} people: the price here is already for ${ad}.`}</p>`:""}</div>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-prm]"); if(!b) return; const P=b.closest("#wzPlan"); if(!P) return; const c=P.dataset.code, x=planOf(c).find(y=>y.id===b.dataset.prm); if(x) planToggle(c,x);});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-pl]"); if(a){try{trk("vx_click",{c:a.dataset.pl,src:"plan_book"})}catch(x){}}});
@@ -5212,6 +5224,7 @@ function syncTasteRow(){
 /* booking: Flight → Hotel → Book. The first step shows the flights of the package before the hotel. */
 
 /* flight screen, under the city photo: activities carousel, then events carousel */
+const fxBadge=on=>`<i class="fxPlus" aria-hidden="true">${on?"✓":"+"}</i>`;
 function wzFlX(){
   const box=$("wzFlX"); if(!box||!WZ) return; const d=WZ.d, it=xpIt();
   if(EVT[evKey(d)]===undefined&&mcp&&mcp.events) loadEvents(d);
@@ -5219,10 +5232,14 @@ function wzFlX(){
   const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
   const loading=!acts.length&&!ev.length&&(!vxNow(d)||EVT[evKey(d)]==="busy");
   if(loading){box.innerHTML=`<div class="fxRow">${'<div class="fxC pskel" style="height:170px"></div>'.repeat(3)}</div>`;return}
-  const aC=acts.slice(0,10).map(x=>`<a class="fxC" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored" data-fxk="act"><span class="fxI">🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<em>★ ${x.r.toFixed(1)}</em>`:""}</span><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)}`:""}</small></a>`).join("");
-  const eC=ev.slice(0,10).map(e=>`<a class="fxC" href="${esc_(e.url)}" target="_blank" rel="noopener" data-fxk="ev"><span class="fxI">${EV_ICON[e.seg]||"🎫"}${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<em>${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}</em></span><b translate="no">${esc_(e.name)}</b><small translate="no">${esc_(e.venue||e.genre||"")}</small></a>`).join("");
+  const inP=id=>planOf(d.code).some(y=>y.id===id);
+  const aC=acts.slice(0,10).map((x,i)=>`<button type="button" class="fxC fxAdd${inP("a:"+(x.id||x.u))?" on":""}" data-fxk="act" data-fi="${i}"><span class="fxI">${fxBadge(inP("a:"+(x.id||x.u)))}🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<em>★ ${x.r.toFixed(1)}</em>`:""}</span><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)}`:""}</small></button>`).join("");
+  const eC=ev.slice(0,10).map((e,i)=>`<button type="button" class="fxC fxAdd${inP("e:"+(e.url||e.name))?" on":""}" data-fxk="ev" data-fi="${i}"><span class="fxI">${fxBadge(inP("e:"+(e.url||e.name)))}${EV_ICON[e.seg]||"🎫"}${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<em>${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}</em></span><b translate="no">${esc_(e.name)}</b><small translate="no">${esc_(e.venue||e.genre||"")}</small></button>`).join("");
   box.innerHTML=(aC?`<span class="eyebrow">🎟️ ${it?"Attività a":"Things to do in"} ${esc_(d.city)}</span><div class="fxRow">${aC}</div>${mapRow(acts.slice(0,10),"flight_step")}`:"")+(eC?`<span class="eyebrow">🎫 ${it?"Eventi durante il viaggio":"Events during your trip"}</span><div class="fxRow">${eC}</div>`:"");
-  box.querySelectorAll(".fxC").forEach(a=>a.addEventListener("click",()=>{try{trk(a.dataset.fxk==="act"?"vx_click":"events_open",{c:d.city,src:"flight_step"})}catch(e){}}));
+  box.querySelectorAll(".fxAdd").forEach(b=>b.addEventListener("click",ev2=>{ev2.preventDefault(); const i=+b.dataset.fi;
+    if(b.dataset.fxk==="act"){const x=acts[i]; planToggle(d.code,{k:"act",id:"a:"+(x.id||x.u),t:x.t,p:x.p||0,u:x.u,img:x.img});}
+    else {const e=ev[i]; planToggle(d.code,{k:"ev",id:"e:"+(e.url||e.name),t:e.name,u:e.url,when:evDay(e)+(e.time?" · "+e.time:"")});}
+    try{trk("plan_tap",{c:d.city,src:"flight_step",k:b.dataset.fxk})}catch(e){} }));
 }
 /* flight step: load the package's real flights for the hotel shown, silently (reused by the next steps) */
 /* package search that makes sure the card's hotel is in the results: the API returns max 30 per sort,
