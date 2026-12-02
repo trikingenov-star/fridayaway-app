@@ -1941,6 +1941,23 @@ html body .xpMap{background:var(--c-soft)!important;color:var(--primary)!importa
 
 /* logo: "away" in brand turquoise everywhere (same as Instagram) */
 html body .brand b,html body .bpBrand b,html body #setupBrand b{color:#2DC8C3!important}
+/* ===== map bottom closer to the tab bar, round filter, plain ?, compact "where else" link, events tab ===== */
+@media (max-width:959px){
+  html body.mapOn .pillBar{bottom:calc(58px + env(safe-area-inset-bottom,0px) * .55)!important}
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapChips,html body #mapView:is(.ms-atlas,.ms-soft) .mapSub{bottom:calc(118px + env(safe-area-inset-bottom,0px) * .55)!important}
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapHint,html body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:calc(168px + env(safe-area-inset-bottom,0px) * .55)!important}
+  html body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapHint,html body.mapOn #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapCard{bottom:calc(124px + env(safe-area-inset-bottom,0px) * .55)!important}
+  html body #pillBar button.pbF#pbF{width:36px;height:36px;padding:0!important;border-radius:50%;display:grid;place-items:center}
+  html body #pillBar button.pbF#pbF #pbFt{display:grid!important;place-items:center;gap:0;width:100%;height:100%}
+  html body #pillBar button.pbF#pbF .pbFi{display:block;margin:0}
+}
+html body #pillBar button.pbH#pbH{background:transparent!important;width:26px;font-size:19px;font-weight:800;box-shadow:none}
+html body #pillBar button.pbH#pbH:hover{background:transparent!important;opacity:.75}
+html body .xpMap{display:inline-flex!important;align-items:center;gap:4px;max-width:100%;margin-top:6px;padding:3px 9px!important;border-radius:999px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--c-pastel)!important}
+html body .xpMap span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body .xpMap em{font-style:normal;flex:none}
+html body .xpTabs i{font-style:normal;opacity:.7;margin-left:3px;font-size:12px}
+.xpNone{color:var(--muted);font-size:13.5px;padding:14px 2px;margin:0}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -4371,7 +4388,7 @@ function renderXC(d){
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xc]"); if(b){e.stopPropagation();e.preventDefault();openXC(b.dataset.xc);}},true);
 /* sheet to explore and add (inside the weekend) */
-let XPT="act", XPALL=false;
+let XPT="act", XPALL=false, XPEV=false;
 /* budget left for activities: budget minus the package price (the one shown in the summary, or the saved one) minus what is already in the plan */
 function xpLeft(d){ if(!S.budgetOn) return {on:false};
   const P=document.getElementById("wzPlan"), sv=S.saved.find(s=>s.code===d.code); let base=P&&P.dataset.code===d.code?+P.dataset.pr:0;
@@ -4390,22 +4407,25 @@ let XPIN=null; /* Activities tab renders the same list inline */
 function renderXP(d){
   const ov=$("xpOv"); const o=(ov&&!ov.hidden)?ov:(XPIN&&XPIN.code===d.code&&document.body.contains(XPIN.el)?XPIN.el:null); if(!o) return; const it=xpIt();
   const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
-  if(XPT==="ev"&&!ev.length) XPT="act"; if(XPT==="act"&&!acts.length&&ev.length) XPT="ev";
+  if(XPT==="ev"&&!ev.length&&!(XPEV&&XPIN&&o===XPIN.el)) XPT="act"; if(XPT==="act"&&!acts.length&&ev.length) XPT="ev";
   const inPlan=id=>planOf(d.code).some(x=>x.id===id);
-  const tabs=acts.length&&ev.length?`<div class="xpTabs"><button data-xpt="act" aria-pressed="${XPT==="act"}">🎟️ ${it?"Attività":"Activities"}</button><button data-xpt="ev" aria-pressed="${XPT==="ev"}">🎫 ${it?"Eventi":"Events"}</button></div>`:"";
+  const inl=o!==ov, evRaw=EVT[evKey(d)], evBusy=evRaw===undefined||evRaw==="busy";
+  if(inl&&XPT==="ev"&&!ev.length) XPT=XPEV?"ev":XPT;
+  const tabs=inl||(acts.length&&ev.length)?`<div class="xpTabs"><button data-xpt="act" aria-pressed="${XPT==="act"}">🎟️ ${it?"Attività":"Activities"}${inl&&acts.length?` <i>${acts.length}</i>`:""}</button><button data-xpt="ev" aria-pressed="${XPT==="ev"}">🎫 ${it?"Eventi":"Events"}${inl?` <i>${evBusy?"…":ev.length}</i>`:""}</button></div>`:"";
   const xl=xpLeft(d), ad0=planAdults();
-  const mapLink=t=>{const c=window.faMapCat&&window.faMapCat(t); return c?`<button type="button" class="xpMap" data-mc="${c.k}">🗺️ ${it?"Vedi dove altro puoi farlo":"See where else you can do it"} · ${c.e} ${esc_(c.l)}</button>`:""};
+  const mapLink=t=>{const c=window.faMapCat&&window.faMapCat(t); return c?`<button type="button" class="xpMap" data-mc="${c.k}" title="${it?"Vedi dove altro puoi farlo":"See where else you can do it"}"><span>${c.e} ${esc_(c.l)}</span><em>· ${it?"dove altro":"where else"} ›</em></button>`:""};
   const btn=on=>`<button class="xpAdd">${on?(it?"✓ Aggiunta":"✓ Added"):(it?"+ Aggiungi":"+ Add")}</button>`;
   const rows=XPT==="act"
     ?acts.map((x,i)=>{const id="a:"+(x.id||x.u),on=inPlan(id); if(!on&&!xpFits(d,x,xl)) return ""; return `<div class="xpIt${on?" on":""}" data-xi="${i}"><span class="evImg"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><div class="xpMid"><a href="${esc_(x.u)}" target="_blank" rel="noopener sponsored"><b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)} (${x.n.toLocaleString(it?"it-IT":"en-GB")}) · `:""}${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"pp"}${planAdults()>1?` · ${eur(x.p*planAdults())} ${it?"per":"for"} ${planAdults()}`:""}`:""}</small></a>${mapLink(x.t)}</div>${btn(on)}</div>`}).join("")
     :ev.map((e,i)=>{const id="e:"+(e.url||e.name),on=inPlan(id);return `<div class="xpIt${on?" on":""}" data-xi="${i}"><span class="evImg">${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:(EV_ICON[e.seg]||"🎫")}</span><a href="${esc_(e.url)}" target="_blank" rel="noopener"><b translate="no">${esc_(e.name)}</b><small>${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}${e.venue?" · "+esc_(e.venue):""}</small></a>${btn(on)}</div>`}).join("");
   const n=planOf(d.code).length, v=planSum(d.code);
   const noFit=XPT==="act"&&acts.length&&!rows.trim();
-  const empty=!acts.length&&!ev.length?`<p>${it?"Nessuna attività disponibile per ora.":"Nothing available right now."}</p>`:noFit?`<p>${it?"Nessuna attività rientra nel budget rimasto.":"No activity fits the budget you have left."}</p>`:"";
+  const evEmpty=inl&&XPT==="ev"&&!ev.length?`<p class="xpNone">${evBusy?(it?"Cerco concerti, sport e spettacoli…":"Looking for concerts, sport and shows…"):(it?`Nessun concerto, partita o spettacolo su Ticketmaster a ${esc_(d.city)} nelle tue date.`:`No concerts, sport or shows on Ticketmaster in ${esc_(d.city)} for your dates.`)}</p>`:"";
+  const empty=evEmpty?evEmpty:!acts.length&&!ev.length?`<p>${it?"Nessuna attività disponibile per ora.":"Nothing available right now."}</p>`:noFit?`<p>${it?"Nessuna attività rientra nel budget rimasto.":"No activity fits the budget you have left."}</p>`:"";
   const note=XPT==="act"&&xl.on?`<div class="xpBud">💡 <span>${it?`Ti restano <b>${eur(xl.left)}</b> di budget`:`You have <b>${eur(xl.left)}</b> of budget left`} · ${XPALL?(it?"mostro tutte":"showing all"):(it?"mostro solo quelle che ci rientrano":"showing only what fits")}</span><button type="button" id="xpAll">${XPALL?(it?"Solo nel budget":"Only in budget"):(it?"Mostra tutte":"Show all")}</button></div>`:XPT==="act"&&xl.over?`<div class="xpBud over">⚠️ <span>${it?`Sei già oltre il budget di <b>${eur(-xl.left)}</b>`:`You are already <b>${eur(-xl.left)}</b> over budget`}</span></div>`:"";
   o.innerHTML=`<div class="evCard"><button class="evX" aria-label="Close">✕</button><h3>${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</h3><p>${it?"Aggiungi al tuo weekend: le prenoti dopo il volo, una per una":"Add them to your weekend: you book each one after the trip"}${planAdults()>1?(it?` · prezzi per ${planAdults()} persone`:` · prices for ${planAdults()} people`):""}.</p>${tabs}${note}${rows}${empty}<div class="xpFoot"><span>${n?`${it?"Nel piano":"In your plan"}: <b>${n}</b>${v?` · <b>${eur(v)}</b>${planAdults()>1?` (${planAdults()} ${it?"pers.":"people"})`:""}`:""}`:(it?"Niente aggiunto per ora":"Nothing added yet")}</span><button class="xpDone">${it?"Fatto":"Done"}</button></div></div>`;
   { const ex=o.querySelector(".evX"), xd=o.querySelector(".xpDone"), cl=()=>{ if(o===ov) o.hidden=true; }; if(ex) ex.onclick=cl; if(xd) xd.onclick=cl; }
-  o.querySelectorAll("[data-xpt]").forEach(b=>b.onclick=()=>{XPT=b.dataset.xpt;renderXP(d)});
+  o.querySelectorAll("[data-xpt]").forEach(b=>b.onclick=()=>{XPT=b.dataset.xpt;XPEV=XPT==="ev";renderXP(d)});
   const xa=o.querySelector("#xpAll"); if(xa) xa.onclick=()=>{XPALL=!XPALL;renderXP(d)};
   o.querySelectorAll(".xpMap").forEach(b=>b.onclick=e=>{e.stopPropagation(); window.faMapShow&&window.faMapShow({cat:b.dataset.mc,from:"activity"})});
   o.querySelectorAll(".xpAdd").forEach(b=>b.onclick=()=>{const i=+b.closest(".xpIt").dataset.xi;
@@ -4863,10 +4883,10 @@ function renderActs(){
   document.getElementById("acPlan").innerHTML=n?`<button type="button" class="acGo" id="acGo">${n} ${T3("in your plan","nel tuo piano","en tu plan")} · ${T3("Go to booking","Vai alla prenotazione","Ir a reservar")} ›</button>`:"";
   const g=document.getElementById("acGo"); if(g) g.onclick=()=>{ openSheet(d.code); setTimeout(()=>{try{wzGo(3)}catch(e){}},900) };
   const grid=document.getElementById("acGrid");
-  if(!(XPIN&&XPIN.code===d.code&&grid.firstChild)){ XPT="act"; XPALL=false; grid.innerHTML=`<div class="evCard"><div class="pskel" style="height:60px"></div><div class="pskel" style="height:60px"></div></div>`; }
+  if(!(XPIN&&XPIN.code===d.code&&grid.firstChild)){ XPT="act"; XPALL=false; XPEV=false; grid.innerHTML=`<div class="evCard"><div class="pskel" style="height:60px"></div><div class="pskel" style="height:60px"></div></div>`; }
   XPIN={code:d.code,el:grid};
   vxGet(d).then(()=>renderXP(d)).catch(()=>renderXP(d));
-  try{ if(mcp&&mcp.events&&EVT[evKey(d)]===undefined) loadEvents(d).then(()=>renderXP(d)); }catch(e){}
+  try{ if(mcp&&EVT[evKey(d)]===undefined) loadEvents(d).then(()=>renderXP(d)); else if(!mcp) setTimeout(()=>{ if(ACT.code===d.code&&mcp) renderActs() },1200); }catch(e){}
   renderXP(d);
 }
 { const _pt=planToggle; planToggle=function(){ const r=_pt.apply(this,arguments); try{ if(!document.querySelector('main[data-s="acts"]').hidden){ const c=ACT.code, n=planOf(c).length; const ch=document.querySelector(`#acCities [data-acc="${c}"]`); if(ch){ const d=DATA.find(x=>x.code===c); ch.textContent=d.city+(n?` · ${n}`:""); } const ap=document.getElementById("acPlan"); if(ap){ ap.innerHTML=n?`<button type="button" class="acGo" id="acGo">${n} ${T3("in your plan","nel tuo piano","en tu plan")} · ${T3("Go to booking","Vai alla prenotazione","Ir a reservar")} ›</button>`:""; const g=document.getElementById("acGo"); if(g) g.onclick=()=>{ openSheet(c); setTimeout(()=>{try{wzGo(3)}catch(e){}},900) }; } } }catch(e){} return r }; }
