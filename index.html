@@ -5660,11 +5660,12 @@ body{margin:0}
 html body .pbF #pbFt{display:inline-flex;align-items:center;gap:5px} html body .pbF .pbFi{width:16px;height:16px;flex:none}
 @media (max-width:1023px){
   html body .pbF .pbFl{display:none}
-  html body #pillBar button.pbV#pbV{display:inline-flex!important;align-items:center;gap:5px;width:auto!important;padding:0 13px 0 11px;font:inherit;font-size:13px;font-weight:800;background:var(--primary)!important;color:#fff!important;box-shadow:0 3px 10px color-mix(in srgb,var(--primary) 38%,transparent)}
-  html body #pillBar button.pbV#pbV svg{width:17px;height:17px;color:#fff!important}
+  html body #pillBar button.pbV#pbV{display:inline-flex!important;align-items:center;gap:5px;justify-content:center;width:36px!important;height:36px!important;padding:0;background:var(--primary)!important;color:#fff!important;box-shadow:0 3px 10px color-mix(in srgb,var(--primary) 38%,transparent)}
+  html body #pillBar button.pbV#pbV svg{width:19px;height:19px;color:#fff!important}
   html body #pillBar button.pbV#pbV:hover{background:color-mix(in srgb,var(--primary) 88%,#000)!important}
 }
-@media (max-width:380px){ html body #pillBar button.pbV#pbV{padding:0 10px 0 9px;font-size:12px} }
+@media (max-width:430px){ html body #pillBar button.pbV#pbV{width:34px!important;height:34px!important} }
+html body #pillBar button.pbV#pbV .pbVl{display:none}
 .mapFilt{display:none}
 @media (min-width:1024px){
   #mapView .mapFilt{display:inline-flex;position:absolute;left:12px;top:calc(56px + env(safe-area-inset-top,0px));z-index:6;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--gl-line,rgba(0,0,0,.08));background:var(--gl-strong,#fff);color:var(--primary);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 4px 14px rgba(30,20,90,.12)}
