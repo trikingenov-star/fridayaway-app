@@ -1803,6 +1803,21 @@ button.fxC,button.vxC{font:inherit;text-align:left;cursor:pointer;padding:0}
 html body :is(#mapTog,#mapTogIn) button[aria-pressed="false"]{background:color-mix(in srgb,var(--primary) 14%,transparent)!important;color:var(--primary)!important}
 html body :is(#mapTog,#mapTogIn) button[aria-pressed="false"]:hover{background:color-mix(in srgb,var(--primary) 22%,transparent)!important}
 html body :is(#mapTog,#mapTogIn) button[aria-pressed="false"] svg{color:var(--primary)}
+
+/* Filters / Customize look like the other "you can tap this" controls: pastel purple pills (only the active Cards/Map option is white) */
+html body .sumbar.sbx .sb-e{border-left:0;margin:4px 0;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+html body .sumbar.sbx:hover .sb-e{background:color-mix(in srgb,var(--primary) 22%,transparent)}
+html body #mapView .mapFilt{background:color-mix(in srgb,var(--primary) 14%,var(--surface))!important;color:var(--primary)!important;border-color:transparent!important}
+/* Book row: the main button says what it books; activity buttons get a small "Book separately" label */
+.wzBtns.has{padding-top:15px;position:relative}
+.wzBtns.has .wzX{position:relative;overflow:visible}
+.wzBtns.has .wzGo+.wzX::before{content:attr(data-sep);position:absolute;top:-15px;left:0;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+/* card: a visible "Book ›" next to the price (tapping the card already opens the booking; this makes it obvious) */
+.card .prR{align-self:flex-start;margin-top:14px}
+.bookCta{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 16px;border-radius:999px;background:var(--primary);color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 16px color-mix(in srgb,var(--primary) 35%,transparent);cursor:pointer;white-space:nowrap}
+.bookCta svg{width:16px;height:16px}
+.card:hover .bookCta{filter:brightness(1.08)}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -2896,7 +2911,7 @@ function cardHTML(o,pos){
       ${fcLegs(d.code)?"":S.trip.live||!FL[d.code]?`<div class="leg exactNote" style="grid-template-columns:1fr"><span>Exact flights are shown when you open this weekend</span></div>`:timeIssue(d.code)?`<div class="leg" style="grid-template-columns:1fr"><span>Flights to match your times (${timeTxt()}) are picked when you book</span></div>`:FL[d.code]&&FL[d.code].note?`<div class="warnline">${FL[d.code].note}</div>`:earlyReturn(d.code)?`<div class="warnline">Early flight home on Sunday (${FL[d.code].i[2]})</div>`:""}
       ${pos<2?`<div class="cardFacts" data-cf="${d.code}">${cardFactsInner(d,h)}</div>`:""}
       ${up?`<div class="upg"><span><b>+${eur(up.price-h.price)}</b> for ${starStr(up.stars)} ${up.name.length>26?up.name.slice(0,25)+"…":up.name}${up.rating?` · ${(up.rating/10).toFixed(1)}`:""}</span><button data-up="${d.code}|${up.j}">Step up</button></div>`:""}
-      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price">${eur(h.price)}</div>${pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"></div></div>
+      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price">${eur(h.price)}</div>${pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
     </div></article>`;
 }
 /* Budget margin: what is left of the budget once flight + hotel are paid, and what that is per day there. */
@@ -4180,8 +4195,8 @@ function kindOf(x){const t=String(x.t||"").toLowerCase();
   if(/tour|tuk|walk|bike|day trip|sightseeing|excursion/.test(t)) return "tour";
   return "ticket";}
 function wzFootRender(){const f=$("wzFoot"); if(!f||!WZF) return; const {code,url,pr}=WZF, X=planOf(code), it=xpIt();
-  const ex=X.map(x=>{const p=provOf(x.u); return `<a class="wzX" href="${esc_(x.u)}" target="_blank" rel="noopener${x.k==="act"?" sponsored":""}" style="--pc:${p.c}" title="${esc_(x.t)}${p.n?` · ${esc_(p.n)}`:""}" aria-label="${L3("Book","Prenota","Reservar")} ${esc_(x.t)}${p.n?` · ${esc_(p.n)}`:""}">${fIco(kindOf(x))}</a>`}).join("");
-  f.innerHTML=`<div class="wzFootTot"><small>${L3("Total","Totale","Total")}</small><b>${eur(pr,true)}</b></div><div class="wzGoW"><div class="wzBtns${X.length?" has":""}"><a class="checkout wzGo" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${L3("Book now","Prenota ora","Reservar")}</span><i>${fIco("plane")}${fIco("bed")}</i></a>${ex}</div></div><small class="wzGoNote">${X.length?L3("Flight + hotel on lastminute.com · extras on partner sites","Volo + hotel su lastminute.com · extra sui siti partner","Vuelo + hotel en lastminute.com · extras en webs socias"):L3("Secure booking on lastminute.com · official partner","Prenoti su lastminute.com · partner ufficiale","Reservas en lastminute.com · socio oficial")}</small>`;}
+  const ex=X.map(x=>{const p=provOf(x.u); return `<a class="wzX" href="${esc_(x.u)}" target="_blank" rel="noopener${x.k==="act"?" sponsored":""}" style="--pc:${p.c}" data-sep="${L3("Book separately","Prenota a parte","Reserva aparte")}" title="${esc_(x.t)}${p.n?` · ${esc_(p.n)}`:""}" aria-label="${L3("Book","Prenota","Reservar")} ${esc_(x.t)}${p.n?` · ${esc_(p.n)}`:""}">${fIco(kindOf(x))}</a>`}).join("");
+  f.innerHTML=`<div class="wzFootTot"><small>${L3("Total","Totale","Total")}</small><b>${eur(pr,true)}</b></div><div class="wzGoW"><div class="wzBtns${X.length?" has":""}"><a class="checkout wzGo" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${X.length?L3("Flight + hotel","Volo + hotel","Vuelo + hotel"):L3("Book flight + hotel","Prenota volo + hotel","Reservar vuelo + hotel")}</span><i>${fIco("plane")}${fIco("bed")}</i></a>${ex}</div></div><small class="wzGoNote">${X.length?L3("Flight + hotel on lastminute.com · extras on partner sites","Volo + hotel su lastminute.com · extra sui siti partner","Vuelo + hotel en lastminute.com · extras en webs socias"):L3("Secure booking on lastminute.com · official partner","Prenoti su lastminute.com · partner ufficiale","Reservas en lastminute.com · socio oficial")}</small>`;}
 function xpRefresh(code){const d=DATA.find(x=>x.code===code); if(!d) return; const h=hotelFor(d);
   document.querySelectorAll(`[data-xp="${code}"]`).forEach(el=>{el.innerHTML=xpRowInner(d)});
   if(h) document.querySelectorAll(`[data-xs="${code}"]`).forEach(el=>{el.innerHTML=xpSumInner(d,h)});
