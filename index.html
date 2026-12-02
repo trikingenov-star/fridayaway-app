@@ -1825,6 +1825,23 @@ html.neg{--gl-top:rgba(22,22,30,.5)}
 html body header.top{background:var(--gl-top)!important;-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-bottom:1px solid var(--gl-line)}
 @media (min-width:1024px){ html body header.top{box-shadow:0 0 0 100vmax var(--gl-top)!important} }
 html body .pillBar{background:var(--gl)!important;-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--gl-edge)}
+
+/* ONE palette for controls: grey = neutral tappable, dark purple = selected / main action,
+   pastel purple = "tap here" secondary, soft pastel (greyer) = info rows you can open. Same everywhere. */
+:root{--c-grey:rgba(120,120,128,.12);--c-grey-h:rgba(120,120,128,.18);--c-dark:var(--primary);--c-pastel:color-mix(in srgb,var(--primary) 14%,transparent);--c-pastel-h:color-mix(in srgb,var(--primary) 22%,transparent);--c-soft:color-mix(in srgb,var(--primary) 7%,rgba(120,120,128,.07))}
+html.neg{--c-grey:rgba(118,118,128,.22);--c-grey-h:rgba(118,118,128,.3);--c-pastel:color-mix(in srgb,var(--primary) 24%,transparent);--c-pastel-h:color-mix(in srgb,var(--primary) 32%,transparent);--c-soft:color-mix(in srgb,var(--primary) 12%,rgba(118,118,128,.14))}
+/* grey */
+html body :is(.t3Btn,.instBtn,.helpBtn,.stBtn,.userBtn,#pbO,.pillBar .pbSeg>button:not(.pbV),.hotelL.hotelGo,.card .hotelRow){background:var(--c-grey)!important}
+html body .pother:not(.on){background:var(--c-grey)!important;border-color:transparent!important}
+html body .chip:not([aria-pressed="true"]),html body .bchip:not([aria-pressed="true"]){background:var(--c-grey)!important;border-color:transparent!important;color:var(--ink)!important}
+/* dark purple = selected */
+html body .chip[aria-pressed="true"],html body .bchip[aria-pressed="true"]{background:var(--c-dark)!important;border-color:var(--c-dark)!important;color:#fff!important}
+/* pastel purple = secondary "tap here" */
+html body :is(.pbF,.pbV,.sumbar.sbx .sb-e,#mapView .mapFilt,#mapTog button[aria-pressed="false"],#mapTogIn button[aria-pressed="false"]){background:var(--c-pastel)!important;color:var(--primary)!important;border-color:transparent!important}
+html body :is(.pbF,.pbV,.sumbar.sbx .sb-e,#mapView .mapFilt):hover{background:var(--c-pastel-h)!important}
+html body .pbV svg{color:var(--primary)}
+/* soft pastel = info rows you can open */
+html body .card .xpBtn,html body .evPill.xpBtn{background:var(--c-soft)!important;color:var(--primary)!important}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
