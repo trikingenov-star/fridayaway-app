@@ -1842,6 +1842,76 @@ html body :is(.pbF,.pbV,.sumbar.sbx .sb-e,#mapView .mapFilt):hover{background:va
 html body .pbV svg{color:var(--primary)}
 /* soft pastel = info rows you can open */
 html body .card .xpBtn,html body .evPill.xpBtn{background:var(--c-soft)!important;color:var(--primary)!important}
+
+/* nav restructure: header = Saved · Settings · Profile; trip bar ? = quick help; Discover tab toggles map */
+html body .t3Btn,html body.v2 .t3Btn,html body .top .instBtn,html body.v2 .top .instBtn,html body .top .helpBtn{display:none!important}
+html body #pillBar button.pbV#pbV.pbV{display:none!important}
+.svBtn{position:relative;flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--c-grey);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.svBtn svg{width:17px;height:17px}
+.svBtn .count{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--primary);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1}
+.svBtn .count[hidden]{display:none}
+.pbH{flex:none;width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;font:inherit;font-weight:800;font-size:16px;cursor:pointer;background:var(--c-pastel)!important;color:var(--primary)!important;padding:0}
+html body .tabbar button[data-tab="discover"][aria-current="page"]{color:var(--primary)}
+html body .tabbar button[data-tab="discover"][aria-current="page"] svg{color:var(--primary)}
+/* Saved | Top 3 switch */
+.svSw{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--c-grey);margin:6px 0 14px}
+.svSw button{flex:1;border:0;border-radius:10px;padding:9px 0;font:inherit;font-weight:700;font-size:14px;background:none;color:var(--ink);cursor:pointer}
+.svSw button[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--primary)}
+.svSw i{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:700}
+.svTopOn #savedList,.svTopOn #cmpWrap,.svTopOn #savedEv,.svTopOn .toggle,.svTopOn>h2{display:none!important}
+.sec:not(.svTopOn) #alertBtnWrap{display:none}
+.svT3n{margin:0 0 10px;font-size:13px}
+.svT3{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.t3i{display:grid;grid-template-columns:34px 64px 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--surface);box-shadow:0 2px 12px rgba(20,20,60,.07);cursor:pointer}
+.t3i .thumb{width:64px;height:64px;border-radius:12px;overflow:hidden}
+.t3i .thumb>*{width:100%;height:100%;object-fit:cover}
+.t3r{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--primary)}
+.t3r.r1{background:linear-gradient(135deg,#F7C948,#E3A008)}.t3r.r2{background:linear-gradient(135deg,#C9CED6,#9AA3AE)}.t3r.r3{background:linear-gradient(135deg,#E2A36B,#B86E35)}
+.t3b{display:flex;flex-direction:column;min-width:0}.t3b b{font-size:16px}.t3b small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3p{font-weight:800}
+/* Activities tab */
+.acCities{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 10px}
+.acCities::-webkit-scrollbar{display:none}
+.acCities .chip{white-space:nowrap;flex:none}
+.acGo{width:100%;border:0;border-radius:14px;padding:12px;margin:2px 0 10px;font:inherit;font-weight:800;background:var(--primary);color:#fff;cursor:pointer}
+.acH3{font-size:15px;margin:14px 0 8px}
+.acRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.acC{display:flex;flex-direction:column;gap:3px;text-align:left;border:0;padding:0 0 8px;border-radius:14px;background:var(--surface);box-shadow:0 2px 10px rgba(20,20,60,.07);font:inherit;cursor:pointer;overflow:hidden}
+.acC .acI{position:relative;display:block;height:96px;background:var(--c-soft)}
+.acC .acI img{width:100%;height:100%;object-fit:cover;display:block}
+.acC b{font-size:13px;line-height:1.25;padding:4px 9px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acC small{font-size:11.5px;color:var(--muted);padding:0 9px}
+.acC.on{box-shadow:0 0 0 2px var(--primary)}
+.acC.on .fxPlus{background:var(--primary);color:#fff}
+/* quick help sheet */
+.hpOv{position:fixed;inset:0;z-index:300;background:rgba(10,10,30,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.hpOv{align-items:center}}
+.hpBox{width:min(440px,100%);max-height:85vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:22px 22px 0 0;padding:18px 18px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+@media (min-width:700px){.hpBox{border-radius:22px}}
+.hpT{display:block;font-size:18px;margin-bottom:10px}
+.hpR{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.hpR span{font-size:20px;width:26px;text-align:center;flex:none}.hpR p{margin:0;font-size:14px;line-height:1.4}
+.hpF{display:flex;gap:8px;margin-top:12px}
+.hpF button{flex:1;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;cursor:pointer}
+.hpTour{background:var(--c-pastel);color:var(--primary)}.hpOk{background:var(--primary);color:#fff}
+/* app tour */
+.coach{position:fixed;inset:0;z-index:320}
+.coHole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,10,30,.62);transition:all .25s ease;pointer-events:none}
+.coTip{position:fixed;width:280px;background:var(--surface);color:var(--ink);border-radius:16px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.coN{color:var(--muted);font-weight:700;font-size:11.5px}.coT{display:block;font-size:16px;margin:2px 0 4px}.coD{margin:0 0 10px;font-size:13.5px;line-height:1.4}
+.coF{display:flex;justify-content:space-between;gap:8px}.coF button{border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}
+.coSkip{background:var(--c-grey);color:var(--ink)}.coNext{background:var(--primary);color:#fff}
+
+/* map keeps the tab bar (Discover toggles back to cards); trip bar sits above it */
+@media (max-width:959px){ html body.mapOn .tabbar{display:grid!important} html body.mapOn .pillBar{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important} }
+@media (min-width:960px){ html body.mapOn .tabbar{display:flex!important} }
+
+/* phone map: tab bar + trip bar at the bottom, so chips / hint / place card sit above them */
+@media (max-width:959px){
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapChips,html body #mapView:is(.ms-atlas,.ms-soft) .mapSub{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapHint,html body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:calc(182px + env(safe-area-inset-bottom,0px))!important}
+  html body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapHint,html body.mapOn #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapCard{bottom:calc(138px + env(safe-area-inset-bottom,0px))!important}
+}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -1885,7 +1955,7 @@ html body .card .xpBtn,html body .evPill.xpBtn{background:var(--c-soft)!importan
 <div class="app">
   <header class="top gut">
     <div class="brand"><img class="logo" alt="" src="data:image/png;base64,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"><span>Friday<b>away</b></span></div>
-    <div class="topR"><div class="trip" id="tripTxt"></div><button class="t3Btn" id="t3Btn" aria-label="Top 3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg><span>Top 3</span></button><button class="instBtn" data-src="header" hidden><span aria-hidden="true">📲</span><span class="ibT">Install</span></button><button type="button" class="helpBtn" aria-label="How it works" title="How it works">?</button><div class="stW"><button type="button" class="stBtn" aria-label="Settings" title="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="stMenu" hidden><small class="stH" data-st="lang">Language</small><div class="lang"><div class="langMenu stLang notr" translate="no"><button type="button" data-lang="it" aria-pressed="false">IT</button><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div></div><button type="button" class="darkBtn stRow" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span data-st="dark">Dark mode</span><i class="stSw"></i></button></div></div><button class="userBtn" aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c1.2-3.8 4.2-5.6 7.5-5.6s6.3 1.8 7.5 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="uIn"></span></button></div>
+    <div class="topR"><div class="trip" id="tripTxt"></div><button class="t3Btn" id="t3Btn" aria-label="Top 3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg><span>Top 3</span></button><button class="instBtn" data-src="header" hidden><span aria-hidden="true">📲</span><span class="ibT">Install</span></button><button type="button" class="helpBtn" aria-label="How it works" title="How it works">?</button><button type="button" class="svBtn" id="svBtn" aria-label="Saved" title="Saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span class="count" id="savedCount" hidden></span></button><div class="stW"><button type="button" class="stBtn" aria-label="Settings" title="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="stMenu" hidden><small class="stH" data-st="lang">Language</small><div class="lang"><div class="langMenu stLang notr" translate="no"><button type="button" data-lang="it" aria-pressed="false">IT</button><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div></div><button type="button" class="darkBtn stRow" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span data-st="dark">Dark mode</span><i class="stSw"></i></button><button type="button" class="stRow" data-tour><b class="stQ">?</b><span data-st="tour">App tour</span></button><button type="button" class="stRow" data-inst hidden><b class="stQ">📲</b><span data-st="inst">Install the app</span></button></div></div><button class="userBtn" aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c1.2-3.8 4.2-5.6 7.5-5.6s6.3 1.8 7.5 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="uIn"></span></button></div>
   </header>
 
   <!-- DISCOVER -->
@@ -1928,7 +1998,7 @@ html body .card .xpBtn,html body .evPill.xpBtn{background:var(--c-soft)!importan
       <span class="read" id="read"></span>
     </div>
 
-    <div class="pillBar" id="pillBar" role="group" aria-label="Trip"><div class="pbSeg"><button type="button" data-m="orig" id="pbO"></button><button type="button" data-m="date" id="pbD"></button><button type="button" data-m="adults" id="pbA"></button><button type="button" data-m="budget" id="pbB"></button></div><button type="button" class="pbV" id="pbV" aria-label="Map"></button><button type="button" class="pbF" data-m="full" id="pbF"><span id="pbFt">Filters</span><i id="pillN"></i></button></div>
+    <div class="pillBar" id="pillBar" role="group" aria-label="Trip"><div class="pbSeg"><button type="button" data-m="orig" id="pbO"></button><button type="button" data-m="date" id="pbD"></button><button type="button" data-m="adults" id="pbA"></button><button type="button" data-m="budget" id="pbB"></button></div><button type="button" class="pbV" id="pbV" aria-label="Map"></button><button type="button" class="pbH" id="pbH" aria-label="Help">?</button><button type="button" class="pbF" data-m="full" id="pbF"><span id="pbFt">Filters</span><i id="pillN"></i></button></div>
     <div class="whoBar" id="whoBar" hidden><span id="whoTxt"></span><button id="whoSwitch">Pass the phone</button></div>
 
     <div class="budBar" id="budBar" role="group" aria-label="Budget"></div>
@@ -1965,9 +2035,19 @@ html body .card .xpBtn,html body .evPill.xpBtn{background:var(--c-soft)!importan
   </main>
 
   <!-- SAVED -->
+  <main class="screen gut" data-s="acts" hidden>
+    <div class="sec">
+      <h2 id="acH">Activities</h2>
+      <p class="muted" id="acSub"></p>
+      <div class="acCities" id="acCities"></div>
+      <div id="acPlan"></div>
+      <div class="acGrid" id="acGrid"></div>
+    </div>
+  </main>
   <main class="screen gut" data-s="saved" hidden>
     <div class="sec">
       <h2>Saved weekends</h2>
+      <div id="svTop3"></div>
       <div id="alertBtnWrap"></div>
       
       <div id="savedList" class="sec" style="margin-top:0"></div>
@@ -2084,7 +2164,7 @@ html body .card .xpBtn,html body .evPill.xpBtn{background:var(--c-soft)!importan
 
   <nav class="tabbar" aria-label="App">
     <button data-tab="discover" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6"/></svg>Discover</button>
-    <button data-tab="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Saved<span class="count" id="savedCount" hidden></span></button>
+    <button data-tab="acts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>Activities</button>
     <button data-tab="together"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5M11 20c0-3 2.5-5 5-5s5 2 5 5"/></svg>Together</button>
     <button data-tab="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/></svg>Top 3</button>
   </nav>
@@ -2134,7 +2214,7 @@ const I18N=(()=>{
   "Saved weekends":"Weekend salvati","See all ›":"Vedi tutti ›","See total price ›":"Vedi il prezzo totale ›","Use this room":"Usa questa camera","Use these flights":"Usa questi voli","Finding the best room and flights…":"Cerco la camera e i voli migliori…","Change":"Cambia","Choose another hotel":"Scegli un altro hotel","No rooms left for these dates. Pick another hotel.":"Nessuna camera disponibile per queste date. Scegli un altro hotel.","Rent a car at the airport":"Noleggia un'auto in aeroporto","What's on in your saved cities":"Eventi nelle tue città salvate","During your weekend · tap an event for tickets":"Durante il tuo weekend · tocca un evento per i biglietti","All cities":"Tutte le città","Looking for events in your saved cities…":"Cerco eventi nelle tue città salvate…","Events from Ticketmaster":"Eventi da Ticketmaster","Events in your saved cities":"Eventi nelle tue città salvate","Show price per person":"Mostra il prezzo a persona","Decide together":"Decidete insieme",
   "Everyone swipes the same deck. Only weekends you all like show up.":"Tutti scorrono le stesse carte. Compaiono solo i weekend che piacciono a tutti.",
   "Game lobby":"Sala giocatori","↻ Start over":"↻ Ricomincia","Start over":"Ricomincia","Your matches":"I vostri match","Send me the Top 3 every Thursday":"Mandami la Top 3 ogni giovedì",
-  "Discover":"Scopri","Saved":"Salvati","Together":"Insieme","App":"App","Plan your weekend":"Pianifica il tuo weekend",
+  "Discover":"Scopri","Saved":"Salvati","Activities":"Attività","Map":"Mappa","Together":"Insieme","App":"App","Plan your weekend":"Pianifica il tuo weekend",
   "Budget, mood, departure and dates. We find the flight + hotel weekends that fit.":"Budget, mood, partenza e date. Troviamo noi i weekend volo + hotel che fanno per te.",
   "Close ✕":"Chiudi ✕","Close":"Chiudi","Show weekends":"Mostra i weekend","Show my destination!":"Mostrami la meta!","Finding your perfect weekends":"Cerchiamo i tuoi weekend perfetti","It only takes a few seconds.":"Ci vuole solo qualche secondo.",
   "Add player":"Aggiungi giocatore","All ✓":"Tutti ✓","Book":"Prenota","Continue":"Continua","Direct flights":"Voli diretti","Done ✓":"Fatto ✓","Double room":"Camera doppia","Twin room":"Camera doppia con due letti","Single room":"Camera singola",
@@ -2285,7 +2365,7 @@ const I18N=(()=>{
   "All cities":"Todas las ciudades","Looking for events in your saved cities…":"Buscando eventos en tus ciudades guardadas…","Events from Ticketmaster":"Eventos de Ticketmaster","Events in your saved cities":"Eventos en tus ciudades guardadas",
   "Show price per person":"Mostrar precio por persona","Decide together":"Decidid juntos","Everyone swipes the same deck. Only weekends you all like show up.":"Todos deslizan las mismas cartas. Solo aparecen los fines de semana que os gustan a todos.",
   "Game lobby":"Sala de juego","↻ Start over":"↻ Empezar de nuevo","Start over":"Empezar de nuevo","Your matches":"Vuestros matches","Send me the Top 3 every Thursday":"Envíame el Top 3 cada jueves",
-  "Discover":"Descubrir","Saved":"Guardados","Together":"Juntos","App":"App","Plan your weekend":"Planea tu fin de semana",
+  "Discover":"Descubrir","Saved":"Guardados","Activities":"Actividades","Map":"Mapa","Together":"Juntos","App":"App","Plan your weekend":"Planea tu fin de semana",
   "Budget, mood, departure and dates. We find the flight + hotel weekends that fit.":"Presupuesto, ánimo, salida y fechas. Encontramos los fines de semana con vuelo + hotel que encajan.",
   "Close ✕":"Cerrar ✕","Close":"Cerrar","Show weekends":"Ver fines de semana","Show my destination!":"¡Muéstrame el destino!","Finding your perfect weekends":"Buscando tus fines de semana perfectos","It only takes a few seconds.":"Solo tarda unos segundos.",
   "Add player":"Añadir jugador","All ✓":"Todos ✓","Book":"Reservar","Continue":"Continuar","Direct flights":"Vuelos directos","Done ✓":"Hecho ✓","Double room":"Habitación doble","Twin room":"Habitación twin","Single room":"Habitación individual",
@@ -3110,7 +3190,7 @@ document.addEventListener("click",e=>{const t=e.target; if(!t.closest) return;
   const g=t.closest(".stBtn"), m=document.querySelector(".stMenu"); if(!m) return;
   if(g){ if(m.parentElement!==document.body) document.body.appendChild(m); m.hidden=!m.hidden; g.setAttribute("aria-expanded",String(!m.hidden));
     const r=g.getBoundingClientRect(); m.style.top=(r.bottom+8)+"px"; m.style.right=Math.max(8,innerWidth-r.right)+"px"; const lg=document.documentElement.lang, it=lg==="it", es=lg==="es";
-    m.querySelectorAll("[data-st]").forEach(x=>x.textContent={lang:it?"Lingua":es?"Idioma":"Language",dark:it?"Modalità scura":es?"Modo oscuro":"Dark mode",tut:it?"Come funziona":es?"Cómo funciona":"How it works"}[x.dataset.st]); return; }
+    m.querySelectorAll("[data-st]").forEach(x=>x.textContent={lang:it?"Lingua":es?"Idioma":"Language",dark:it?"Modalità scura":es?"Modo oscuro":"Dark mode",tut:it?"Come funziona":es?"Cómo funciona":"How it works",tour:it?"Tour dell'app":es?"Tour de la app":"App tour",inst:it?"Installa l'app":es?"Instalar la app":"Install the app"}[x.dataset.st]); { const ib=document.querySelector(".top .instBtn"), ir=m.querySelector("[data-inst]"); if(ir) ir.hidden=!(ib&&!ib.hidden); } (()=>0); return; }
   if(!t.closest(".stMenu")||t.closest("[data-lang]")) { if(!t.closest(".stMenu")) m.hidden=true; } });
 function bpStart(){
   if(FS.el) return; const el=document.createElement("div"); el.className="bp notr"; el.setAttribute("translate","no"); FS.el=el; FS.t0=Date.now();
@@ -4698,11 +4778,14 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.prevent
 function showTab(t){
   document.querySelectorAll(".screen").forEach(s=>s.hidden=s.dataset.s!==t);
   document.querySelectorAll(".tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t||(t==="case"&&b.dataset.tab==="drop")?"page":"false"));
-  if(t==="saved") renderSaved(); if(t==="together") renderTogether(); if(t==="drop") renderDrop(); if(t==="profile") renderProfile();
+  if(t==="saved") renderSaved(); if(t==="acts") renderActs(); if(t==="together") renderTogether(); if(t==="drop") renderDrop(); if(t==="profile") renderProfile();
   try{pillSync()}catch(e){}
   window.scrollTo(0,0);
 }
-document.querySelectorAll(".tabbar button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.querySelectorAll(".tabbar button").forEach(b=>b.onclick=()=>{ const t=b.dataset.tab;
+  /* tapping Discover again switches cards <-> map */
+  if(t==="discover"&&!document.querySelector('main[data-s="discover"]').hidden&&window.faMapToggle){ window.faMapToggle(); return; }
+  showTab(t); });
 /* v2 look flag: ?v2=1 turns it on (remembered), ?v2=0 turns it off */
 (function(){try{const m=location.search.match(/[?&]v2=([01])/); if(m) localStorage.setItem("fa_v2",m[1]); if(localStorage.getItem("fa_v2")!=="0") document.body.classList.add("v2")}catch(e){document.body.classList.add("v2")}})();
 $("t3Btn").onclick=()=>showTab("drop");
@@ -4713,6 +4796,107 @@ function calc(){const v=i=>Math.max(0,parseFloat($("c"+i).value)||0);
   const extra=v(1)*v(2)/100*v(3)/100, drop=v(1)*v(5)/100*v(6)/100, g=(extra+drop)*v(4);
   $("o5").textContent=eur(g); $("o6").textContent=`${Math.round(extra).toLocaleString("en-GB")} extra bookings from conversion + ${Math.round(drop).toLocaleString("en-GB")} from Top 3. About ${eur(g*12)} a year. Placeholder inputs, not company data.`;}
 for(let i=1;i<=6;i++) $("c"+i).addEventListener("input",calc); calc();
+
+
+/* ===== header heart, Saved | Top 3 switch, Activities tab, quick help (?), app tour ===== */
+const T3=(en,it,es)=>{const l=document.documentElement.lang; return l==="it"?it:l==="es"?es:en};
+document.getElementById("svBtn").onclick=()=>showTab("saved");
+let SVMODE="all";
+function savedRanked(){ return S.saved.map(x=>{const d=DATA.find(y=>y.code===x.code); if(!d) return null; const o=scoreDest(d); o.h=d.hotels[x.j]||o.h; return o}).filter(Boolean).sort(byBudget); }
+function svTop3Render(){
+  const box=document.getElementById("svTop3"); if(!box) return;
+  const top=SVMODE==="top";
+  box.innerHTML=`<div class="svSw" role="tablist"><button type="button" role="tab" data-sv="all" aria-selected="${!top}">${T3("Saved","Salvati","Guardados")}${S.saved.length?` <i>${S.saved.length}</i>`:""}</button><button type="button" role="tab" data-sv="top" aria-selected="${top}">🏆 Top 3</button></div>`+
+   (top?(()=>{ const mine=savedRanked().slice(0,3), list=mine.length?mine:topList();
+     return `<p class="muted svT3n">${mine.length?T3("Your 3 best saved weekends, ranked by your taste and budget. We remind you every Thursday.","I tuoi 3 weekend salvati migliori, in base ai tuoi gusti e al budget. Te li ricordiamo ogni giovedì.","Tus 3 mejores fines de semana guardados, según tus gustos y presupuesto. Te los recordamos cada jueves."):T3("Nothing saved yet: here are our 3 best picks for your budget. Save weekends to build your own Top 3.","Non hai ancora salvato nulla: ecco i nostri 3 migliori per il tuo budget. Salva dei weekend per creare la tua Top 3.","Aún no has guardado nada: estos son nuestros 3 mejores para tu presupuesto. Guarda fines de semana para crear tu Top 3.")}</p>
+       <div class="svT3">${list.map((o,i)=>`<div class="t3i" role="button" tabindex="0" data-open="${o.d.code}"><span class="t3r r${i+1}">${i+1}</span><div class="thumb">${art(o.d,true)}</div><div class="t3b"><b>${esc_(o.d.city)}</b><small>${starStr(o.h.stars)} ${esc_(o.h.name)}</small></div><div class="t3p">${eur(o.h.price)}</div></div>`).join("")}</div>`; })():"");
+  box.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{SVMODE=b.dataset.sv; renderSaved()});
+  box.querySelectorAll(".t3i").forEach(el=>el.onclick=()=>{const c=el.dataset.open,x=S.saved.find(y=>y.code===c); if(x) S.choice[c]=x.j; openSheet(c)});
+  const sec=box.closest(".sec"); if(sec) sec.classList.toggle("svTopOn",top);
+}
+{ const _rs=renderSaved; renderSaved=function(){ /* saved list in ranked order */ try{ const r=savedRanked().map(o=>o.d.code); S.saved.sort((a,b)=>r.indexOf(a.code)-r.indexOf(b.code)); }catch(e){} const v=_rs.apply(this,arguments); try{svTop3Render()}catch(e){} return v }; }
+
+/* Activities tab */
+let ACT={code:null};
+function actCities(){ const out=[]; const add=d=>{ if(d&&!out.some(x=>x.code===d.code)) out.push(d) };
+  try{ add(deck&&deck[0]&&deck[0].d) }catch(e){} S.saved.forEach(x=>add(DATA.find(d=>d.code===x.code)));
+  try{ Object.keys(PLAN||{}).forEach(c=>{ if((PLAN[c]||[]).length) add(DATA.find(d=>d.code===c)) }) }catch(e){}
+  try{ (deck||[]).slice(1,6).forEach(x=>add(x.d)) }catch(e){} return out; }
+function renderActs(){
+  const cs=actCities(); if(!cs.length) return; if(!ACT.code||!cs.some(d=>d.code===ACT.code)) ACT.code=cs[0].code;
+  const d=DATA.find(x=>x.code===ACT.code);
+  document.getElementById("acH").textContent=T3("Things to do","Cosa fare","Qué hacer");
+  document.getElementById("acSub").textContent=`${d.city} · ${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${T3("tap + to add to your weekend, book them at checkout","tocca + per aggiungerle al weekend, le prenoti al checkout","toca + para añadirlas, las reservas al pagar")}`;
+  document.getElementById("acCities").innerHTML=cs.map(c=>`<button type="button" class="chip" data-ac="${c.code}" aria-pressed="${c.code===d.code}">${esc_(c.city)}${planOf(c.code).length?` · ${planOf(c.code).length}`:""}</button>`).join("");
+  document.querySelectorAll("#acCities [data-ac]").forEach(b=>b.onclick=()=>{ACT.code=b.dataset.ac; renderActs()});
+  const n=planOf(d.code).length;
+  document.getElementById("acPlan").innerHTML=n?`<button type="button" class="acGo" id="acGo">${n} ${T3(n>1?"in your plan":"in your plan","nel tuo piano","en tu plan")} · ${T3("Go to booking","Vai alla prenotazione","Ir a reservar")} ›</button>`:"";
+  const g=document.getElementById("acGo"); if(g) g.onclick=()=>{ openSheet(d.code); setTimeout(()=>{try{wzGo(3)}catch(e){}},900) };
+  const grid=document.getElementById("acGrid"); grid.innerHTML=`<p class="muted">${T3("Loading…","Caricamento…","Cargando…")}</p>`;
+  const draw=()=>{ if(ACT.code!==d.code) return; const j=VX[d.code+vxL()]||{items:[]}; const acts=(j.items||[]).slice(0,24); const ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)].slice(0,12):[];
+    const inP=id=>planOf(d.code).some(y=>y.id===id);
+    const card=(id,t,img,sub,data)=>`<button type="button" class="acC${inP(id)?" on":""}" data-id="${esc_(id)}" ${data}><span class="acI">${img?`<img src="${esc_(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<i class="fxPlus" aria-hidden="true">${inP(id)?"✓":"+"}</i></span><b translate="no">${esc_(t)}</b><small>${sub}</small></button>`;
+    grid.innerHTML=(ev.length?`<h3 class="acH3">${T3("Concerts & events","Concerti ed eventi","Conciertos y eventos")}</h3><div class="acRow">${ev.map((e,i)=>card("e:"+(e.url||e.name),e.name,e.img||"",esc_(evDay(e)+(e.time?" · "+e.time:"")+(e.venue?" · "+e.venue:"")),`data-ev="${i}"`)).join("")}</div>`:"")+
+      (acts.length?`<h3 class="acH3">${T3("Tours & experiences","Tour ed esperienze","Tours y experiencias")}</h3><div class="acRow">${acts.map((x,i)=>card("a:"+(x.id||x.u),x.t,x.img,`${x.r?`★ ${x.r.toFixed(1)} · `:""}${x.p?`${T3("from","da","desde")} ${eur(x.p)}`:""}`,`data-ax="${i}"`)).join("")}</div>`:`<p class="muted">${T3("No activities found for these dates.","Nessuna attività trovata per queste date.","No hay actividades para estas fechas.")}</p>`);
+    grid.querySelectorAll(".acC").forEach(b=>b.onclick=()=>{ if(b.dataset.ax!=null){const x=acts[+b.dataset.ax]; planToggle(d.code,{k:"act",id:"a:"+(x.id||x.u),t:x.t,p:x.p||0,u:x.u,img:x.img});} else {const e=ev[+b.dataset.ev]; planToggle(d.code,{k:"ev",id:"e:"+(e.url||e.name),t:e.name,u:e.url,when:evDay(e)+(e.time?" · "+e.time:"")});} try{trk("plan_tap",{c:d.city,src:"acts_tab"})}catch(e){} renderActs(); }); };
+  vxGet(d).then(draw).catch(draw); try{ if(EVT[evKey(d)]===undefined&&mcp&&mcp.events) loadEvents(d).then(draw); }catch(e){} draw();
+}
+
+/* quick help (? in the trip bar): explains the screen you're on */
+function helpPop(){
+  const map=window.faMapIsOpen&&window.faMapIsOpen();
+  const rows=map?[
+    ["📍",T3("Every pin is a weekend from your city. The price is flight + hotel per person.","Ogni pin è un weekend dalla tua città. Il prezzo è volo + hotel a persona.","Cada pin es un fin de semana desde tu ciudad. El precio es vuelo + hotel por persona.")],
+    ["🎨",T3("Pin and line colours go from cheap to expensive, see the bar at the top.","I colori vanno dal più economico al più caro, vedi la barra in alto.","Los colores van de barato a caro, mira la barra de arriba.")],
+    ["👆",T3("Tap a pin to see the weekend: ♥ saves it, Book opens flights and hotel.","Tocca un pin per vedere il weekend: ♥ lo salva, Prenota apre voli e hotel.","Toca un pin para ver el fin de semana: ♥ lo guarda, Reservar abre vuelos y hotel.")],
+    ["🏷️",T3("The chips at the bottom show places with that kind of activity.","I chip in basso mostrano i posti con quel tipo di attività.","Los chips de abajo muestran lugares con ese tipo de actividad.")],
+    ["🧭",T3("The counter shows how many places you've explored.","Il contatore mostra quanti posti hai esplorato.","El contador muestra cuántos lugares has explorado.")],
+    ["🔁",T3("Tap Discover (bottom left) again to go back to the cards.","Tocca di nuovo Scopri (in basso a sinistra) per tornare alle carte.","Toca Descubrir (abajo a la izquierda) para volver a las cartas.")]]:[
+    ["➡️",T3("Swipe right (or →) to save a weekend you like.","Scorri a destra (o →) per salvare un weekend.","Desliza a la derecha (o →) para guardar un fin de semana.")],
+    ["⬅️",T3("Swipe left (or ←) to skip it. ↺ brings the last one back.","Scorri a sinistra (o ←) per saltarlo. ↺ lo riporta indietro.","Desliza a la izquierda (o ←) para saltarlo. ↺ lo recupera.")],
+    ["🎟️",T3("Tap the card or Book › to see flights, hotel and the total, then book.","Tocca la carta o Prenota › per vedere voli, hotel e totale, poi prenota.","Toca la carta o Reservar › para ver vuelos, hotel y total, y reservar.")],
+    ["📍",T3("The top bar is your trip: city, dates, people and budget. Tap one to change it.","La barra in alto è il tuo viaggio: città, date, persone e budget. Toccane uno per cambiarlo.","La barra de arriba es tu viaje: ciudad, fechas, personas y presupuesto. Toca para cambiarlo.")],
+    ["⚙️",T3("Filters: mood (sea, food…), max flight time, direct flights only.","Filtri: mood (mare, cibo…), durata massima del volo, solo voli diretti.","Filtros: estilo (mar, comida…), duración máxima del vuelo, solo directos.")],
+    ["🗺️",T3("Tap Discover (bottom left) again to see every weekend on a map.","Tocca di nuovo Scopri (in basso a sinistra) per vedere tutti i weekend sulla mappa.","Toca Descubrir (abajo a la izquierda) otra vez para ver todo en el mapa.")]];
+  const el=document.createElement("div"); el.className="hpOv"; el.innerHTML=`<div class="hpBox" role="dialog" aria-label="Help"><b class="hpT">${map?T3("How the map works","Come funziona la mappa","Cómo funciona el mapa"):T3("How the cards work","Come funzionano le carte","Cómo funcionan las cartas")}</b>${rows.map(r=>`<div class="hpR"><span>${r[0]}</span><p>${r[1]}</p></div>`).join("")}<div class="hpF"><button type="button" class="hpTour">${T3("Full app tour","Tour completo","Tour completo")}</button><button type="button" class="hpOk">${T3("Got it","Ho capito","Entendido")}</button></div></div>`;
+  document.body.appendChild(el); const close=()=>el.remove();
+  el.onclick=e=>{ if(e.target===el) close() }; el.querySelector(".hpOk").onclick=close; el.querySelector(".hpTour").onclick=()=>{close(); coachStart()};
+  try{trk("help_open",{map:!!map})}catch(e){}
+}
+document.getElementById("pbH").onclick=e=>{e.stopPropagation(); helpPop()};
+
+/* app tour (Settings): highlights each control one by one */
+function coachStart(){
+  try{ if(window.faMapIsOpen&&window.faMapIsOpen()) window.faMapToggle(); showTab("discover"); }catch(e){}
+  const front=()=>[...document.querySelectorAll(".card")].filter(c=>c.offsetParent).pop(); const vis=sel=>{const e=sel==="@card"?front():sel==="@book"?(front()||document).querySelector(".bookCta"):document.querySelector(sel); return e&&e.offsetParent&&e.getBoundingClientRect().width>0?e:null};
+  const steps=[
+    ["#pbO",T3("Your trip","Il tuo viaggio","Tu viaje"),T3("City, dates, people and budget. Tap any of them to change it.","Città, date, persone e budget. Tocca per cambiarli.","Ciudad, fechas, personas y presupuesto. Toca para cambiarlos.")],
+    ["#pbF, .sumbar.sbx",T3("Filters","Filtri","Filtros"),T3("Pick a mood, max flight time or direct flights only.","Scegli un mood, la durata del volo o solo voli diretti.","Elige un estilo, la duración del vuelo o solo directos.")],
+    ["#pbH",T3("Quick help","Aiuto rapido","Ayuda rápida"),T3("Explains the screen you are on: cards or map.","Spiega la schermata in cui sei: carte o mappa.","Explica la pantalla en la que estás: cartas o mapa.")],
+    ["@card",T3("A weekend","Un weekend","Un fin de semana"),T3("Swipe right to save, left to skip. Flight + hotel price per person.","Scorri a destra per salvare, a sinistra per saltare. Prezzo volo + hotel a persona.","Desliza a la derecha para guardar, a la izquierda para saltar.")],
+    ["@book",T3("Book","Prenota","Reservar"),T3("Opens flights, hotel and the total. You pay on lastminute.com.","Apre voli, hotel e totale. Paghi su lastminute.com.","Abre vuelos, hotel y total. Pagas en lastminute.com.")],
+    ['.tabbar button[data-tab="discover"]',T3("Discover · Map","Scopri · Mappa","Descubrir · Mapa"),T3("Tap it again to switch between cards and the map.","Toccalo di nuovo per passare tra carte e mappa.","Tócalo otra vez para cambiar entre cartas y mapa.")],
+    ['.tabbar button[data-tab="acts"]',T3("Activities","Attività","Actividades"),T3("Tours, tickets and concerts for your weekends. Add them to your plan.","Tour, biglietti e concerti per i tuoi weekend. Aggiungili al piano.","Tours, entradas y conciertos para tus fines de semana.")],
+    ['.tabbar button[data-tab="together"]',T3("Together","Insieme","Juntos"),T3("Decide with friends: everyone swipes, the match wins. Groups save more.","Decidete insieme: tutti scorrono, vince il match. In gruppo risparmi.","Decidid juntos: todos deslizan, gana el match.")],
+    ["#svBtn",T3("Saved & Top 3","Salvati e Top 3","Guardados y Top 3"),T3("Your saved weekends and your Top 3, ranked for you.","I tuoi weekend salvati e la tua Top 3.","Tus guardados y tu Top 3.")],
+    [".stBtn",T3("Settings","Impostazioni","Ajustes"),T3("Language, dark mode and this tour.","Lingua, modalità scura e questo tour.","Idioma, modo oscuro y este tour.")],
+    [".userBtn",T3("Profile","Profilo","Perfil"),T3("Sign in to keep your weekends on every device.","Accedi per avere i weekend su ogni dispositivo.","Inicia sesión para tenerlos en todos tus dispositivos.")]
+  ].map(x=>({el:x[0].split(",").map(s=>vis(s.trim())).find(Boolean),t:x[1],d:x[2]})).filter(x=>x.el);
+  if(!steps.length) return; let i=0;
+  const ov=document.createElement("div"); ov.className="coach"; ov.innerHTML=`<div class="coHole"></div><div class="coTip"><small class="coN"></small><b class="coT"></b><p class="coD"></p><div class="coF"><button type="button" class="coSkip">${T3("Skip","Salta","Saltar")}</button><button type="button" class="coNext"></button></div></div>`;
+  document.body.appendChild(ov);
+  const show=()=>{ const st=steps[i], r=st.el.getBoundingClientRect(), pad=6, hole=ov.querySelector(".coHole"), tip=ov.querySelector(".coTip");
+    Object.assign(hole.style,{left:(r.left-pad)+"px",top:(r.top-pad)+"px",width:(r.width+pad*2)+"px",height:(r.height+pad*2)+"px"});
+    ov.querySelector(".coN").textContent=`${i+1}/${steps.length}`; ov.querySelector(".coT").textContent=st.t; ov.querySelector(".coD").textContent=st.d;
+    ov.querySelector(".coNext").textContent=i===steps.length-1?T3("Done","Fine","Listo"):T3("Next","Avanti","Siguiente");
+    const below=r.bottom+170<innerHeight; tip.style.top=below?(r.bottom+14)+"px":"auto"; tip.style.bottom=below?"auto":(innerHeight-r.top+14)+"px";
+    tip.style.left=Math.max(12,Math.min(innerWidth-292,r.left+r.width/2-140))+"px"; };
+  const end=()=>{ ov.remove(); removeEventListener("resize",show); try{trk("tour_end",{at:i})}catch(e){} };
+  ov.querySelector(".coNext").onclick=()=>{ if(++i>=steps.length) end(); else show(); }; ov.querySelector(".coSkip").onclick=end;
+  addEventListener("resize",show); show(); try{trk("tour_start",{})}catch(e){}
+}
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-tour],[data-inst]"); if(!t) return; const m=document.querySelector(".stMenu"); if(m) m.hidden=true;
+  if(t.hasAttribute("data-tour")) coachStart(); else { const ib=document.querySelector(".top .instBtn"); if(ib) ib.click(); } });
 
 /* ===== toast + boot ===== */
 try{fsStart()}catch(e){}
@@ -6036,11 +6220,14 @@ main[data-s="profile"]>.sec{max-width:980px}
     const n=(document.getElementById("pillN")||{}).textContent||""; mf.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>'+bpT("Filters","Filtri","Filtros")+'</span>'+(n.trim()?'<i>'+esc_(n)+'</i>':'');
     const lg=root.querySelector(".mapLeg"), mt=root.querySelector(".mapTop"); if(lg&&mt&&matchMedia("(min-width:1024px)").matches) lg.style.width=Math.max(250,mt.offsetWidth)+"px"; else if(lg) lg.style.width=""; };
   if(pbV) pbV.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); setOpen(!open); pbSync() });
+  const discSync=()=>{ const b=document.querySelector('.tabbar button[data-tab="discover"]'); if(!b) return; const sv=b.querySelector("svg"); const tmp=document.createElement("i"); tmp.innerHTML=open?MAPI:CARDI; const ns=tmp.firstChild; ns.setAttribute("width","24"); if(sv) sv.replaceWith(ns); b.classList.toggle("isMap",!!open); b.title=open?bpT("Tap for cards","Tocca per le carte","Toca para las cartas"):bpT("Tap again for the map","Tocca di nuovo per la mappa","Toca otra vez para el mapa"); };
+  window.faMapToggle=()=>{ setOpen(!open); pbSync(); discSync(); }; window.faMapIsOpen=()=>!!open;
+  { const _ps=pbSync; window.__discSync=discSync; }
   const _st=window.showTab; window.showTab=function(t){ if(t!=="discover") setOpen(false); const r=_st.apply(this,arguments); tgSync(); return r};
   const _rd=window.renderDeck; window.renderDeck=function(){const r=_rd.apply(this,arguments); stale=true; if(open){try{const s=sel&&sel.code; build(); sel=s?items.find(i=>i.code===s)||null:null; card(); dirty=true; anim=false}catch(e){}} return r};
   window.addEventListener("fa-lang",()=>{lab();stale=true;if(open){const s=sel&&sel.code;build();sel=s?items.find(i=>i.code===s)||null:null;card()}});
   MQ.addEventListener&&MQ.addEventListener("change",()=>{if(!MQ.matches)setOpen(false);tgSync()});
-  lab(); tgSync(); pbSync(); window.__mapDbg={V,items:()=>items,flyTo:(lon,lat,K,dur)=>{fly={t0:performance.now(),dur:dur||1100,from:{clon:V.clon,clat:V.clat,K:V.K},to:{clon:lon,clat:lat,K:Math.min(V.Kmax||K,K)}}}};
+  lab(); tgSync(); pbSync(); try{discSync()}catch(e){} setInterval(()=>{try{const b=document.querySelector('.tabbar button[data-tab="discover"]'); if(b&&b.classList.contains('isMap')!==!!open) discSync()}catch(e){}},700); window.__mapDbg={V,items:()=>items,flyTo:(lon,lat,K,dur)=>{fly={t0:performance.now(),dur:dur||1100,from:{clon:V.clon,clat:V.clat,K:V.K},to:{clon:lon,clat:lat,K:Math.min(V.Kmax||K,K)}}}};
 })();
 </script>
 <script>
