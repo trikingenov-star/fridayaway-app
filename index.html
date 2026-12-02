@@ -1811,7 +1811,7 @@ html body #mapView .mapFilt{background:color-mix(in srgb,var(--primary) 14%,var(
 /* Book row: the main button says what it books; activity buttons get a small "Book separately" label */
 .wzBtns.has{padding-top:15px;position:relative}
 .wzBtns.has .wzX{position:relative;overflow:visible}
-.wzBtns.has .wzGo+.wzX::before{content:attr(data-sep);position:absolute;top:-15px;left:0;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.wzBtns.has::before{content:attr(data-sep);position:absolute;top:0;right:2px;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 
 /* card: a visible "Book ›" next to the price (tapping the card already opens the booking; this makes it obvious) */
 .card .prR{align-self:flex-start;margin-top:14px}
@@ -4220,7 +4220,7 @@ function kindOf(x){const t=String(x.t||"").toLowerCase();
   return "ticket";}
 function wzFootRender(){const f=$("wzFoot"); if(!f||!WZF) return; const {code,url,pr}=WZF, X=planOf(code), it=xpIt();
   const ex=X.map(x=>{const p=provOf(x.u); return `<a class="wzX" href="${esc_(x.u)}" target="_blank" rel="noopener${x.k==="act"?" sponsored":""}" style="--pc:${p.c}" data-sep="${L3("Book separately","Prenota a parte","Reserva aparte")}" title="${esc_(x.t)}${p.n?` · ${esc_(p.n)}`:""}" aria-label="${L3("Book","Prenota","Reservar")} ${esc_(x.t)}${p.n?` · ${esc_(p.n)}`:""}">${fIco(kindOf(x))}</a>`}).join("");
-  f.innerHTML=`<div class="wzFootTot"><small>${L3("Total","Totale","Total")}</small><b>${eur(pr,true)}</b></div><div class="wzGoW"><div class="wzBtns${X.length?" has":""}"><a class="checkout wzGo" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${X.length?L3("Flight + hotel","Volo + hotel","Vuelo + hotel"):L3("Book flight + hotel","Prenota volo + hotel","Reservar vuelo + hotel")}</span><i>${fIco("plane")}${fIco("bed")}</i></a>${ex}</div></div><small class="wzGoNote">${X.length?L3("Flight + hotel on lastminute.com · extras on partner sites","Volo + hotel su lastminute.com · extra sui siti partner","Vuelo + hotel en lastminute.com · extras en webs socias"):L3("Secure booking on lastminute.com · official partner","Prenoti su lastminute.com · partner ufficiale","Reservas en lastminute.com · socio oficial")}</small>`;}
+  f.innerHTML=`<div class="wzFootTot"><small>${L3("Total","Totale","Total")}</small><b>${eur(pr,true)}</b></div><div class="wzGoW"><div class="wzBtns${X.length?" has":""}" data-sep="${L3("Book separately","Prenota a parte","Reserva aparte")}"><a class="checkout wzGo" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${X.length?L3("Flight + hotel","Volo + hotel","Vuelo + hotel"):L3("Book flight + hotel","Prenota volo + hotel","Reservar vuelo + hotel")}</span><i>${fIco("plane")}${fIco("bed")}</i></a>${ex}</div></div><small class="wzGoNote">${X.length?L3("Flight + hotel on lastminute.com · extras on partner sites","Volo + hotel su lastminute.com · extra sui siti partner","Vuelo + hotel en lastminute.com · extras en webs socias"):L3("Secure booking on lastminute.com · official partner","Prenoti su lastminute.com · partner ufficiale","Reservas en lastminute.com · socio oficial")}</small>`;}
 function xpRefresh(code){const d=DATA.find(x=>x.code===code); if(!d) return; const h=hotelFor(d);
   document.querySelectorAll(`[data-xp="${code}"]`).forEach(el=>{el.innerHTML=xpRowInner(d)});
   if(h) document.querySelectorAll(`[data-xs="${code}"]`).forEach(el=>{el.innerHTML=xpSumInner(d,h)});
