@@ -4626,8 +4626,9 @@ function renderDrop(){
 $("dropSave").onclick=()=>toast("Saved. Top 3 every Thursday.");
 
 /* ===== ask / filters ===== */
-function budBarSync(){const el=document.getElementById("budBar"); if(!el) return; const V=[150,200,300,450,600]; el.innerHTML=`<span class="bl">${L3("Budget","Budget","Presupuesto")}</span>`+V.map(v=>`<button type="button" class="bchip" data-bv="${v}" aria-pressed="${S.budgetOn&&S.budget===v}">${L3("up to ","fino a ","hasta ")}${eur(v)}</button>`).join("")+`<button type="button" class="bchip" data-bv="0" aria-pressed="${!S.budgetOn}">${L3("No limit","Nessun limite","Sin límite")}</button>`;
+function budBarSync(){const el=document.getElementById("budBar"); if(!el) return; const _l=(()=>{try{return (typeof I18N!=="undefined"&&I18N.lang)||document.documentElement.lang}catch(e){return document.documentElement.lang}})(), L3=(en,it,es)=>_l==="it"?it:_l==="es"?(es||en):en; const V=[150,200,300,450,600]; el.innerHTML=`<span class="bl">${L3("Budget","Budget","Presupuesto")}</span>`+V.map(v=>`<button type="button" class="bchip" data-bv="${v}" aria-pressed="${S.budgetOn&&S.budget===v}">${L3("up to ","fino a ","hasta ")}${eur(v)}</button>`).join("")+`<button type="button" class="bchip" data-bv="0" aria-pressed="${!S.budgetOn}">${L3("No limit","Nessun limite","Sin límite")}</button>`;
   el.querySelectorAll(".bchip").forEach(b=>b.onclick=()=>{const v=+b.dataset.bv; if(v){S.budget=v;S.budgetOn=true;S.budgetSet=true}else{S.budgetOn=false;S.budgetSet=true} try{trk("budget_chip",{v})}catch(e){} S.seen.clear(); syncChips(); renderDeck()})}
+addEventListener("fa-lang",()=>{try{budBarSync()}catch(e){}});
 function syncChips(){ try{budBarSync()}catch(e){} setTimeout(renderSum,0);document.querySelectorAll(".fchip").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.fly===(S.maxFly||0))));document.querySelectorAll(".chip:not(.fchip)").forEach(c=>{const on=c.dataset.v?S.vibes.has(c.dataset.v):c.dataset.f==="flex"?S.flex:S.direct;c.setAttribute("aria-pressed",String(on))});$("b").value=S.budget;$("bv").textContent=S.budgetOn?eur(S.budget):"No limit";$("b").style.opacity=S.budgetOn?1:.4;$("bClear").textContent=S.budgetOn?"✕":"Set";}
 document.querySelectorAll(".fchip").forEach(c=>c.onclick=()=>{S.maxFly=+c.dataset.fly||0;trk("fly_filter",{m:S.maxFly});S.seen.clear();syncChips();renderDeck();renderDrop&&renderDrop()});
 document.querySelectorAll(".chip:not(.fchip)").forEach(c=>c.onclick=()=>{if(c.dataset.v){S.vibes.has(c.dataset.v)?S.vibes.delete(c.dataset.v):S.vibes.add(c.dataset.v)}else if(c.dataset.f==="flex")S.flex=!S.flex;else S.direct=!S.direct;S.seen.clear();syncChips();renderDeck()});
@@ -5341,6 +5342,7 @@ async function wzAlt0(w,p){
   const b2=$("wzAlt0"); if(!b2) return;
   const srt=w.flSort||"price";
   let alts=w.alts.slice().sort(srt==="time"?(a,b)=>String(a.outbound.departure.time).localeCompare(String(b.outbound.departure.time))||a.price.total-b.price.total:(a,b)=>a.price.total-b.price.total).slice(0,6);
+  const _sh=()=>document.querySelectorAll(".altHint").forEach(e=>e.hidden=!alts.length); _sh(); setTimeout(_sh,0); setTimeout(_sh,400);
   if(!alts.length){ b2.innerHTML=""; return; }
   const dtx=v=>{ if(base==null) return eur(v); const x=Math.round(v-base); return Math.abs(x)<1?L3("Same price","Stesso prezzo","Mismo precio"):(x>0?"+":"−")+eur(Math.abs(x)) }, dcl=v=>{ if(base==null) return ""; const x=Math.round(v-base); return Math.abs(x)<1?"":x>0?"up":"dn" };
   b2.innerHTML=`<span class="eyebrow">${L3("Other flights · total flight + hotel","Altri voli · totale volo + hotel","Otros vuelos · total vuelo + hotel")}</span>
@@ -5363,7 +5365,7 @@ function wzFlight0(){
   try{wzFlX()}catch(e){}
   if(legs) wzPeekFlights(w).then(p=>{ if(p&&WZ===w&&w.step===4) wzAlt0(w,p) });
   if(!legs) wzPeekFlights(w).then(p=>{ if(p&&WZ===w&&w.step===4) wzAlt0(w,p); const box=$("wzFl0"); if(!box||WZ!==w||w.step!==4) return;
-    if(p&&p.flight_details&&(p.flight_details.outbound||p.flight_details.inbound)) box.innerHTML=`<span class="eyebrow">Your flights</span><div class="legs">${wzPkgLegs(p).html}</div><small class="muted">${L3("With "+esc_(h.name)+" · other times below","Con "+esc_(h.name)+" · altri orari qui sotto","Con "+esc_(h.name)+" · otros horarios abajo")}</small>`;
+    if(p&&p.flight_details&&(p.flight_details.outbound||p.flight_details.inbound)) box.innerHTML=`<span class="eyebrow">Your flights</span><div class="legs">${wzPkgLegs(p).html}</div><small class="muted altHint" hidden>${L3("With "+esc_(h.name)+" · other times below","Con "+esc_(h.name)+" · altri orari qui sotto","Con "+esc_(h.name)+" · otros horarios abajo")}</small>`;
     else box.remove();});
   $("wzFoot").innerHTML=`<button class="btn ghost wzSave" id="sheetSave">Save</button><button class="btn" id="wzNext">Choose hotel ›</button>`;
   $("sheetSave").onclick=()=>{const j=hotelFor(d).j;const ex=S.saved.find(s=>s.code===code);if(ex)ex.j=j;else S.saved.push({code,j});S.seen.add(code);updateCount();bookCtl.n++;WZ=null;$("layer").innerHTML="";renderDeck();toast(`Saved ${d.city}`)};
