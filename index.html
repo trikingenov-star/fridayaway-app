@@ -1929,6 +1929,18 @@ html body .tabbar button[data-tab="discover"][aria-current="page"] svg{color:var
   html body .tabbar button[data-tab="discover"]:active{transform:scale(.96)}
   html body.mapOn .pillBar{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* Activities tab: the "Things to do" list inline (same content as the popup), purple buttons */
+.acGrid .evCard{position:static;width:auto;max-width:none;max-height:none;margin:0;padding:0;background:none;box-shadow:none;border:0;animation:none;transform:none;overflow:visible}
+.acGrid .evCard>.evX,.acGrid .evCard .xpDone{display:none!important}
+.acGrid .evCard .xpFoot{display:none!important}
+html body .xpIt.on{border-color:var(--primary)!important;box-shadow:0 0 0 1px var(--primary)!important;background:var(--surface)!important}
+.acGrid .evCard>h3{font-size:18px;margin:6px 0 2px}
+html body .xpTabs button[aria-pressed="true"]{background:var(--c-dark)!important;color:#fff!important;border-color:var(--c-dark)!important}
+html body .xpTabs button[aria-pressed="false"]{background:var(--c-grey)!important;color:var(--ink)!important;border-color:transparent!important}
+html body .xpAdd{background:var(--c-pastel)!important;color:var(--primary)!important;border:0!important}
+html body .xpIt.on .xpAdd{background:var(--c-dark)!important;color:#fff!important}
+html body .xpMap{background:var(--c-soft)!important;color:var(--primary)!important;border:0!important}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -4374,8 +4386,9 @@ async function openXP(code,tab){
   await vxGet(d); if(mcp&&mcp.events&&EVT[evKey(d)]===undefined) loadEvents(d);
   renderXP(d);
 }
+let XPIN=null; /* Activities tab renders the same list inline */
 function renderXP(d){
-  const o=$("xpOv"); if(!o||o.hidden) return; const it=xpIt();
+  const ov=$("xpOv"); const o=(ov&&!ov.hidden)?ov:(XPIN&&XPIN.code===d.code&&document.body.contains(XPIN.el)?XPIN.el:null); if(!o) return; const it=xpIt();
   const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
   if(XPT==="ev"&&!ev.length) XPT="act"; if(XPT==="act"&&!acts.length&&ev.length) XPT="ev";
   const inPlan=id=>planOf(d.code).some(x=>x.id===id);
@@ -4391,7 +4404,7 @@ function renderXP(d){
   const empty=!acts.length&&!ev.length?`<p>${it?"Nessuna attività disponibile per ora.":"Nothing available right now."}</p>`:noFit?`<p>${it?"Nessuna attività rientra nel budget rimasto.":"No activity fits the budget you have left."}</p>`:"";
   const note=XPT==="act"&&xl.on?`<div class="xpBud">💡 <span>${it?`Ti restano <b>${eur(xl.left)}</b> di budget`:`You have <b>${eur(xl.left)}</b> of budget left`} · ${XPALL?(it?"mostro tutte":"showing all"):(it?"mostro solo quelle che ci rientrano":"showing only what fits")}</span><button type="button" id="xpAll">${XPALL?(it?"Solo nel budget":"Only in budget"):(it?"Mostra tutte":"Show all")}</button></div>`:XPT==="act"&&xl.over?`<div class="xpBud over">⚠️ <span>${it?`Sei già oltre il budget di <b>${eur(-xl.left)}</b>`:`You are already <b>${eur(-xl.left)}</b> over budget`}</span></div>`:"";
   o.innerHTML=`<div class="evCard"><button class="evX" aria-label="Close">✕</button><h3>${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</h3><p>${it?"Aggiungi al tuo weekend: le prenoti dopo il volo, una per una":"Add them to your weekend: you book each one after the trip"}${planAdults()>1?(it?` · prezzi per ${planAdults()} persone`:` · prices for ${planAdults()} people`):""}.</p>${tabs}${note}${rows}${empty}<div class="xpFoot"><span>${n?`${it?"Nel piano":"In your plan"}: <b>${n}</b>${v?` · <b>${eur(v)}</b>${planAdults()>1?` (${planAdults()} ${it?"pers.":"people"})`:""}`:""}`:(it?"Niente aggiunto per ora":"Nothing added yet")}</span><button class="xpDone">${it?"Fatto":"Done"}</button></div></div>`;
-  o.querySelector(".evX").onclick=o.querySelector(".xpDone").onclick=()=>{o.hidden=true};
+  { const ex=o.querySelector(".evX"), xd=o.querySelector(".xpDone"), cl=()=>{ if(o===ov) o.hidden=true; }; if(ex) ex.onclick=cl; if(xd) xd.onclick=cl; }
   o.querySelectorAll("[data-xpt]").forEach(b=>b.onclick=()=>{XPT=b.dataset.xpt;renderXP(d)});
   const xa=o.querySelector("#xpAll"); if(xa) xa.onclick=()=>{XPALL=!XPALL;renderXP(d)};
   o.querySelectorAll(".xpMap").forEach(b=>b.onclick=e=>{e.stopPropagation(); window.faMapShow&&window.faMapShow({cat:b.dataset.mc,from:"activity"})});
@@ -4842,22 +4855,21 @@ function actCities(){ const out=[]; const add=d=>{ if(d&&!out.some(x=>x.code===d
 function renderActs(){
   const cs=actCities(); if(!cs.length) return; if(!ACT.code||!cs.some(d=>d.code===ACT.code)) ACT.code=cs[0].code;
   const d=DATA.find(x=>x.code===ACT.code);
-  document.getElementById("acH").textContent=T3("Things to do","Cosa fare","Qué hacer");
-  document.getElementById("acSub").textContent=`${d.city} · ${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${T3("tap + to add to your weekend, book them at checkout","tocca + per aggiungerle al weekend, le prenoti al checkout","toca + para añadirlas, las reservas al pagar")}`;
-  document.getElementById("acCities").innerHTML=cs.map(c=>`<button type="button" class="chip" data-ac="${c.code}" aria-pressed="${c.code===d.code}">${esc_(c.city)}${planOf(c.code).length?` · ${planOf(c.code).length}`:""}</button>`).join("");
-  document.querySelectorAll("#acCities [data-ac]").forEach(b=>b.onclick=()=>{ACT.code=b.dataset.ac; renderActs()});
+  document.getElementById("acH").textContent=T3("Activities","Attività","Actividades");
+  document.getElementById("acSub").textContent=`${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${T3("pick a city","scegli una città","elige una ciudad")}`;
+  document.getElementById("acCities").innerHTML=cs.map(c=>`<button type="button" class="chip" data-acc="${c.code}" aria-pressed="${c.code===d.code}">${esc_(c.city)}${planOf(c.code).length?` · ${planOf(c.code).length}`:""}</button>`).join("");
+  document.querySelectorAll("#acCities [data-acc]").forEach(b=>b.onclick=()=>{ACT.code=b.dataset.acc; renderActs()});
   const n=planOf(d.code).length;
-  document.getElementById("acPlan").innerHTML=n?`<button type="button" class="acGo" id="acGo">${n} ${T3(n>1?"in your plan":"in your plan","nel tuo piano","en tu plan")} · ${T3("Go to booking","Vai alla prenotazione","Ir a reservar")} ›</button>`:"";
+  document.getElementById("acPlan").innerHTML=n?`<button type="button" class="acGo" id="acGo">${n} ${T3("in your plan","nel tuo piano","en tu plan")} · ${T3("Go to booking","Vai alla prenotazione","Ir a reservar")} ›</button>`:"";
   const g=document.getElementById("acGo"); if(g) g.onclick=()=>{ openSheet(d.code); setTimeout(()=>{try{wzGo(3)}catch(e){}},900) };
-  const grid=document.getElementById("acGrid"); grid.innerHTML=`<p class="muted">${T3("Loading…","Caricamento…","Cargando…")}</p>`;
-  const draw=()=>{ if(ACT.code!==d.code) return; const j=VX[d.code+vxL()]||{items:[]}; const acts=(j.items||[]).slice(0,24); const ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)].slice(0,12):[];
-    const inP=id=>planOf(d.code).some(y=>y.id===id);
-    const card=(id,t,img,sub,data)=>`<button type="button" class="acC${inP(id)?" on":""}" data-id="${esc_(id)}" ${data}><span class="acI">${img?`<img src="${esc_(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<i class="fxPlus" aria-hidden="true">${inP(id)?"✓":"+"}</i></span><b translate="no">${esc_(t)}</b><small>${sub}</small></button>`;
-    grid.innerHTML=(ev.length?`<h3 class="acH3">${T3("Concerts & events","Concerti ed eventi","Conciertos y eventos")}</h3><div class="acRow">${ev.map((e,i)=>card("e:"+(e.url||e.name),e.name,e.img||"",esc_(evDay(e)+(e.time?" · "+e.time:"")+(e.venue?" · "+e.venue:"")),`data-ev="${i}"`)).join("")}</div>`:"")+
-      (acts.length?`<h3 class="acH3">${T3("Tours & experiences","Tour ed esperienze","Tours y experiencias")}</h3><div class="acRow">${acts.map((x,i)=>card("a:"+(x.id||x.u),x.t,x.img,`${x.r?`★ ${x.r.toFixed(1)} · `:""}${x.p?`${T3("from","da","desde")} ${eur(x.p)}`:""}`,`data-ax="${i}"`)).join("")}</div>`:`<p class="muted">${T3("No activities found for these dates.","Nessuna attività trovata per queste date.","No hay actividades para estas fechas.")}</p>`);
-    grid.querySelectorAll(".acC").forEach(b=>b.onclick=()=>{ if(b.dataset.ax!=null){const x=acts[+b.dataset.ax]; planToggle(d.code,{k:"act",id:"a:"+(x.id||x.u),t:x.t,p:x.p||0,u:x.u,img:x.img});} else {const e=ev[+b.dataset.ev]; planToggle(d.code,{k:"ev",id:"e:"+(e.url||e.name),t:e.name,u:e.url,when:evDay(e)+(e.time?" · "+e.time:"")});} try{trk("plan_tap",{c:d.city,src:"acts_tab"})}catch(e){} renderActs(); }); };
-  vxGet(d).then(draw).catch(draw); try{ if(EVT[evKey(d)]===undefined&&mcp&&mcp.events) loadEvents(d).then(draw); }catch(e){} draw();
+  const grid=document.getElementById("acGrid");
+  if(!(XPIN&&XPIN.code===d.code&&grid.firstChild)){ XPT="act"; XPALL=false; grid.innerHTML=`<div class="evCard"><div class="pskel" style="height:60px"></div><div class="pskel" style="height:60px"></div></div>`; }
+  XPIN={code:d.code,el:grid};
+  vxGet(d).then(()=>renderXP(d)).catch(()=>renderXP(d));
+  try{ if(mcp&&mcp.events&&EVT[evKey(d)]===undefined) loadEvents(d).then(()=>renderXP(d)); }catch(e){}
+  renderXP(d);
 }
+{ const _pt=planToggle; planToggle=function(){ const r=_pt.apply(this,arguments); try{ if(!document.querySelector('main[data-s="acts"]').hidden){ const c=ACT.code, n=planOf(c).length; const ch=document.querySelector(`#acCities [data-acc="${c}"]`); if(ch){ const d=DATA.find(x=>x.code===c); ch.textContent=d.city+(n?` · ${n}`:""); } const ap=document.getElementById("acPlan"); if(ap){ ap.innerHTML=n?`<button type="button" class="acGo" id="acGo">${n} ${T3("in your plan","nel tuo piano","en tu plan")} · ${T3("Go to booking","Vai alla prenotazione","Ir a reservar")} ›</button>`:""; const g=document.getElementById("acGo"); if(g) g.onclick=()=>{ openSheet(c); setTimeout(()=>{try{wzGo(3)}catch(e){}},900) }; } } }catch(e){} return r }; }
 
 /* quick help (? in the trip bar): explains the screen you're on */
 function helpPop(){
