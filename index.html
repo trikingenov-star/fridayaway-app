@@ -1818,6 +1818,13 @@ html body #mapView .mapFilt{background:color-mix(in srgb,var(--primary) 14%,var(
 .bookCta{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 16px;border-radius:999px;background:var(--primary);color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 16px color-mix(in srgb,var(--primary) 35%,transparent);cursor:pointer;white-space:nowrap}
 .bookCta svg{width:16px;height:16px}
 .card:hover .bookCta{filter:brightness(1.08)}
+
+/* frosted glass top bar + filter bar, like the bottom tab bar (only cards stay solid white) */
+:root{--gl-top:rgba(255,255,255,.42)}
+html.neg{--gl-top:rgba(22,22,30,.5)}
+html body header.top{background:var(--gl-top)!important;-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-bottom:1px solid var(--gl-line)}
+@media (min-width:1024px){ html body header.top{box-shadow:0 0 0 100vmax var(--gl-top)!important} }
+html body .pillBar{background:var(--gl)!important;-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--gl-edge)}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
