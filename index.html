@@ -1903,25 +1903,31 @@ html body .tabbar button[data-tab="discover"][aria-current="page"] svg{color:var
 .coSkip{background:var(--c-grey);color:var(--ink)}.coNext{background:var(--primary);color:#fff}
 
 /* map keeps the tab bar (Discover toggles back to cards); trip bar sits above it */
-@media (max-width:959px){ html body.mapOn .tabbar{display:grid!important} html body.mapOn .pillBar{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important} }
+@media (max-width:959px){ html body.mapOn .tabbar{display:grid!important} html body.mapOn .pillBar{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important} }
 @media (min-width:960px){ html body.mapOn .tabbar{display:flex!important} }
 
 /* phone map: tab bar + trip bar at the bottom, so chips / hint / place card sit above them */
 @media (max-width:959px){
-  html body #mapView:is(.ms-atlas,.ms-soft) .mapChips,html body #mapView:is(.ms-atlas,.ms-soft) .mapSub{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
-  html body #mapView:is(.ms-atlas,.ms-soft) .mapHint,html body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
-  html body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapHint,html body.mapOn #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapCard{bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapChips,html body #mapView:is(.ms-atlas,.ms-soft) .mapSub{bottom:calc(138px + env(safe-area-inset-bottom,0px))}
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapHint,html body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:calc(188px + env(safe-area-inset-bottom,0px))!important}
+  html body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapHint,html body.mapOn #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapCard{bottom:calc(144px + env(safe-area-inset-bottom,0px))!important}
 }
 
-/* phone: Discover is the raised round button in the middle (Activities | Discover | Together):
-   on the cards it shows Map, on the map it shows Cards; always purple, with a soft purple glow behind */
+/* phone: Discover sits in the middle of the bar on a purple haze that fades to clear towards the side tabs;
+   the bar's top edge rises in a soft wave above it. Icon + label white; shows Map on the cards, Cards on the map */
 @media (max-width:959px){
   html body .tabbar{overflow:visible}
-  html body .tabbar::before{content:"";position:absolute;left:50%;top:-34px;width:190px;height:110px;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--primary) 34%,transparent),transparent);filter:blur(10px);pointer-events:none;z-index:-1}
-  html body .tabbar button[data-tab="discover"]{position:relative;align-self:start;justify-self:center;margin-top:-22px;width:64px;height:64px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff!important;font-size:10.5px;font-weight:800;background:linear-gradient(150deg,color-mix(in srgb,var(--primary) 78%,#fff),var(--primary) 55%,color-mix(in srgb,var(--primary) 80%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--primary) 45%,transparent),0 0 0 4px var(--gl-top,rgba(255,255,255,.5));-webkit-backdrop-filter:none;backdrop-filter:none}
-  html body .tabbar button[data-tab="discover"] svg{width:24px!important;height:24px!important;color:#fff!important;margin:0}
-  html body .tabbar button[data-tab="discover"] .dLb{line-height:1}
-  html body .tabbar button[data-tab="discover"]:active{transform:scale(.95)}
+  html body .tabbar>button{position:relative;z-index:1}
+  html body .tabbar::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse 34% 115% at 50% 18%,color-mix(in srgb,var(--primary) 92%,transparent) 0%,color-mix(in srgb,var(--primary) 70%,transparent) 38%,color-mix(in srgb,var(--primary) 22%,transparent) 68%,transparent 100%)}
+  html body .tabbar::after{content:"";position:absolute;left:50%;top:-13px;width:200px;height:14px;transform:translateX(-50%);pointer-events:none;z-index:0;
+    background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--primary) 55%,transparent) 30%,color-mix(in srgb,var(--primary) 92%,transparent) 50%,color-mix(in srgb,var(--primary) 55%,transparent) 70%,transparent 100%);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C55 14 62 0 100 0 C138 0 145 14 200 14 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C55 14 62 0 100 0 C138 0 145 14 200 14 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+  html body .tabbar button[data-tab="discover"]{color:#fff!important;font-weight:800;background:none!important;margin-top:-6px}
+  html body .tabbar button[data-tab="discover"] svg{color:#fff!important}
+  html body .tabbar button[data-tab="discover"]:active{transform:scale(.96)}
+  html body.mapOn .pillBar{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
 }
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
