@@ -177,7 +177,7 @@ const expHandler = async (req, res) => {
   const q = req.query || {}, c = String(q.c || "").toUpperCase(), n = String(q.n || "").slice(0, 60), l = q.l === "it" ? "it" : "en", dbg = [];
   if (!/^[A-Z]{3}$/.test(c) || !n) return res.status(400).json({ error: "bad request" });
   if (!process.env.VIATOR_API_KEY && !(process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY)) return res.status(200).json({ items: [], off: true });
-  const ck = `vx4:${c}:${l}`;
+  const ck = `vx5:${c}:${l}`;
   try {
     if (!q.health) { const hit = await cmd(["GET", ck]).catch(() => null); if (hit) { res.setHeader("cache-control", "public, s-maxage=3600, stale-while-revalidate=86400"); return res.status(200).json(JSON.parse(hit)); } }
     const tqP = tqItems(c, n, l, dbg);
@@ -195,19 +195,23 @@ const expHandler = async (req, res) => {
     };
     const okVx = (x) => x.u && x.img && /^https:\/\//.test(x.u);
     const items = ((j && j.products) || []).map(mapVx).filter(okVx).slice(0, 8);
-    /* surf: the default top 10 rarely has them, so ask Viator for "surf" in the same destination (day trips to Nazaré, lessons, camps) */
-    try {
-      const f = await vx("/search/freetext", l, { searchTerm: "surf", productFiltering: { destination: dest }, productSorting: { sort: "DEFAULT" }, searchTypes: [{ searchType: "PRODUCTS", pagination: { start: 1, count: 8 } }], currency: "EUR" }, dbg);
-      const fr = (f.j && f.j.products && f.j.products.results) || [];
-      const have = new Set(items.map((x) => x.id)); let added = 0;
-      fr.map(mapVx).filter(okVx).filter((x) => /surf|nazar|kite|wave|onde|paddle/i.test(x.t)).forEach((x) => { if (added < 5 && !have.has(x.id)) { have.add(x.id); items.push(x); added++; } });
-      dbg.push("surf +" + added + " of " + fr.length);
-    } catch (e) { dbg.push("surf err " + String(e.message).slice(0, 60)); }
+    /* themed extras: the default top 10 rarely has these, so ask Viator by keyword in the same destination, in parallel */
+    const THEMES = [
+      ["surf", /surf|nazar|kite|wave|paddle/i], ["skydiving", /skydiv|sky ?div|parachut|paraglid|paramotor/i], ["quad atv buggy", /quad|\batv\b|buggy/i],
+      ["jet ski", /jet ?ski/i], ["kayak paddle board", /kayak|paddle|canoe|\bsup\b/i], ["dolphin whale boat", /dolphin|whale|boat|catamaran|sail/i],
+      ["hot air balloon", /balloon/i], ["wine tasting", /wine|vino|winery/i], ["cooking class", /cooking|class|food|tapas/i],
+      ["zipline canyoning climbing", /zip|canyon|climb|via ferrata|bungee/i], ["horse riding", /horse|cavallo|ride/i], ["spa hot springs", /spa|thermal|hot spring|bath/i]
+    ];
+    const have = new Set(items.map((x) => x.id));
+    const extra = await Promise.all(THEMES.map(([term, rx]) => vx("/search/freetext", l, { searchTerm: term, productFiltering: { destination: dest }, productSorting: { sort: "DEFAULT" }, searchTypes: [{ searchType: "PRODUCTS", pagination: { start: 1, count: 6 } }], currency: "EUR" }, [])
+      .then((f) => ((f.j && f.j.products && f.j.products.results) || []).map(mapVx).filter(okVx).filter((x) => rx.test(x.t)).slice(0, 3)).catch((e) => { dbg.push(term + " err " + String(e.message).slice(0, 40)); return []; })));
+    let added = 0; extra.forEach((arr) => arr.forEach((x) => { if (!have.has(x.id)) { have.add(x.id); items.push(x); added++; } }));
+    dbg.push("themes +" + added);
     const tq = await tqP;
-    const merged = []; for (let i = 0; i < 14 && merged.length < 18; i++) { if (items[i]) merged.push(items[i]); if (tq[i]) merged.push(tq[i]); }
+    const merged = []; for (let i = 0; i < 34 && merged.length < 40; i++) { if (items[i]) merged.push(items[i]); if (tq[i]) merged.push(tq[i]); }
     const out = { items: merged, env, dest, tq: tq.length };
     items.length = 0; merged.forEach((x) => items.push(x));
-    if (items.length) await cmd(["SET", ck, JSON.stringify(out), "EX", 86400]).catch(() => {});
+    if (items.length) await cmd(["SET", ck, JSON.stringify(out), "EX", 3 * 86400]).catch(() => {});
     res.setHeader("cache-control", items.length ? "public, s-maxage=3600, stale-while-revalidate=86400" : "s-maxage=300");
     const aff = (out.items || []).reduce((a, x) => { const u = String(x.u || ""); if (x.s === "tq") { a.tq++; if (/[?&]partner=/.test(u)) a.tqOk++; } else { a.vx++; if (/[?&]pid=/.test(u) && /[?&]mcid=/.test(u)) a.vxOk++; } return a; }, { vx: 0, vxOk: 0, tq: 0, tqOk: 0 });
     return res.status(200).json(q.health ? { ...out, dbg, raw: (j && j.totalCount), aff } : out);
