@@ -968,6 +968,8 @@ body.v2{--r-card:28px}
 .planRow b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .planRow small{color:var(--muted);font-size:11.5px}
 .planRow a{font-size:12px;font-weight:800;color:#C2185B;text-decoration:none;white-space:nowrap}
+.planRow b a.planLk{font-size:inherit;font-weight:inherit;color:inherit;white-space:normal;text-decoration:none}.planRow b a.planLk span{color:#C2185B;font-size:11px}
+.xpIt.xpOpen{cursor:pointer}
 .planRow button{border:0;background:var(--bg);border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:12px;color:var(--muted)}
 .planTot{border-top:1px dashed var(--line);padding-top:8px;font-size:13px;display:flex;justify-content:space-between}
 .planTot small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
@@ -4543,13 +4545,16 @@ function renderXP(d){
     else {const e=ev[i]; planToggle(d.code,{k:"ev",id:"e:"+(e.url||e.name),t:e.name,u:e.url,when:evDay(e)+(e.time?" · "+e.time:"")});}
     renderXP(d)});
   o.querySelectorAll(".xpIt a").forEach(a=>a.addEventListener("click",()=>{try{trk(XPT==="act"?"vx_click":"events_open",{c:d.city,src:"plan_sheet"})}catch(e){}}));
+  /* tapping anywhere on the row (photo, title, price) opens the activity; the buttons keep their own job */
+  o.querySelectorAll(".xpIt").forEach(r=>{ r.classList.add("xpOpen"); r.addEventListener("click",e=>{ if(e.target.closest("button,a")) return;
+    const x=(XPT==="act"?acts:ev)[+r.dataset.xi], u=x&&(x.u||x.url); if(!u) return; try{trk(XPT==="act"?"vx_click":"events_open",{c:d.city,src:"row_tap"})}catch(er){} window.open(u,"_blank","noopener"); }); });
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ac]"); if(b){e.stopPropagation();openXP(b.dataset.ac,"act");}},true);
 /* review step: the plan, with Change / Remove and a booking link for each item */
 function planHTML(d,pr){const L=planOf(d.code), it=xpIt();
   if(!L.length) return `<button class="planEmpty" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}" data-ac="${d.code}">🎟️ ${it?"+ Aggiungi attività ed eventi al weekend":"+ Add activities and events to your weekend"}</button>`;
   const v=planSum(d.code), ad=planAdults();
-  return `<div class="plan" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}"><h4><span>🎟️ ${it?"Il tuo piano":"Your plan"}</span><button data-ac="${d.code}">${it?"Cambia":"Change"}</button></h4>${L.map(x=>`<div class="planRow"><div><b translate="no">${esc_(x.t)}</b><small>${x.k==="act"?(x.p?`${eur(x.p*ad)}${ad>1?` (${ad} × ${eur(x.p)})`:""}`:(it?"prezzo sul sito":"price on site")):esc_(x.when||"")+" · "+(it?"prezzo sul sito":"price on site")}</small></div><button data-prm="${esc_(x.id)}" aria-label="${it?"Rimuovi":"Remove"}">✕</button></div>`).join("")}${pr>0&&v>0?`<div class="planTot"><span>${it?"Viaggio + attività":"Trip + activities"}<small>${it?"Stima: volo e hotel su lastminute.com, attività sui siti partner":"Estimate: flight + hotel on lastminute.com, activities on partner sites"}</small></span><b>≈ ${eur(pr+v)}</b></div>`:""}${ad>1?`<p class="planNote">👥 ${it?`Su Viator e Ticketmaster scegli ${ad} persone: il prezzo qui è già per ${ad}.`:`On Viator and Ticketmaster pick ${ad} people: the price here is already for ${ad}.`}</p>`:""}</div>`;
+  return `<div class="plan" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}"><h4><span>🎟️ ${it?"Il tuo piano":"Your plan"}</span><button data-ac="${d.code}">${it?"Cambia":"Change"}</button></h4>${L.map(x=>`<div class="planRow"><div><b translate="no">${x.u?`<a class="planLk" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored">${esc_(x.t)} <span aria-hidden="true">↗</span></a>`:esc_(x.t)}</b><small>${x.k==="act"?(x.p?`${eur(x.p*ad)}${ad>1?` (${ad} × ${eur(x.p)})`:""}`:(it?"prezzo sul sito":"price on site")):esc_(x.when||"")+" · "+(it?"prezzo sul sito":"price on site")}</small></div><button data-prm="${esc_(x.id)}" aria-label="${it?"Rimuovi":"Remove"}">✕</button></div>`).join("")}${pr>0&&v>0?`<div class="planTot"><span>${it?"Viaggio + attività":"Trip + activities"}<small>${it?"Stima: volo e hotel su lastminute.com, attività sui siti partner":"Estimate: flight + hotel on lastminute.com, activities on partner sites"}</small></span><b>≈ ${eur(pr+v)}</b></div>`:""}${ad>1?`<p class="planNote">👥 ${it?`Su Viator e Ticketmaster scegli ${ad} persone: il prezzo qui è già per ${ad}.`:`On Viator and Ticketmaster pick ${ad} people: the price here is already for ${ad}.`}</p>`:""}</div>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-prm]"); if(!b) return; const P=b.closest("#wzPlan"); if(!P) return; const c=P.dataset.code, x=planOf(c).find(y=>y.id===b.dataset.prm); if(x) planToggle(c,x);});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-pl]"); if(a){try{trk("vx_click",{c:a.dataset.pl,src:"plan_book"})}catch(x){}}});
