@@ -177,7 +177,7 @@ const expHandler = async (req, res) => {
   const q = req.query || {}, c = String(q.c || "").toUpperCase(), n = String(q.n || "").slice(0, 60), l = q.l === "it" ? "it" : "en", dbg = [];
   if (!/^[A-Z]{3}$/.test(c) || !n) return res.status(400).json({ error: "bad request" });
   if (!process.env.VIATOR_API_KEY && !(process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY)) return res.status(200).json({ items: [], off: true });
-  const ck = `vx5:${c}:${l}`;
+  const ck = `vx6:${c}:${l}`;
   try {
     if (!q.health) { const hit = await cmd(["GET", ck]).catch(() => null); if (hit) { res.setHeader("cache-control", "public, s-maxage=3600, stale-while-revalidate=86400"); return res.status(200).json(JSON.parse(hit)); } }
     const tqP = tqItems(c, n, l, dbg);
@@ -191,7 +191,7 @@ const expHandler = async (req, res) => {
       const v = (im.variants || []).filter((x) => x.width >= 300).sort((a, b) => a.width - b.width)[0] || (im.variants || []).slice(-1)[0] || {};
       const rv = p.reviews || {}, pr = p.pricing && p.pricing.summary || {};
       let u = String(p.productUrl || ""); if (u) u += (u.includes("?") ? "&" : "?") + "campaign=fa_vx_" + c;
-      return { id: String(p.productCode || ""), t: clip(p.title, 90), img: v.url || "", p: Math.round(pr.fromPrice || 0), r: +rv.combinedAverageRating || 0, n: rv.totalReviews || 0, u };
+      return { _d: (p.destinations || []).map((d) => String(d && (d.ref || d.destinationId || d.id) || d)), id: String(p.productCode || ""), t: clip(p.title, 90), img: v.url || "", p: Math.round(pr.fromPrice || 0), r: +rv.combinedAverageRating || 0, n: rv.totalReviews || 0, u };
     };
     const okVx = (x) => x.u && x.img && /^https:\/\//.test(x.u);
     const items = ((j && j.products) || []).map(mapVx).filter(okVx).slice(0, 8);
@@ -204,11 +204,12 @@ const expHandler = async (req, res) => {
     ];
     const have = new Set(items.map((x) => x.id));
     const extra = await Promise.all(THEMES.map(([term, rx]) => vx("/search/freetext", l, { searchTerm: term, productFiltering: { destination: dest }, productSorting: { sort: "DEFAULT" }, searchTypes: [{ searchType: "PRODUCTS", pagination: { start: 1, count: 6 } }], currency: "EUR" }, [])
-      .then((f) => ((f.j && f.j.products && f.j.products.results) || []).map(mapVx).filter(okVx).filter((x) => rx.test(x.t)).slice(0, 3)).catch((e) => { dbg.push(term + " err " + String(e.message).slice(0, 40)); return []; })));
+      .then((f) => { const r = ((f.j && f.j.products && f.j.products.results) || []).map(mapVx).filter(okVx); if (!dbg.some((d) => d.startsWith("sample"))) dbg.push("sample dests " + JSON.stringify((r[0] || {})._d) + " want " + dest); return r.filter((x) => rx.test(x.t) && x._d.includes(String(dest))).slice(0, 3); }).catch((e) => { dbg.push(term + " err " + String(e.message).slice(0, 40)); return []; })));
     let added = 0; extra.forEach((arr) => arr.forEach((x) => { if (!have.has(x.id)) { have.add(x.id); items.push(x); added++; } }));
     dbg.push("themes +" + added);
     const tq = await tqP;
     const merged = []; for (let i = 0; i < 34 && merged.length < 40; i++) { if (items[i]) merged.push(items[i]); if (tq[i]) merged.push(tq[i]); }
+    merged.forEach((x) => { delete x._d; });
     const out = { items: merged, env, dest, tq: tq.length };
     items.length = 0; merged.forEach((x) => items.push(x));
     if (items.length) await cmd(["SET", ck, JSON.stringify(out), "EX", 3 * 86400]).catch(() => {});
