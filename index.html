@@ -2053,6 +2053,15 @@ html body .actions #bLike.open,html body .actions #bLike.beat{background:#fff!im
 html body #bNope.gulp{animation:gulp .36s ease}
 html body #bLike.beat{animation:pop .42s ease}
 html body #svBtn.pop{animation:pop .45s ease}
+/* desktop: side heart purple (was green); map keeps the header, controls sit under it (Filters left, legend + counter right) */
+html body .swh.r svg{color:var(--primary)!important}
+html body .actions .act.like{color:#fff}
+@media (min-width:1024px){
+  html body.mapOn header.top{position:fixed!important;left:0;right:0;top:0;z-index:39}
+  html body #mapView .mapFilt{top:calc(var(--hdH,62px) + 12px)!important}
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapTop{top:calc(var(--hdH,62px) + 11px)!important}
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapLeg,html body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapLeg{top:calc(var(--hdH,62px) + 58px)!important}
+}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -6333,7 +6342,9 @@ main[data-s="profile"]>.sec{max-width:980px}
     const labS=new Set(); if(qOn&&zr<=2.2){ items.filter(i=>i.hit&&!i.el.style.display).map(i=>{const q=P(i.g[1],i.g[0],0);return [Math.hypot(q[0]-W/2,q[1]-H/2),i]}).sort((a,b)=>a[0]-b[0]).slice(0,7).forEach(x=>labS.add(x[1])) }
     order.forEach(it=>{const p=P(it.g[1],it.g[0],0), sc=base*Math.max(.8,Math.min(1.25,p[2])), bw=64*sc,bh=84*sc, bx0=p[0]-bw/2, by0=p[1]-bh-4;
       const off=p[0]<-60||p[0]>W+60||p[1]<-20||p[1]>H+100; let dot=false;
-      if(!off){ if(it!==sel&&((qOn&&!it.hit)||placed.some(q=>bx0<q[0]+q[2]&&bx0+bw>q[0]&&by0<q[1]+q[3]&&by0+bh>q[1]))) dot=true; else placed.push([bx0,by0,bw,bh]) }
+      /* desktop has room: pins may overlap a little before one turns into a dot, so the cities show without zooming in */
+      const sh=W>=1024?.55:1, cx0=bx0+bw*(1-sh)/2, cy0=by0+bh*(1-sh)/2, cw=bw*sh, ch=bh*sh;
+      if(!off){ if(it!==sel&&((qOn&&!it.hit)||placed.some(q=>cx0<q[0]+q[2]&&cx0+cw>q[0]&&cy0<q[1]+q[3]&&cy0+ch>q[1]))) dot=true; else placed.push([cx0,cy0,cw,ch]) }
       const el=it.el; el.style.display=off?"none":""; if(off)return;
       if(el._dot!==dot){el._dot=dot;el.classList.toggle("dot",dot)}
       const zi=String(Math.round(p[1])+(it===sel?100000:0)); if(el._zi!==zi){el._zi=zi;el.style.zIndex=zi}
