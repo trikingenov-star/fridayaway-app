@@ -4484,7 +4484,7 @@ async function openXC(code){
 }
 function renderXC(d){
   const o=$("xcOv"); if(!o||o.hidden) return; const it=xpIt();
-  const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
+  const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[]; acts.forEach(x=>{if(x&&x.u)ACTREG[x.u]={code:d.code,x}});
   if(XCT==="ev"&&!ev.length) XCT="act"; if(XCT==="act"&&!acts.length&&ev.length) XCT="ev";
   const tabs=`<div class="xpTabs xcTabs">${acts.length?`<button data-xct="act" aria-pressed="${XCT==="act"}">🎟️ ${it?"Attività":"Activities"} <i>${acts.length}</i></button>`:""}${ev.length?`<button data-xct="ev" aria-pressed="${XCT==="ev"}">🎫 ${it?"Eventi":"Events"} <i>${ev.length}</i></button>`:""}</div>`;
   const cards=XCT==="act"
@@ -4518,7 +4518,7 @@ async function openXP(code,tab){
 let XPIN=null; /* Activities tab renders the same list inline */
 function renderXP(d){
   const ov=$("xpOv"); const o=(ov&&!ov.hidden)?ov:(XPIN&&XPIN.code===d.code&&document.body.contains(XPIN.el)?XPIN.el:null); if(!o) return; const it=xpIt();
-  const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
+  const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[]; acts.forEach(x=>{if(x&&x.u)ACTREG[x.u]={code:d.code,x}});
   if(XPT==="ev"&&!ev.length&&!(XPEV&&XPIN&&o===XPIN.el)) XPT="act"; if(XPT==="act"&&!acts.length&&ev.length) XPT="ev";
   const inPlan=id=>planOf(d.code).some(x=>x.id===id);
   const inl=o!==ov, evRaw=EVT[evKey(d)], evBusy=evRaw===undefined||evRaw==="busy";
@@ -4547,9 +4547,29 @@ function renderXP(d){
   o.querySelectorAll(".xpIt a").forEach(a=>a.addEventListener("click",()=>{try{trk(XPT==="act"?"vx_click":"events_open",{c:d.city,src:"plan_sheet"})}catch(e){}}));
   /* tapping anywhere on the row (photo, title, price) opens the activity; the buttons keep their own job */
   o.querySelectorAll(".xpIt").forEach(r=>{ r.classList.add("xpOpen"); r.addEventListener("click",e=>{ if(e.target.closest("button,a")) return;
-    const x=(XPT==="act"?acts:ev)[+r.dataset.xi], u=x&&(x.u||x.url); if(!u) return; try{trk(XPT==="act"?"vx_click":"events_open",{c:d.city,src:"row_tap"})}catch(er){} window.open(u,"_blank","noopener"); }); });
+    const x=(XPT==="act"?acts:ev)[+r.dataset.xi], u=x&&(x.u||x.url); if(!u) return; if(XPT==="act"){ actDetail(d.code,x,"row_tap"); return; } try{trk("events_open",{c:d.city,src:"row_tap"})}catch(er){} window.open(u,"_blank","noopener"); }); });
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ac]"); if(b){e.stopPropagation();openXP(b.dataset.ac,"act");}},true);
+/* activity detail sheet: tapping an activity shows it here first; only "Book on Viator" leaves the app */
+const ACTREG={};
+function actDetail(code,x,src){
+  const d=DATA.find(y=>y.code===code); if(!d||!x) return; const it=xpIt(), ad=planAdults(), id="a:"+(x.id||x.u);
+  let o=$("adOv"); if(!o){o=document.createElement("div");o.id="adOv";o.className="adOv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.addEventListener("click",e=>{if(e.target===o)o.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!o.hidden)o.hidden=true});document.body.appendChild(o);}
+  const on=()=>planOf(code).some(y=>y.id===id);
+  const draw=()=>{ const inP=on();
+    o.innerHTML=`<div class="adCard"><button class="adX" aria-label="${it?"Chiudi":"Close"}">✕</button><div class="adPh">${x.img?`<img src="${esc_(x.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:"🎟️"}</div><div class="adB"><small class="adCity">${esc_(d.city)}</small><h3 translate="no">${esc_(x.t)}</h3>${x.r?`<div class="adRate">★ ${(+x.r).toFixed(1)}${x.n?` <span>(${(+x.n).toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"})</span>`:""}</div>`:""}${x.p?`<div class="adPrice"><b>${it?"da":"from"} ${eur(x.p)}</b> <span>${it?"a persona":"per person"}</span>${ad>1?`<em>${eur(x.p*ad)} ${it?"per":"for"} ${ad} ${it?"persone":"people"}</em>`:""}</div>`:`<div class="adPrice"><span>${it?"Prezzo sul sito":"Price on the site"}</span></div>`}<p class="adNote">${it?"Il prezzo finale e la disponibilità li vedi su Viator, dove prenoti.":"You see the final price and availability on Viator, where you book."}</p></div><div class="adBtns"><button class="adAdd${inP?" on":""}" type="button">${inP?(it?"✓ Nel piano":"✓ In your plan"):(it?"+ Aggiungi al piano":"+ Add to plan")}</button>${x.u?`<a class="adBook" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored">${it?"Prenota su Viator":"Book on Viator"} ↗</a>`:""}</div></div>`;
+    o.querySelector(".adX").onclick=()=>{o.hidden=true};
+    o.querySelector(".adAdd").onclick=()=>{ planToggle(code,{k:"act",id,t:x.t,p:x.p||0,u:x.u,img:x.img}); draw(); try{renderXP(d)}catch(e){} };
+    const bk=o.querySelector(".adBook"); if(bk) bk.addEventListener("click",()=>{try{trk("vx_click",{c:d.city,src:"detail_book"})}catch(e){}});
+  };
+  draw(); o.hidden=false; try{trk("act_detail",{c:d.city,src:src||""})}catch(e){}
+}
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest(".xpIt a,.xcC[data-xck=act],a.planLk,.svAct .svLink"); if(!a||!a.getAttribute("href")) return;
+  if(a.closest(".xpIt")&&XPT!=="act") return; const u=a.getAttribute("href"), r=ACTREG[u];
+  let code=r&&r.code, x=r&&r.x;
+  if(!code){ const P=a.closest("#wzPlan"); if(P){code=P.dataset.code; const q=planOf(code).find(y=>y.u===u); if(q) x={t:q.t,p:q.p,u:q.u,img:q.img,id:q.id.replace(/^a:/,"")}}
+    else if(a.dataset.svc){ const dd=DATA.find(y=>y.city===a.dataset.svc); if(dd){code=dd.code; const q=(S.saved||[]).length&&null; x=x||{t:(a.querySelector("b")||{}).textContent||"",u,img:(a.querySelector("img")||{}).src||""}} } }
+  if(!code||!x) return; if(r&&!x.id) x=Object.assign({},x); e.preventDefault(); e.stopPropagation(); actDetail(code,x,a.className.includes("planLk")?"plan":a.classList.contains("xcC")?"carousel":a.classList.contains("svLink")?"saved":"row_link"); },true);
 /* review step: the plan, with Change / Remove and a booking link for each item */
 function planHTML(d,pr){const L=planOf(d.code), it=xpIt();
   if(!L.length) return `<button class="planEmpty" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}" data-ac="${d.code}">🎟️ ${it?"+ Aggiungi attività ed eventi al weekend":"+ Add activities and events to your weekend"}</button>`;
@@ -6051,12 +6071,39 @@ body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:calc(124px + env(safe
   body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapHint,body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapCard{bottom:24px}
 }
 /* ♥ on the place card */
+.adOv{position:fixed;inset:0;z-index:95;background:rgba(10,16,32,.6);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease}
+.adOv[hidden]{display:none}
+.adCard{position:relative;width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--surface,#fff);color:var(--ink,#1b1d3a);border-radius:24px 24px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 50px rgba(0,0,0,.35)}
+@media (min-width:700px){.adOv{align-items:center}.adCard{border-radius:24px}}
+.adPh{height:220px;background:linear-gradient(135deg,#E8417A,#FF9F45);display:grid;place-items:center;font-size:48px;overflow:hidden;border-radius:24px 24px 0 0}
+.adPh img{width:100%;height:100%;object-fit:cover;display:block}
+.adX{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center;padding:0}
+.adB{padding:14px 18px 6px;display:flex;flex-direction:column;gap:6px}
+.adCity{color:var(--muted,#6b6f8f);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.adB h3{margin:0;font-size:20px;line-height:1.25;letter-spacing:-.01em}
+.adRate{font-weight:800;color:#B45309;font-size:15px}.adRate span{color:var(--muted,#6b6f8f);font-weight:500;font-size:13px}
+.adPrice{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}.adPrice b{font-size:24px}.adPrice span{color:var(--muted,#6b6f8f);font-size:13px}.adPrice em{font-style:normal;font-weight:700;font-size:13px;background:#FFE27A;color:#26233A;border-radius:999px;padding:3px 10px}
+.adNote{margin:2px 0 0;color:var(--muted,#6b6f8f);font-size:12.5px}
+.adBtns{display:flex;flex-direction:column;gap:8px;padding:10px 18px 0}
+.adAdd,.adBook{display:block;text-align:center;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;border:2px solid #6D5DE6;background:transparent;color:#6D5DE6}
+.adAdd.on{background:#6D5DE6;color:#fff}
+.adBook{border:0;background:linear-gradient(100deg,#FF5A7A,#FF9F45);color:#fff}
 .mapCard .mcSave{flex:none;align-self:center;width:44px;height:44px;padding:0;border-radius:50%;background:var(--gl-fill,rgba(0,0,0,.06));border:1px solid var(--gl-line,rgba(0,0,0,.08));display:grid;place-items:center;cursor:pointer}
 .mapCard .mcSave svg{width:22px;height:22px;fill:none;stroke:#FF5A7A;stroke-width:2;stroke-linejoin:round;transition:transform .15s}
 .mapCard .mcSave[aria-pressed="true"]{background:#FF5A7A;border-color:#FF5A7A}
 .mapCard .mcSave[aria-pressed="true"] svg{fill:#fff;stroke:#fff}
 .mapCard .mcSave:active svg{transform:scale(1.2)}
-.mapCard{gap:10px}
+.mapCard{gap:10px;flex-direction:column;padding:12px;padding-right:12px}
+.mapCard .mcTop{display:flex;gap:12px;align-items:center;padding-right:34px}
+.mapCard .ph{width:64px;height:64px}
+.mapCard .t h3{font-size:20px}.mapCard .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapCard .t b{font-size:20px;color:#1b1d3a}
+.mapCard .mcHit{display:flex;gap:8px;align-items:flex-start;background:#E6F7F4;color:#0f766e;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3}
+.mapCard .mcHit p{margin:0;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mapCard .mcAct{display:flex;gap:10px;align-items:center}.mapCard .mcAct .mcGo{flex:1;padding:13px 14px;font-size:15px}
+.mapCard .mcX{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.07);color:#444;font-size:14px;display:grid;place-items:center;align-self:auto}
+:is(.ms-atlas,.ms-soft) .mapCard .t b{color:var(--ink)}:is(.ms-atlas,.ms-soft) .mapCard .mcX{background:var(--gl-fill,rgba(0,0,0,.07));color:var(--ink)}
+html.neg .mapCard .mcHit{background:rgba(47,211,198,.14);color:#5eead4}
 @media (max-width:479px){:is(.ms-atlas,.ms-soft) .mpW{display:none} :is(.ms-atlas,.ms-soft) .mapHud{padding:0 12px}}
 @media (max-width:379px){#mapView:is(.ms-atlas,.ms-soft) #mapTog button{font-size:0;gap:0;padding:7px 10px}}
 html:not(.neg) :is(.ms-atlas,.ms-soft) .mpin.off{opacity:.72;filter:grayscale(.5) saturate(.8)}
@@ -6299,9 +6346,12 @@ main[data-s="profile"]>.sec{max-width:980px}
   function card(){
     const c=$m("mapCard"),h=$m("mapHint"); if(!sel){c.hidden=true;h.hidden=false;hint();return}
     h.hidden=true;c.hidden=false; const u=(typeof PHOTO!=="undefined"&&PHOTO[sel.code])||"", ad=Math.max(1,+S.trip.adults||1);
-    c.innerHTML=`<div class="ph" ${u?`style="background-image:url('${u}')"`:""}></div><div class="t"><h3>${esc_(sel.city)}</h3><small ${sel.inS?"":'class="offn"'}>${sel.inS?esc_(pillDates())+" · "+ad+" "+(ad>1?bpT("adults","adulti","adultos"):bpT("adult","adulto","adulto")):bpT("Outside your search","Fuori dalla tua ricerca","Fuera de tu búsqueda")}</small>${sel.hit?`<small class="hitn">${sel.hit[0].a.e} ${esc_(sel.hit[0].n?(sel.hit[0].n.length>44?sel.hit[0].n.slice(0,43)+"…":sel.hit[0].n)+(sel.hit[0].p?" · "+bpT("from","da","desde")+" "+eur(sel.hit[0].p):""):lblA(sel.hit[0].a))}${sel.hit[0].cnt>1?" (+"+(sel.hit[0].cnt-1)+")":""}</small>`:""}<b>${bpT("from","da","desde")} ${eur(sel.price)}</b></div>${(()=>{const sv=!!S.saved.find(x=>x.code===sel.code);return `<button type="button" class="mcSave" aria-pressed="${sv}" aria-label="${sv?bpT("Saved","Salvato","Guardado"):bpT("Save","Salva","Guardar")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button>`})()}<button type="button" class="mcGo">${bpT("Discover ›","Scopri ›","Descubrir ›")}</button>`;
+    const h0=sel.hit&&sel.hit[0], hitTxt=h0?esc_(h0.n?(h0.n.length>60?h0.n.slice(0,59)+"…":h0.n)+(h0.p?" · "+bpT("from","da","desde")+" "+eur(h0.p):""):lblA(h0.a))+(h0.cnt>1?" (+"+(h0.cnt-1)+")":""):"";
+    const sv=!!S.saved.find(x=>x.code===sel.code);
+    c.innerHTML=`<button type="button" class="mcX" aria-label="${bpT("Close","Chiudi","Cerrar")}">✕</button><div class="mcTop"><div class="ph" ${u?`style="background-image:url('${u}')"`:""}></div><div class="t"><h3>${esc_(sel.city)}</h3><small ${sel.inS?"":'class="offn"'}>${sel.inS?esc_(pillDates())+" · "+ad+" "+(ad>1?bpT("adults","adulti","adultos"):bpT("adult","adulto","adulto")):bpT("Outside your search","Fuori dalla tua ricerca","Fuera de tu búsqueda")}</small><b>${bpT("from","da","desde")} ${eur(sel.price)}</b></div></div>${h0?`<div class="mcHit"><span>${h0.a.e}</span><p>${hitTxt}</p></div>`:""}<div class="mcAct"><button type="button" class="mcSave" aria-pressed="${sv}" aria-label="${sv?bpT("Saved","Salvato","Guardado"):bpT("Save","Salva","Guardar")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button><button type="button" class="mcGo">${bpT("Discover ›","Scopri ›","Descubrir ›")}</button></div>`;
   }
   $m("mapCard").addEventListener("click",e=>{ if(!sel) return;
+    if(e.target.closest(".mcX")){ e.stopPropagation(); sel=null; card(); dirty=true; return }
     if(e.target.closest(".mcSave")){ e.stopPropagation(); /* ♥ saves straight from the map, no need to open the place */
       const code=sel.code, i=S.saved.findIndex(x=>x.code===code);
       if(i>=0){S.saved.splice(i,1); toast(bpT(`Removed ${sel.city}`,`${sel.city} rimossa`,`${sel.city} quitado`))}
