@@ -92,6 +92,8 @@ $("xbtn").addEventListener("click",async()=>{const on=(()=>{try{return localStor
 xdevPaint();
 document.getElementById("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.p){P=b.dataset.p;load()}});
 $("day").addEventListener("change",e=>{if(e.target.value){P=e.target.value;load()}});
+document.addEventListener("click",async e=>{const x=e.target.closest&&e.target.closest("button.xu"); if(!x) return; x.disabled=true; x.textContent="…";
+  try{const r=await fetch("/api/stats?key="+encodeURIComponent(key)+"&exclude="+encodeURIComponent(x.dataset.u),{cache:"no-store"}); if(!r.ok) throw 0; load()}catch(err){x.textContent="Error";x.disabled=false}});
 document.addEventListener("click",e=>{const b=e.target.closest(".bar.click");if(b&&b.dataset.day){P=b.dataset.day;load();scrollTo({top:0,behavior:"smooth"})}});
 
 /* ---- dashboard sections ---- */
@@ -128,6 +130,10 @@ function timeDayCard(j){const days=Object.entries(j.byDay||{}).sort((a,b)=>b[0].
    <div class="td"><div><h3>Time per session</h3>${bars(j.time.buckets)}</div>
    <div><h3>Sessions per day <span class="muted">sessions · avg time</span></h3>${days.length?days.map(([d,n])=>`<div class="bar click" data-day="${d}"><span class="l">${fmtD(d)}</span><i style="width:${Math.max(n/mx*100,2)}%"></i><span class="v">${n} · ${dt[d]?dur(dt[d]):"–"}</span></div>`).join(""):'<p class="empty">No data yet</p>'}</div></div>
    <p class="empty" style="font-size:12px;margin:8px 0 0">Active time on screen, measured precisely in ${j.time.measured} of ${j.sessions} sessions; older ones are estimated. Max 30 min per session; your own devices are excluded.</p></div>`}
+function usersCard(j){const U=j.topUsers||[];if(!U.length)return "";
+  return `<div class="card"><h2>Heaviest users · is one of them you?</h2><p class="empty" style="font-size:12.5px;margin:0 0 6px">Anonymous browser ids, sorted by total time. If one looks like your own phone or computer, exclude it: its past and future visits disappear from every number. ${j.excludedDevices||0} device(s) already excluded.</p>
+   <table><tr><th>Id</th><th>Device</th><th class="n">Sessions</th><th class="n">Total time</th><th>Last seen</th><th></th></tr>
+   ${U.map(u=>`<tr><td>${esc((u.uid||"–").slice(0,6))}</td><td>${esc(u.dev)} · ${esc(u.os)} · ${esc(u.country||"?")}</td><td class="n">${u.sessions}</td><td class="n">${dur(u.sec)}</td><td>${fmtD(u.last.slice(0,10))}</td><td>${u.uid?`<button type="button" class="xu" data-u="${esc(u.uid)}">Exclude</button>`:""}</td></tr>`).join("")}</table></div>`}
 function actsCard(j){const A=j.activities||{};if(!A.added&&!Object.keys(A.searches||{}).length&&!Object.keys(A.clicksByCity||{}).length)return `<div class="card"><h2>Activities</h2><p class="empty">No activity taps yet (tracking of titles starts with this update)</p></div>`;
   return `<div class="card"><h2>Activities · what interests people</h2><p class="empty" style="margin:0 0 6px">${A.added} added to a plan</p>${bars(A.kinds)}
    ${Object.keys(A.top||{}).length?more(`<h3>Most added</h3>${bars(A.top)}${Object.keys(A.searches||{}).length?`<h3>Searched</h3>${bars(A.searches)}`:""}${Object.keys(A.clicksByCity||{}).length?`<h3>Activity links opened, by city</h3>${bars(A.clicksByCity)}`:""}`,"Details · titles &amp; searches"):""}</div>`}
@@ -203,6 +209,7 @@ function render({ok,j},pj,per,prev){
     <div class="card"><h2>Countries</h2>${bars(j.countries)}</div>
     ${actsCard(j)}
   </div>
+  ${usersCard(j)}
   <div class="card"><h2>All events</h2>${bars(j.byType)}</div>`;
 }
 load();

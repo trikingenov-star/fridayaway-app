@@ -2,7 +2,7 @@
 // Anonymous product analytics: what people do inside Fridayaway (no names, emails or IP addresses are stored).
 // Each flush from a browser becomes one small JSON file in the project's Vercel Blob store.
 const { cmd, pipe, ready, names } = require("./_kv");
-const TYPES = new Set(["open", "search", "swipe", "undo", "sheet", "book", "checkout", "hotel_switch", "fly_filter", "together_start", "together_end", "install", "sight_open", "install_popup", "install_click", "install_choice", "install_close", "lang", "time", "events_open", "book_step", "theme", "hotel_section", "ready", "alert_shown", "alert_signup", "alert_close", "vibe_chip", "reveal", "account", "price_fix", "price_diff", "car_click", "promo_shown", "promo_copy", "promo_open", "exp_click", "vx_shown", "vx_click", "plan_add", "plan_remove", "plan_open", "deal_shown", "esim_click"]);
+const TYPES = new Set(["account", "account_delete", "act_search", "alert_close", "alert_manage", "alert_off", "alert_shown", "alert_signup", "book", "book_step", "bp_more", "bp_open", "bp_swipe", "budget_chip", "car_click", "checkout", "deal_shown", "esim_click", "events_open", "exp_click", "fly_filter", "hdr", "help_open", "hotel_section", "hotel_switch", "install", "install_choice", "install_click", "install_close", "install_popup", "intro_skip", "intro_slide", "lang", "mail_pref", "map_from", "map_on", "map_open", "map_pin", "map_save", "map_search", "ob_end", "ob_shown", "ob_skip", "ob_step", "open", "pill_open", "plan_add", "plan_open", "plan_remove", "plan_tap", "price_diff", "price_fix", "profile_edit", "profile_open", "profile_photo", "profile_tag", "promo_copy", "promo_open", "promo_shown", "ready", "reveal", "search", "sheet", "sight_open", "signup_close", "signup_email", "signup_shown", "su_mood", "su_name", "svkeep", "swipe", "tab", "theme", "time", "together_end", "together_start", "tour_end", "tour_start", "tutorial_open", "undo", "vibe_chip", "vx_click", "vx_shown"]);
 const clean = (d) => {
   if (!d || typeof d !== "object") return undefined;
   const o = {};
@@ -32,6 +32,11 @@ module.exports = async (req, res) => {
   let b = req.body;
   if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   b = b || {};
+  if (b.excl) { // a device excludes ITSELF (opened the app with ?me=1): all its past and future events leave the stats
+    const u = String(b.uid || "").replace(/[^a-z0-9]/gi, "").slice(0, 32);
+    if (u.length < 6) return res.status(400).json({ error: "no id" });
+    try { await cmd(["SADD", "stats:excl", u]); return res.status(204).end(); } catch (e) { return res.status(500).json({ error: "could not save" }); }
+  }
   const sid = String(b.sid || "").replace(/[^a-z0-9]/gi, "").slice(0, 32);
   if (!sid) return res.status(400).json({ error: "no session" });
   const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, 300).filter((e) => e && TYPES.has(e.t))
@@ -40,7 +45,7 @@ module.exports = async (req, res) => {
   const ua = String(req.headers["user-agent"] || "");
   if (/HeadlessChrome|Playwright|Puppeteer|bot|crawler|spider/i.test(ua)) return res.status(204).end();
   const uid = String(b.uid || "").replace(/[^a-z0-9]/gi, "").slice(0, 32);
-  const rec = { sid, uid, at: Date.now(), dev: /Mobi|Android|iPhone|iPad/i.test(ua) ? "mobile" : "desktop", os: /iPhone|iPad|Mac OS/i.test(ua) ? "Apple" : /Android/i.test(ua) ? "Android" : /Windows/i.test(ua) ? "Windows" : "other", country: String(req.headers["x-vercel-ip-country"] || ""), ev };
+  const rec = { sid, uid, at: Date.now(), dev: /Mobi|Android|iPhone|iPad/i.test(ua) ? "mobile" : "desktop", os: /iPhone|iPad|Mac OS/i.test(ua) ? "Apple" : /Android/i.test(ua) ? "Android" : /Windows/i.test(ua) ? "Windows" : "other", country: String(req.headers["x-vercel-ip-country"] || ""), iab: /Instagram/i.test(ua) ? "instagram" : /FBAN|FBAV|FB_IAB/i.test(ua) ? "facebook" : /TikTok|musical_ly|BytedanceWebview/i.test(ua) ? "tiktok" : /LinkedInApp/i.test(ua) ? "linkedin" : "", ev };
   try {
     const day = new Date().toISOString().slice(0, 10);
     await pipe([["RPUSH", "ev:" + day, JSON.stringify(rec)], ["SADD", "ev:days", day]]);

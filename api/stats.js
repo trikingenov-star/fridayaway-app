@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
   const S = {};
   const EXCL = new Set(String(process.env.STATS_EXCLUDE || "").split(",").map((x) => x.trim()).filter(Boolean));
   EXTRA.forEach((x) => EXCL.add(x));
-  recs.filter((r) => !String(r.sid).startsWith("selftest") && !EXCL.has(r.sid) && !(r.uid && EXCL.has(r.uid))).forEach((r) => { const s = S[r.sid] || (S[r.sid] = { sid: r.sid, uid: r.uid || "", dev: r.dev, os: r.os, country: r.country, first: r.at, ev: [] }); s.first = Math.min(s.first, r.at); if (r.uid) s.uid = r.uid; s.ev.push(...r.ev); });
+  recs.filter((r) => !String(r.sid).startsWith("selftest") && !EXCL.has(r.sid) && !(r.uid && EXCL.has(r.uid))).forEach((r) => { const s = S[r.sid] || (S[r.sid] = { sid: r.sid, uid: r.uid || "", dev: r.dev, os: r.os, country: r.country, first: r.at, iab: r.iab || "", ev: [] }); s.first = Math.min(s.first, r.at); if (r.uid) s.uid = r.uid; s.ev.push(...r.ev); });
   const sessions = Object.values(S).filter((s) => !qf || (local(s.first) >= qf && local(s.first) <= qt));
   const inc = (o, k, n = 1) => { if (k === undefined || k === null || k === "") k = "?"; o[k] = (o[k] || 0) + n; };
   const out = { sessions: sessions.length, events: 0, sources: {}, sourceFunnel: {}, byType: {}, byDay: {}, devices: {}, os: {}, countries: {}, origins: {}, budgets: {}, flyFilter: {},
@@ -48,7 +48,7 @@ module.exports = async (req, res) => {
     inc(out.devices, s.dev); inc(out.os, s.os); inc(out.countries, s.country); inc(out.byDay, local(s.first));
     const has = (t) => s.ev.some((e) => e.t === t);
     const op = s.ev.find((e) => e.t === "open"), d0 = (op && op.d) || {};
-    const src = d0.g ? d0.g : d0.ref ? (/facebook|fb\.|m\.facebook/.test(d0.ref) ? "facebook (no tag)" : /instagram/.test(d0.ref) ? "instagram (no tag)" : /linkedin|lnkd/.test(d0.ref) ? "linkedin (no tag)" : d0.ref) : "direct / WhatsApp / unknown";
+    const src = d0.g ? d0.g : s.iab ? s.iab + " (in-app browser)" : d0.ref ? (/facebook|fb\.|m\.facebook/.test(d0.ref) ? "facebook (no tag)" : /instagram/.test(d0.ref) ? "instagram (no tag)" : /linkedin|lnkd/.test(d0.ref) ? "linkedin (no tag)" : d0.ref) : "direct / WhatsApp / unknown";
     inc(out.sources, src); const sf = out.sourceFunnel[src] || (out.sourceFunnel[src] = { visits: 0, swiped: 0, time: 0 }); sf.visits++; if (has("swipe")) sf.swiped++;
     const tt = s.ev.filter((e) => e.t === "time").map((e) => (e.d && e.d.s) || 0); sf.time += Math.min(tt.length ? Math.max(...tt) : 0, 1800);
     if (has("open")) out.funnel.opened++; if (has("search")) out.funnel.searched++; if (has("swipe")) out.funnel.swiped++;
@@ -113,9 +113,11 @@ module.exports = async (req, res) => {
   out.time = { avgPerSession: avg(sv), medianPerSession: sv.length ? sv[Math.floor(sv.length / 2)] : 0, avgPerUser: avg(uv), users: uv.length, measured: durs.filter((d) => d.measured).length, buckets };
   { const dt = {}; sessions.forEach((x, i) => { const k = local(x.first); (dt[k] = dt[k] || []).push(durs[i].sec); }); out.dayTime = Object.fromEntries(Object.entries(dt).map(([k, v]) => [k, avg(v)])); }
   { /* visits that came from Instagram (tagged link or referrer), per day: sessions, average time, swipers */
-    const ig = {}; sessions.forEach((x, i) => { const op = x.ev.find((e) => e.t === "open"), d0 = (op && op.d) || {}; const src = String(d0.g || d0.ref || "");
-      if (!/insta|^ig/i.test(src)) return; const k = local(x.first), g = ig[k] || (ig[k] = { n: 0, time: 0, swiped: 0, users: new Set() }); g.n++; g.time += durs[i].sec; g.users.add(x.uid || x.sid); if (x.ev.some((e) => e.t === "swipe")) g.swiped++; });
+    const ig = {}; sessions.forEach((x, i) => { const op = x.ev.find((e) => e.t === "open"), d0 = (op && op.d) || {}; const src = String(d0.g || d0.ref || x.iab || "");
+      if (!/insta|^ig/i.test(src) && x.iab !== "instagram") return; const k = local(x.first), g = ig[k] || (ig[k] = { n: 0, time: 0, swiped: 0, users: new Set() }); g.n++; g.time += durs[i].sec; g.users.add(x.uid || x.sid); if (x.ev.some((e) => e.t === "swipe")) g.swiped++; });
     out.igByDay = Object.fromEntries(Object.entries(ig).map(([k, g]) => [k, { n: g.n, users: g.users.size, avgTime: g.n ? Math.round(g.time / g.n) : 0, swiped: g.swiped }])); }
+  { const U = {}; sessions.forEach((x, i) => { const k = x.uid || x.sid, u = U[k] || (U[k] = { uid: x.uid || "", dev: x.dev, os: x.os, country: x.country, sessions: 0, sec: 0, first: x.first, last: x.first }); u.sessions++; u.sec += durs[i].sec; u.first = Math.min(u.first, x.first); u.last = Math.max(u.last, x.first); });
+    out.topUsers = Object.values(U).sort((a, b) => b.sec - a.sec).slice(0, 12).map((u) => ({ ...u, first: new Date(u.first).toISOString(), last: new Date(u.last).toISOString() })); out.excludedDevices = EXTRA.length; }
   out.swipesPerSession = sessions.length ? Math.round((swipeTotal / sessions.length) * 10) / 10 : 0;
   if (req.query && req.query.detail === "1") out.list = sessions.map((s, i) => ({ sid: s.sid, uid: s.uid, dev: s.dev, os: s.os, country: s.country, first: new Date(s.first).toISOString(), n: s.ev.length, types: [...new Set(s.ev.map((e) => e.t))].join(","), span: Math.round((Math.max(...s.ev.map((e) => e.ts)) - Math.min(...s.ev.map((e) => e.ts))) / 1000) }));
   Object.values(out.sourceFunnel).forEach((x) => { x.avgTime = x.visits ? Math.round(x.time / x.visits) : 0; delete x.time; });
