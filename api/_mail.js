@@ -33,7 +33,22 @@ const T = {
     p: [L(l, "Your profile is ready. Everything you save is now kept, on any device.", "Il tuo profilo è pronto. Tutto quello che salvi ora resta tuo, su ogni dispositivo.", "Tu perfil está listo. Todo lo que guardes se queda contigo, en cualquier dispositivo."),
         L(l, "Every week we find the cheapest flight + hotel weekends from your city. Swipe right on the ones you like and we'll tell you when they're worth booking.", "Ogni settimana troviamo i weekend volo + hotel più convenienti dalla tua città. Scorri a destra quelli che ti piacciono e ti diremo quando conviene prenotare.", "Cada semana buscamos las escapadas de vuelo + hotel más baratas desde tu ciudad. Desliza a la derecha las que te gusten y te avisamos cuando valga la pena reservar.")],
     btn: L(l, "Find my weekend", "Trova il mio weekend", "Encuentra mi escapada"), kind: "welcome", tx: true }),
-  finish: (l) => ({
+  pick: (l, d) => {
+    const sc = d.sc || "a", n = (d.deals || []).length, min = Math.min(...(d.deals || []).map((x) => x.price));
+    const subj = { a: L(l, `Your Top ${n} weekends ✈️`, `I tuoi ${n} weekend preferiti ✈️`, `Tus ${n} escapadas favoritas ✈️`), b: L(l, "Your 2 picks + 1 we found for you", "I tuoi 2 preferiti + 1 scelto per te", "Tus 2 favoritas + 1 elegida para ti"), c: L(l, "3 weekends that fit you better", "3 weekend più adatti a te", "3 escapadas que te van mejor"), d: L(l, "We found 3 weekends for you", "Abbiamo trovato 3 weekend per te", "Encontramos 3 escapadas para ti") }[sc];
+    const h = { a: L(l, "Here's your Top 3", "Ecco la tua Top 3", "Aquí está tu Top 3"), b: L(l, "Your picks, plus one more", "I tuoi preferiti, più uno", "Tus favoritas, y una más"), c: L(l, "We found these for you", "Li abbiamo trovati per te", "Las encontramos para ti"), d: L(l, "We found these for you", "Li abbiamo trovati per te", "Las encontramos para ti") }[sc];
+    const p1 = { a: L(l, "The weekends you saved, with today's flight + hotel price per person:", "I weekend che hai salvato, con il prezzo volo + hotel a persona di oggi:", "Las escapadas que guardaste, con el precio de vuelo + hotel por persona de hoy:"), b: L(l, "The 2 you saved, and one more we think you'll love:", "I 2 che hai salvato, e uno che pensiamo ti piacerà:", "Las 2 que guardaste, y una más que creemos que te encantará:"), c: L(l, "The one you saved, plus 2 that match what you like:", "Quello che hai salvato, più 2 in linea con i tuoi gusti:", "La que guardaste, y 2 que encajan con lo que te gusta:"), d: L(l, "Based on what you told us, these fit you best:", "In base a quello che ci hai detto, questi fanno per te:", "Según lo que nos dijiste, estas son las que mejor te van:") }[sc];
+    const p2 = d.saved ? L(l, "Heads up: without a profile, your saves live only in the tab you had open. Create one in 10 seconds to keep them on every device.", "Attenzione: senza profilo i tuoi salvati restano solo nella scheda che avevi aperto. Creane uno in 10 secondi per ritrovarli su ogni dispositivo.", "Ojo: sin perfil, tus guardados solo están en la pestaña que tenías abierta. Crea uno en 10 segundos para tenerlos en todos tus dispositivos.") : null;
+    return { subject: subj, pre: L(l, `Flight + hotel from €${min} per person.`, `Volo + hotel da €${min} a persona.`, `Vuelo + hotel desde €${min} por persona.`), h, p: [p1, p2].filter(Boolean), deals: d.deals,
+      btn: L(l, "See my weekends", "Vedi i miei weekend", "Ver mis escapadas"), kind: "pick", tx: true,
+      foot: L(l, "You're getting this because you asked us to email your picks on Fridayaway.", "Ricevi questa email perché ci hai chiesto di mandarti i tuoi weekend su Fridayaway.", "Recibes este correo porque nos pediste que te enviáramos tus escapadas en Fridayaway.") };
+  },
+  finish: (l, d) => (d && d.deals && d.deals.length ? {
+    subject: L(l, "Your saved weekends will disappear", "I tuoi weekend salvati stanno per sparire", "Tus escapadas guardadas van a desaparecer"),
+    pre: L(l, "Add a password and keep them on every device.", "Aggiungi una password e tienili su ogni dispositivo.", "Añade una contraseña y guárdalas en todos tus dispositivos."),
+    h: L(l, "Don't lose your saved weekends", "Non perdere i tuoi weekend salvati", "No pierdas tus escapadas guardadas"),
+    p: [L(l, "Without a profile, the weekends you saved stay only in the tab you had open. Add a password (or use Google) and keep them on every device:", "Senza profilo, i weekend che hai salvato restano solo nella scheda che avevi aperto. Aggiungi una password (o usa Google) e tienili su ogni dispositivo:", "Sin perfil, las escapadas que guardaste solo están en la pestaña que tenías abierta. Añade una contraseña (o usa Google) y guárdalas en todos tus dispositivos:")],
+    deals: d.deals, btn: L(l, "Keep my weekends", "Tieni i miei weekend", "Guardar mis escapadas"), kind: "finish" } : {
     subject: L(l, "You're one step away from saving your weekends", "Ti manca un passo per salvare i tuoi weekend", "Te falta un paso para guardar tus escapadas"),
     pre: L(l, "Add a password and your saves stay with you.", "Aggiungi una password e i tuoi salvati restano tuoi.", "Añade una contraseña y tus guardados se quedan contigo."),
     h: L(l, "Finish your sign-up", "Completa l'iscrizione", "Termina tu registro"),
@@ -76,7 +91,7 @@ function render(type, lang, data, email) {
           <td align="right" style="padding:12px 16px;font:800 22px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1A1A2E">€${esc(x.price)}</td>
         </tr></table>
       </a></td></tr>`).join("");
-  const foot = m.tx
+  const foot = m.foot ? m.foot : m.tx
     ? L(l, "You're getting this because you created a Fridayaway profile.", "Ricevi questa email perché hai creato un profilo Fridayaway.", "Recibes este correo porque creaste un perfil en Fridayaway.")
     : L(l, "You're getting this because you asked for Fridayaway emails.", "Ricevi questa email perché hai chiesto le email di Fridayaway.", "Recibes este correo porque pediste los correos de Fridayaway.");
   const unsub = email ? `<a href="${unsubUrl(email)}" style="color:#6B6880">${esc(L(l, "Unsubscribe", "Disiscriviti", "Darse de baja"))}</a>` : "";
