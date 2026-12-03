@@ -1,6 +1,6 @@
 // POST /api/subscribe {email, b, o, a, l, uid, g}          ->  Thursday deals alert sign-up (one file per email address)
 // POST /api/subscribe {lead:true, email, mk, l, o, uid, g, sc, picks, saved, moods, bud}  ->  email typed in the sign-up sheet (before the password); mk = said yes to emails;
-//      sc/picks (3rd-swipe sheet): sends the requested "pick" email once
+//      sc/picks (3rd-swipe sheet): stored with the email; send:true (when the visitor leaves the mood step) sends the requested "pick" email once
 // GET|POST /api/subscribe?unsub=<email>&t=<token>           ->  unsubscribe link in every marketing email (POST = one-click from the mail app)
 const { cmd } = require("./_kv");
 const mail = require("./_mail");
@@ -48,7 +48,7 @@ module.exports = async (req, res) => {
       if (sc) { rec.sc = sc; rec.saved = (Array.isArray(b.saved) ? b.saved : []).filter(okCode).slice(0, 10); rec.moods = (Array.isArray(b.moods) ? b.moods : []).map((m) => String(m).replace(/[^a-z]/g, "").slice(0, 12)).slice(0, 6); rec.bud = Math.max(0, Math.min(5000, Number(b.bud) || 0)); }
       await cmd(["HSET", "leads", email, JSON.stringify(rec)]);
       // the email they asked for ("send my Top 3"): once per address, never blocks the sheet for more than ~3 s
-      if (sc && picks.length && mail.canSend()) {
+      if (sc && b.send === true && picks.length && mail.canSend()) {
         const lg = JSON.parse((await cmd(["HGET", "mlog", email])) || "{}") || {};
         if (!lg.pick) {
           lg.pick = Date.now(); await cmd(["HSET", "mlog", email, JSON.stringify(lg)]);

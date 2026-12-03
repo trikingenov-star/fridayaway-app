@@ -2017,6 +2017,11 @@ html body .svT3n{margin:0 0 8px}
 html body .svMap{margin:0 0 8px}
 html body .svChips button{background:var(--c-grey);border-color:transparent;color:var(--ink)}
 html body .svChips button[aria-pressed="true"],html body .svMode button[aria-pressed="true"]{background:var(--c-dark)!important;color:#fff!important;border-color:transparent}
+/* Saved: header heart purple + filled while on the Saved page; outline heart in the switch */
+html body #svBtn.on{color:var(--primary)!important;background:var(--c-pastel)!important}
+html body #svBtn.on svg path{fill:currentColor}
+.svSw button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.svSw .svHo{width:15px;height:15px;flex:none}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -4896,7 +4901,8 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.prevent
 function showTab(t){
   document.querySelectorAll(".screen").forEach(s=>s.hidden=s.dataset.s!==t);
   document.querySelectorAll(".tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t||(t==="case"&&b.dataset.tab==="drop")?"page":"false"));
-  if(t==="saved"){ renderSaved(); try{svKeepMaybe()}catch(e){} } if(t==="acts") renderActs(); if(t==="together") renderTogether(); if(t==="drop") renderDrop(); if(t==="profile") renderProfile();
+  if(t==="saved"){ renderSaved(); try{svKeepMaybe()}catch(e){} }
+  { const sb=document.getElementById("svBtn"); if(sb) sb.classList.toggle("on",t==="saved"); } if(t==="acts") renderActs(); if(t==="together") renderTogether(); if(t==="drop") renderDrop(); if(t==="profile") renderProfile();
   try{pillSync()}catch(e){}
   window.scrollTo(0,0);
 }
@@ -4924,7 +4930,7 @@ function savedRanked(){ return S.saved.map(x=>{const d=DATA.find(y=>y.code===x.c
 function svTop3Render(){
   const box=document.getElementById("svTop3"); if(!box) return;
   const top=SVMODE==="top";
-  box.innerHTML=`<div class="svSw" role="tablist"><button type="button" role="tab" data-sv="all" aria-selected="${!top}">${T3("Saved","Salvati","Guardados")}${S.saved.length?` <i>${S.saved.length}</i>`:""}</button><button type="button" role="tab" data-sv="top" aria-selected="${top}">🏆 Top 3</button></div>`+
+  box.innerHTML=`<div class="svSw" role="tablist"><button type="button" role="tab" data-sv="all" aria-selected="${!top}"><svg class="svHo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>${T3("Saved","Salvati","Guardados")}${S.saved.length?` <i>${S.saved.length}</i>`:""}</button><button type="button" role="tab" data-sv="top" aria-selected="${top}">🏆 Top 3</button></div>`+
    (top?(()=>{ const mine=savedRanked().slice(0,3), list=mine.length?mine:topList();
      return `<p class="muted svT3n">${mine.length?T3("Your 3 best saved weekends, ranked by your taste and budget. We remind you every Thursday.","I tuoi 3 weekend salvati migliori, in base ai tuoi gusti e al budget. Te li ricordiamo ogni giovedì.","Tus 3 mejores fines de semana guardados, según tus gustos y presupuesto. Te los recordamos cada jueves."):T3("Nothing saved yet: here are our 3 best picks for your budget. Save weekends to build your own Top 3.","Non hai ancora salvato nulla: ecco i nostri 3 migliori per il tuo budget. Salva dei weekend per creare la tua Top 3.","Aún no has guardado nada: estos son nuestros 3 mejores para tu presupuesto. Guarda fines de semana para crear tu Top 3.")}</p>
        <div class="svT3">${list.map((o,i)=>`<div class="t3i" role="button" tabindex="0" data-open="${o.d.code}"><span class="t3r r${i+1}">${i+1}</span><div class="thumb">${art(o.d,true)}</div><div class="t3b"><b>${esc_(o.d.city)}</b><small>${starStr(o.h.stars)} ${esc_(o.h.name)}</small></div><div class="t3p">${eur(o.h.price)}</div></div>`).join("")}</div>`; })():"");
@@ -5228,7 +5234,7 @@ function signupOpen(src){
   window.__popAt=Date.now();
   const o=suOvEl(); delete o.dataset.ob; o.hidden=false; suEmail(o,""); trk("signup_shown",{src});
 }
-function signupClose(how){const o=$("suOv"); if(!o||o.hidden) return; o.hidden=true; trk("signup_close",{how});}
+function signupClose(how){const o=$("suOv"); if(!o||o.hidden) return; o.hidden=true; trk("signup_close",{how}); try{suFinalize()}catch(e){}}
 
 /* ===== right after a new profile: name, surname, birthday, home airport. One question per screen, each can be skipped ===== */
 const OB={v:{}};
@@ -5288,10 +5294,10 @@ async function obEnd(how){
 const SUC={
   a:["🏆",()=>L3("Your Top 3 is ready","La tua Top 3 è pronta","Tu Top 3 está lista"),()=>L3("Want it in your inbox? We'll send your 3 weekends with today's prices.","La vuoi via email? Ti mandiamo i tuoi 3 weekend con i prezzi di oggi.","¿La quieres en tu email? Te enviamos tus 3 escapadas con los precios de hoy."),()=>L3("Send my Top 3","Mandami la Top 3","Envíame mi Top 3")],
   b:["👀",()=>L3("Good taste","Hai buon gusto","Buen gusto"),()=>L3("We'll email your 2 picks + one more we think you'll love.","Ti mandiamo i tuoi 2 preferiti + uno che pensiamo ti piacerà.","Te enviamos tus 2 favoritas + una más que creemos que te encantará."),()=>L3("Send them to me","Mandameli","Envíamelas")],
-  c:["🎯",()=>L3("Picky? Good.","Esigente? Bene.","¿Exigente? Mejor."),()=>L3("Tell us what you're into and we'll email you 3 weekends that fit you better.","Dicci cosa ti piace e ti mandiamo 3 weekend più adatti a te.","Dinos qué te gusta y te enviamos 3 escapadas que te van mejor."),()=>L3("Find my weekends","Trova i miei weekend","Encuentra mis escapadas")],
-  d:["🧭",()=>L3("Not your vibe yet?","Non ancora il tuo stile?","¿Aún no es tu estilo?"),()=>L3("Pick a mood and a budget, we'll email you 3 weekends that fit.","Scegli un mood e un budget, ti mandiamo 3 weekend che fanno per te.","Elige un estilo y un presupuesto, te enviamos 3 escapadas que encajan."),()=>L3("Find my weekends","Trova i miei weekend","Encuentra mis escapadas")]};
-const SUM=[["sea","🏖️","Sea","Mare","Mar"],["food","🍝","Food","Cibo","Comida"],["culture","🏛️","Culture","Cultura","Cultura"],["nightlife","🍸","Nightlife","Vita notturna","Fiesta"],["sun","☀️","Sun","Sole","Sol"],["nature","🌿","Nature","Natura","Naturaleza"]];
-function suExtra(){ const sc=SU.sc; if(sc!=="c"&&sc!=="d") return "";
+  c:["🎯",()=>L3("Picky? Good.","Esigente? Bene.","¿Exigente? Mejor."),()=>L3("Leave your email and we'll send you 3 weekends that fit you better.","Lasciaci la tua email e ti mandiamo 3 weekend più adatti a te.","Déjanos tu email y te enviamos 3 escapadas que te van mejor."),()=>L3("Find my weekends","Trova i miei weekend","Encuentra mis escapadas")],
+  d:["🧭",()=>L3("Not your vibe yet?","Non ancora il tuo stile?","¿Aún no es tu estilo?"),()=>L3("Leave your email and we'll find 3 weekends that fit you.","Lasciaci la tua email e troviamo 3 weekend che fanno per te.","Déjanos tu email y buscamos 3 escapadas que encajen contigo."),()=>L3("Find my weekends","Trova i miei weekend","Encuentra mis escapadas")]};
+const SUM=[["sea","🏖️","Sea","Mare","Mar"],["food","🍝","Food","Cibo","Comida"],["culture","🏛️","Culture","Cultura","Cultura"],["city","🏙️","City","Città","Ciudad"],["nightlife","🍸","Nightlife","Vita notturna","Fiesta"],["relax","🧖","Relax","Relax","Relax"],["sun","☀️","Sun","Sole","Sol"],["island","🏝️","Islands","Isole","Islas"],["nature","🌿","Nature","Natura","Naturaleza"],["romantic","💕","Romantic","Romantico","Romántico"],["shopping","🛍️","Shopping","Shopping","Compras"]];
+function suExtra(){ const sc=SU.sc;
   const m=`<div class="suCh" role="group">${SUM.map(x=>`<button type="button" class="chip" data-sm="${x[0]}" aria-pressed="${SU.moods.has(x[0])}">${x[1]} ${L3(x[2],x[3],x[4])}</button>`).join("")}</div>`;
   const b=sc==="d"?`<div class="suCh" role="group">${[150,300,500].map(v=>`<button type="button" class="chip" data-sb="${v}" aria-pressed="${SU.bud===v}">${L3("up to","fino a","hasta")} €${v}</button>`).join("")}</div>`:"";
   return m+b }
@@ -5312,12 +5318,40 @@ function suHead(){const n=S.saved.length, c=SU.sc&&SUC[SU.sc];
   <p class="alSub">${n?L3(`You have ${n} saved. Create a free profile so they stay on every device.`,`Ne hai ${n} salvati. Crea un profilo gratis per ritrovarli su ogni dispositivo.`,`Tienes ${n} guardados. Crea un perfil gratis para tenerlos en todos tus dispositivos.`):L3("Create a free profile so your saves stay on every device.","Crea un profilo gratis per ritrovare i salvati su ogni dispositivo.","Crea un perfil gratis para tener tus guardados en todos tus dispositivos.")}</p>`}
 /* the email typed here is kept even if the password step is never finished, with the yes/no to emails (unticked by default) */
 const SU={mk:false,sc:null,moods:new Set(),bud:0};
-function suLead(email){ let uid=""; try{uid=localStorage.getItem("fa_uid")||""}catch(x){}
-  fetch("/api/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({lead:true,email,mk:SU.mk,l:document.documentElement.lang,o:ORI(),uid,g:CAMP},SU.sc?(()=>{let pk=[];try{pk=suPicks()}catch(e){} return {sc:SU.sc,picks:pk,saved:S.saved.map(x=>x.code).slice(0,10),moods:[...SU.moods],bud:SU.bud}})():{}))}).catch(()=>{}) }
+function suLead(email,send){ let uid=""; try{uid=localStorage.getItem("fa_uid")||""}catch(x){}
+  fetch("/api/subscribe",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({lead:true,email,mk:SU.mk,l:document.documentElement.lang,o:ORI(),uid,g:CAMP},SU.sc?(()=>{let pk=[];try{pk=suPicks()}catch(e){} return {sc:SU.sc,picks:pk,saved:S.saved.map(x=>x.code).slice(0,10),moods:[...SU.moods],bud:SU.bud,send:!!send}})():{}))}).catch(()=>{}) }
+/* the picks email goes out once, when the visitor leaves the mood step (continue, skip, close or leaving the page) */
+function suFinalize(){ if(!SU.email||SU.picked||!SU.sc) return; SU.picked=1; suLead(SU.email,true); toast(L3("Your weekends are on their way ✉️","I tuoi weekend stanno arrivando ✉️","Tus escapadas van de camino ✉️")); }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") try{suFinalize()}catch(e){} });
+/* step 2 (optional): what they like, to fill the email; step 3 (optional): name, then password or Google */
+function suMood(o){
+  o.innerHTML=`<div class="instCard alCard suCard notr" translate="no"><button class="instX" aria-label="Close">✕</button><div class="alIco" aria-hidden="true">✨</div>
+    <h3>${L3("What are you into?","Cosa ti piace?","¿Qué te gusta?")}</h3><p class="alSub">${L3("Tap a few, we'll use them for your email and your cards. Optional.","Toccane qualcuno, li usiamo per la tua email e le tue carte. Facoltativo.","Toca algunos, los usamos para tu email y tus cartas. Opcional.")}</p>
+    ${suExtra()}<button class="btn" type="button" id="suMoodGo">${L3("Continue","Continua","Continuar")}</button>
+    <button class="suLater" type="button">${L3("Skip","Salta","Saltar")}</button></div>`;
+  o.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{const k=b.dataset.sm; SU.moods.has(k)?SU.moods.delete(k):SU.moods.add(k); b.setAttribute("aria-pressed",String(SU.moods.has(k)))});
+  o.querySelectorAll("[data-sb]").forEach(b=>b.onclick=()=>{const v=+b.dataset.sb; SU.bud=SU.bud===v?0:v; o.querySelectorAll("[data-sb]").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.sb===SU.bud)))});
+  const next=how=>{ trk("su_mood",{how,n:SU.moods.size,b:SU.bud}); suFinalize(); suName(o) };
+  $("suMoodGo").onclick=()=>next("go"); o.querySelector(".suLater").onclick=()=>next("skip"); o.querySelector(".instX").onclick=()=>signupClose("x");
+}
+function suName(o){
+  o.innerHTML=`<div class="instCard alCard suCard notr" translate="no"><button class="instX" aria-label="Close">✕</button><div class="alIco" aria-hidden="true">👋</div>
+    <h3>${L3("Keep your weekends","Tieni i tuoi weekend","Guarda tus escapadas")}</h3><p class="alSub">${L3("Create your free profile so your saves stay on every device. What's your name?","Crea il tuo profilo gratis così i salvati restano su ogni dispositivo. Come ti chiami?","Crea tu perfil gratis para tener tus guardados en todos tus dispositivos. ¿Cómo te llamas?")}</p>
+    <div class="gWrap" hidden><div class="gBtn"></div><div class="suOr"><span>${L3("or","oppure","o")}</span></div></div>
+    <form class="acForm" novalidate><input type="text" id="suFirst" autocomplete="given-name" autocapitalize="words" maxlength="40" placeholder="${L3("First name","Nome","Nombre")}" value="${String(SU.first||"").replace(/[<>&"]/g,"")}">
+    <input type="text" id="suLast" autocomplete="family-name" autocapitalize="words" maxlength="40" placeholder="${L3("Last name","Cognome","Apellido")}" value="${String(SU.last||"").replace(/[<>&"]/g,"")}">
+    <button class="btn" type="submit">${L3("Continue","Continua","Continuar")}</button></form>
+    <button class="suLater" type="button">${L3("Later","Più tardi","Más tarde")}</button></div>`;
+  o.querySelector(".instX").onclick=()=>signupClose("x"); o.querySelector(".suLater").onclick=()=>signupClose("later");
+  o.querySelector("form").onsubmit=e=>{e.preventDefault(); SU.first=$("suFirst").value.trim().slice(0,40); SU.last=$("suLast").value.trim().slice(0,40); trk("su_name",{f:!!SU.first}); suPass(o,SU.email,"register")};
+  gisMount(o.querySelector(".gWrap"),()=>{o.hidden=true});
+  setTimeout(()=>{try{$("suFirst").focus({preventScroll:true})}catch(e){}},250);
+}
+
 function suEmail(o,em){
   o.innerHTML=`<div class="instCard alCard suCard notr">${suHead()}
     <div class="gWrap" hidden><div class="gBtn"></div><div class="suOr"><span>${L3("or","oppure","o")}</span></div></div>
-    <form class="acForm" novalidate>${suExtra()}<input type="email" id="suEmail" placeholder="${L3("Your email","La tua email","Tu email")}" autocomplete="email" inputmode="email" required>
+    <form class="acForm" novalidate><input type="email" id="suEmail" placeholder="${L3("Your email","La tua email","Tu email")}" autocomplete="email" inputmode="email" required>
     <label class="suMk"><input type="checkbox" id="suMk"${SU.mk?" checked":""}><span>${L3("Email me weekend deals and reminders (max 2 a week). Unsubscribe anytime.","Mandami offerte weekend e promemoria (max 2 a settimana). Puoi disiscriverti quando vuoi.","Envíame ofertas de escapadas y recordatorios (máx. 2 por semana). Puedes darte de baja cuando quieras.")}</span></label>
     <button class="btn" type="submit">${SU.sc&&SUC[SU.sc]?SUC[SU.sc][3]():L3("Continue","Continua","Continuar")}</button></form>
     <p class="alErr" id="suErr" hidden></p>
@@ -5328,7 +5362,7 @@ function suEmail(o,em){
   o.querySelector(".instX").onclick=()=>signupClose("x"); o.querySelector(".suLater").onclick=()=>signupClose("later");
   o.querySelector("form").onsubmit=e=>{e.preventDefault(); const v=$("suEmail").value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)){const er=$("suErr");er.textContent=L3("Check your email address.","Controlla l'indirizzo email.","Revisa tu email.");er.hidden=false;return}
-    SU.mk=$("suMk").checked; suLead(v); trk("signup_email",{mk:SU.mk,sc:SU.sc||""}); if(SU.sc) toast(L3("On its way to your inbox ✉️","Sta arrivando nella tua email ✉️","Va de camino a tu email ✉️")); SU.sent=1; suPass(o,v,"register")};
+    SU.mk=$("suMk").checked; SU.email=v; suLead(v,false); trk("signup_email",{mk:SU.mk,sc:SU.sc||""}); if(SU.sc&&!SU.picked) suMood(o); else suName(o)};
   $("suMk").onchange=e=>{SU.mk=e.target.checked};
   gisMount(o.querySelector(".gWrap"),()=>{o.hidden=true});
   setTimeout(()=>{try{$("suEmail").focus({preventScroll:true})}catch(e){}},250);
@@ -5348,9 +5382,9 @@ function suPass(o,em,mode){
     const pw=$("suPw").value, er=$("suErr"), bt=o.querySelector("form .btn"), lbl=bt.textContent, err=m=>{er.textContent=m;er.hidden=false};
     if(pw.length<6) return err(L3("The password needs at least 6 characters.","La password deve avere almeno 6 caratteri.","La contraseña necesita al menos 6 caracteres."));
     AC.busy=true; bt.disabled=true; bt.textContent="…"; er.hidden=true;
-    const r=await acApi({action:reg?"register":"login",email:em,password:pw,saved:S.saved,g:CAMP,mk:SU.mk,l:document.documentElement.lang}).catch(()=>({ok:false,j:{}}));
+    const r=await acApi({action:reg?"register":"login",email:em,password:pw,saved:S.saved,g:CAMP,mk:SU.mk,l:document.documentElement.lang,first:SU.first||"",last:SU.last||""}).catch(()=>({ok:false,j:{}}));
     AC.busy=false; bt.disabled=false; bt.textContent=lbl;
-    if(r.ok){ acSignedIn(r.j); trk("account",{a:reg?"register":"login",src:"signup_prompt"}); o.hidden=true;
+    if(r.ok){ acSignedIn(r.j); trk("account",{a:reg?"register":"login",src:"signup_prompt"}); o.hidden=true; try{suFinalize()}catch(e){}
       if(reg) obMaybe(); else toast(L3("Welcome back!","Bentornato!","¡Bienvenido de nuevo!")); return }
     const c=r.j&&r.j.error;
     if(c==="exists"){ suPass(o,em,"login"); return }
