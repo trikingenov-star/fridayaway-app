@@ -6114,6 +6114,7 @@ body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:calc(124px + env(safe
 .mapCard .t h3{font-size:20px}.mapCard .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mapCard .t b{font-size:20px;color:#1b1d3a}
 .mapCard .mcHit{display:flex;gap:8px;align-items:flex-start;background:#E6F7F4;color:#0f766e;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3}
+.mapCard .mcHitGo{cursor:pointer}.mapCard .mcHit i{font-style:normal;font-size:20px;line-height:1;margin-left:auto;align-self:center}
 .mapCard .mcHit p{margin:0;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mapCard .mcAct{display:flex;gap:10px;align-items:center}.mapCard .mcAct .mcGo{flex:1;padding:13px 14px;font-size:15px}
 .mapCard .mcX{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.07);color:#444;font-size:14px;display:grid;place-items:center;align-self:auto}
@@ -6363,10 +6364,11 @@ main[data-s="profile"]>.sec{max-width:980px}
     h.hidden=true;c.hidden=false; const u=(typeof PHOTO!=="undefined"&&PHOTO[sel.code])||"", ad=Math.max(1,+S.trip.adults||1);
     const h0=sel.hit&&sel.hit[0], hitTxt=h0?esc_(h0.n?(h0.n.length>60?h0.n.slice(0,59)+"…":h0.n)+(h0.p?" · "+bpT("from","da","desde")+" "+eur(h0.p):""):lblA(h0.a))+(h0.cnt>1?" (+"+(h0.cnt-1)+")":""):"";
     const sv=!!S.saved.find(x=>x.code===sel.code);
-    c.innerHTML=`<button type="button" class="mcX" aria-label="${bpT("Close","Chiudi","Cerrar")}">✕</button><div class="mcTop"><div class="ph" ${u?`style="background-image:url('${u}')"`:""}></div><div class="t"><h3>${esc_(sel.city)}</h3><small ${sel.inS?"":'class="offn"'}>${sel.inS?esc_(pillDates())+" · "+ad+" "+(ad>1?bpT("adults","adulti","adultos"):bpT("adult","adulto","adulto")):bpT("Outside your search","Fuori dalla tua ricerca","Fuera de tu búsqueda")}</small><b>${bpT("from","da","desde")} ${eur(sel.price)}</b></div></div>${h0?`<div class="mcHit"><span>${h0.a.e}</span><p>${hitTxt}</p></div>`:""}<div class="mcAct"><button type="button" class="mcSave" aria-pressed="${sv}" aria-label="${sv?bpT("Saved","Salvato","Guardado"):bpT("Save","Salva","Guardar")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button><button type="button" class="mcGo">${bpT("Discover ›","Scopri ›","Descubrir ›")}</button></div>`;
+    c.innerHTML=`<button type="button" class="mcX" aria-label="${bpT("Close","Chiudi","Cerrar")}">✕</button><div class="mcTop"><div class="ph" ${u?`style="background-image:url('${u}')"`:""}></div><div class="t"><h3>${esc_(sel.city)}</h3><small ${sel.inS?"":'class="offn"'}>${sel.inS?esc_(pillDates())+" · "+ad+" "+(ad>1?bpT("adults","adulti","adultos"):bpT("adult","adulto","adulto")):bpT("Outside your search","Fuori dalla tua ricerca","Fuera de tu búsqueda")}</small><b>${bpT("from","da","desde")} ${eur(sel.price)}</b></div></div>${h0?`<div class="mcHit${h0.x?" mcHitGo":""}"${h0.x?` role="button" tabindex="0"`:""}><span>${h0.a.e}</span><p>${hitTxt}</p>${h0.x?`<i aria-hidden="true">›</i>`:""}</div>`:""}<div class="mcAct"><button type="button" class="mcSave" aria-pressed="${sv}" aria-label="${sv?bpT("Saved","Salvato","Guardado"):bpT("Save","Salva","Guardar")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button><button type="button" class="mcGo">${bpT("Discover ›","Scopri ›","Descubrir ›")}</button></div>`;
   }
   $m("mapCard").addEventListener("click",e=>{ if(!sel) return;
     if(e.target.closest(".mcX")){ e.stopPropagation(); sel=null; card(); dirty=true; return }
+    if(e.target.closest(".mcHitGo")){ e.stopPropagation(); const h=sel.hit&&sel.hit[0]; if(h&&h.x){ actDetail(sel.code,h.x,"map_hit"); return } }
     if(e.target.closest(".mcSave")){ e.stopPropagation(); /* ♥ saves straight from the map, no need to open the place */
       const code=sel.code, i=S.saved.findIndex(x=>x.code===code);
       if(i>=0){S.saved.splice(i,1); toast(bpT(`Removed ${sel.city}`,`${sel.city} rimossa`,`${sel.city} quitado`))}
@@ -6422,8 +6424,8 @@ main[data-s="profile"]>.sec{max-width:980px}
     qOn=!!sub||keys.size>0||unm.length>0; qCnt={tot:0,inS:0};
     items.forEach(it=>{ const hits=[];
       if(sub){ const m=sub.marks[it.code]; if(m!=null) hits.push({a:{e:sub.e,it:m,en:m,es:m},l:3,n:"",cnt:0}) }
-      else keys.forEach(k=>{const a=ACTBY[k]; if(!a) return; if(a.tag){ if(it.d.tags.includes(a.tag)) hits.push({a,l:1,n:"",cnt:0}) } else { const m=catItems(it,a); if(m.length) hits.push({a,l:3,n:m[0].t,p:m[0].p,cnt:m.length}) } });
-      if(unm.length&&!sub){ const m=vxItems(it).filter(x=>{const nt=nrm(x.t); return unm.every(t=>new RegExp("\\b"+t.replace(/[^a-z0-9]/g,"")).test(nt))}); if(m.length) hits.push({a:{e:"🎟️",it:"Attività",en:"Activities",es:"Actividades"},l:2,n:m[0].t,p:m[0].p,cnt:m.length}) }
+      else keys.forEach(k=>{const a=ACTBY[k]; if(!a) return; if(a.tag){ if(it.d.tags.includes(a.tag)) hits.push({a,l:1,n:"",cnt:0}) } else { const m=catItems(it,a); if(m.length) hits.push({a,l:3,n:m[0].t,p:m[0].p,cnt:m.length,x:m[0]}) } });
+      if(unm.length&&!sub){ const m=vxItems(it).filter(x=>{const nt=nrm(x.t); return unm.every(t=>new RegExp("\\b"+t.replace(/[^a-z0-9]/g,"")).test(nt))}); if(m.length) hits.push({a:{e:"🎟️",it:"Attività",en:"Activities",es:"Actividades"},l:2,n:m[0].t,p:m[0].p,cnt:m.length,x:m[0]}) }
       hits.sort((x,y)=>y.l-x.l||y.cnt-x.cnt); it.hit=hits.length?hits:null;
       if(it.hit){qCnt.tot++; if(it.inS) qCnt.inS++}
       const el=it.el; if(!el) return; el.classList.toggle("hit",!!it.hit); el.classList.toggle("dim",qOn&&!it.hit);
