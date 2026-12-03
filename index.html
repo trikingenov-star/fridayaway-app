@@ -5003,6 +5003,20 @@ function svTop3Render(){
 }
 { const _rs=renderSaved; renderSaved=function(){ /* saved list in ranked order */ try{ const r=savedRanked().map(o=>o.d.code); S.saved.sort((a,b)=>r.indexOf(a.code)-r.indexOf(b.code)); }catch(e){} const v=_rs.apply(this,arguments); try{svTop3Render()}catch(e){} return v }; }
 
+/* "All" in Activities: every activity of every city in one list, most reviewed first */
+let ALLTOK=0;
+async function renderAllActs(cs){
+  const grid=document.getElementById("acGrid"), tok=++ALLTOK, it=xpIt(), ad=planAdults();
+  if(!grid.querySelector(".acAll")) grid.innerHTML=`<div class="evCard"><div class="pskel" style="height:60px"></div><div class="pskel" style="height:60px"></div></div>`;
+  await Promise.all(cs.map(d=>vxGet(d).catch(()=>{}))); if(tok!==ALLTOK||ACT.code!=="*") return;
+  let L=[]; cs.forEach(d=>{ if(vxOk(vxNow(d))) vxNow(d).items.forEach(x=>{ if(x&&x.u){ ACTREG[x.u]={code:d.code,x}; L.push({d,x}) } }) });
+  if(XPQ) L=L.filter(({x})=>xpQm(x.t)); L.sort((a,b)=>(b.x.n||0)-(a.x.n||0)); const tot=L.length; L=L.slice(0,80);
+  grid.innerHTML=`<div class="evCard acAll">${L.length?L.map(({d,x},i)=>{const id="a:"+(x.id||x.u), on=planOf(d.code).some(y=>y.id===id); return `<div class="xpIt xpOpen${on?" on":""}" data-ai="${i}"><span class="evImg"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><div class="xpMid"><a href="${esc_(x.u)}" target="_blank" rel="noopener sponsored"><b translate="no">${esc_(x.t)}</b><small>📍 ${esc_(d.city)}${x.r?` · ★ ${x.r.toFixed(1)}`:""}${x.p?` · ${it?"da":"from"} ${eur(x.p)}${ad>1?` · ${eur(x.p*ad)} ${it?"per":"for"} ${ad}`:""}`:""}</small></a></div><button class="xpAdd">${on?(it?"✓ Aggiunta":"✓ Added"):(it?"+ Aggiungi":"+ Add")}</button></div>`}).join(""):`<p class="xpNone">${XPQ?(it?"Nessun risultato in nessuna città.":"Nothing found in any city."):(it?"Nessuna attività per ora.":"No activities yet.")}</p>`}${tot>80?`<p class="xpNone">${it?`Mostro le prime 80 di ${tot}. Cerca per restringere.`:`Showing the first 80 of ${tot}. Search to narrow down.`}</p>`:""}</div>`;
+  grid.querySelectorAll(".xpIt").forEach(r=>{ const {d,x}=L[+r.dataset.ai];
+    r.querySelector(".xpAdd").onclick=e=>{ e.stopPropagation(); planToggle(d.code,{k:"act",id:"a:"+(x.id||x.u),t:x.t,p:x.p||0,u:x.u,img:x.img}); renderAllActs(cs); };
+    r.addEventListener("click",e=>{ if(e.target.closest("button,a")) return; actDetail(d.code,x,"all_row"); }); });
+  try{ trk("act_all",{n:tot}) }catch(e){}
+}
 /* Activities tab */
 let ACT={code:null};
 function actCities(){ const out=[]; const add=d=>{ if(d&&!out.some(x=>x.code===d.code)) out.push(d) };
@@ -5010,13 +5024,14 @@ function actCities(){ const out=[]; const add=d=>{ if(d&&!out.some(x=>x.code===d
   try{ Object.keys(PLAN||{}).forEach(c=>{ if((PLAN[c]||[]).length) add(DATA.find(d=>d.code===c)) }) }catch(e){}
   try{ (deck||[]).slice(1,6).forEach(x=>add(x.d)) }catch(e){} return out; }
 function renderActs(){
-  const cs=actCities(); if(!cs.length) return; if(!ACT.code||!cs.some(d=>d.code===ACT.code)) ACT.code=cs[0].code;
-  const d=DATA.find(x=>x.code===ACT.code);
+  const cs=actCities(); if(!cs.length) return; if(!ACT.code||(ACT.code!=="*"&&!cs.some(d=>d.code===ACT.code))) ACT.code=cs[0].code;
+  const ALLM=ACT.code==="*", d=ALLM?cs[0]:DATA.find(x=>x.code===ACT.code);
   document.getElementById("acH").textContent=T3("Activities","Attività","Actividades");
   { const qi=document.getElementById("acQ"); if(qi){ qi.placeholder=T3("Search activities: surf, wine, museum…","Cerca attività: surf, vino, museo…","Busca actividades: surf, vino, museo…"); if(qi.value!==XPQ) qi.value=XPQ; const qx=document.getElementById("acQx"); if(qx) qx.hidden=!XPQ; } }
   document.getElementById("acSub").textContent=`${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${T3("pick a city","scegli una città","elige una ciudad")}`;
-  document.getElementById("acCities").innerHTML=cs.map(c=>`<button type="button" class="chip" data-acc="${c.code}" aria-pressed="${c.code===d.code}">${esc_(c.city)}${planOf(c.code).length?` · ${planOf(c.code).length}`:""}</button>`).join("");
+  document.getElementById("acCities").innerHTML=`<button type="button" class="chip" data-acc="*" aria-pressed="${ALLM}">${T3("All","Tutto","Todo")}</button>`+cs.map(c=>`<button type="button" class="chip" data-acc="${c.code}" aria-pressed="${!ALLM&&c.code===d.code}">${esc_(c.city)}${planOf(c.code).length?` · ${planOf(c.code).length}`:""}</button>`).join("");
   document.querySelectorAll("#acCities [data-acc]").forEach(b=>b.onclick=()=>{ACT.code=b.dataset.acc; renderActs()});
+  if(ALLM){ XPIN=null; document.getElementById("acPlan").innerHTML=""; renderAllActs(cs); return; }
   const n=planOf(d.code).length;
   document.getElementById("acPlan").innerHTML=n?`<button type="button" class="acGo" id="acGo">${n} ${T3("in your plan","nel tuo piano","en tu plan")} · ${T3("Go to booking","Vai alla prenotazione","Ir a reservar")} ›</button>`:"";
   const g=document.getElementById("acGo"); if(g) g.onclick=()=>{ openSheet(d.code); setTimeout(()=>{try{wzGo(3)}catch(e){}},900) };
@@ -5028,7 +5043,7 @@ function renderActs(){
   renderXP(d);
 }
 { const qi=document.getElementById("acQ"), qx=document.getElementById("acQx"); let qt=0;
-  const go=()=>{ XPQ=qi.value.trim(); if(qx) qx.hidden=!XPQ; const d=DATA.find(x=>x.code===ACT.code); if(d) try{renderXP(d)}catch(e){}
+  const go=()=>{ XPQ=qi.value.trim(); if(qx) qx.hidden=!XPQ; if(ACT.code==="*"){ try{renderAllActs(actCities())}catch(e){} } else { const d=DATA.find(x=>x.code===ACT.code); if(d) try{renderXP(d)}catch(e){} }
     clearTimeout(qt); if(XPQ.length>1) qt=setTimeout(()=>{try{trk("act_search",{q:XPQ.slice(0,30),c:ACT.code})}catch(e){}},1200); };
   if(qi){ qi.addEventListener("input",go); qi.addEventListener("keydown",e=>{ if(e.key==="Escape"){ qi.value=""; go() } if(e.key==="Enter") qi.blur() }); }
   if(qx) qx.onclick=()=>{ qi.value=""; go(); qi.focus() };
