@@ -2040,6 +2040,7 @@ html body #bNope.open .lid{transform:rotate(32deg) translate(1px,-2px)}
 html body #bNope.open,html body #bLike.open{transform:scale(1.12);transition:transform .15s,background .15s,color .15s}
 html body .actions #bNope.open{background:var(--nope)!important;color:#fff!important;border-color:var(--nope)!important}
 html body .actions #bLike.open,html body .actions #bLike.beat{background:#fff!important;color:var(--primary)!important;border:2px solid var(--primary)!important}
+@media (hover:none){ html body .actions #bLike:not(.open):not(.beat):hover,html body .actions #bLike:not(.open):not(.beat):focus{background:var(--primary)!important;color:#fff!important} }
 html body #bNope.gulp{animation:gulp .36s ease}
 html body #bLike.beat{animation:pop .42s ease}
 html body #svBtn.pop{animation:pop .45s ease}
@@ -3519,7 +3520,7 @@ function fling(card,dir){
   const toSaved=dir>0&&!S.together.on;
   const nb=$("bNope"), onCard=!!(nb&&nb.offsetParent), sv=$("svBtn");
   const target=dir<0?(onCard?nb:$("bin")):toSaved?((sv&&sv.offsetParent)?sv:document.querySelector('nav [data-tab="saved"]')):null;
-  if(dir<0&&onCard) nb.classList.add("open"); if(dir>0){const lb=$("bLike"); if(lb){lb.classList.remove("beat");void lb.offsetWidth;lb.classList.add("beat")}}
+  if(dir<0&&onCard) nb.classList.add("open"); if(dir>0){const lb=$("bLike"); if(lb){lb.classList.remove("beat");void lb.offsetWidth;lb.classList.add("beat");clearTimeout(lb._bt);lb._bt=setTimeout(()=>lb.classList.remove("beat","open"),450)}}
   if(RM()||!target||!card.animate){
     card.classList.add("anim");card.style.transform=`translate(${dir*560}px,-30px) rotate(${dir*28}deg)`;card.style.opacity="0";
     binState(0); setTimeout(()=>decide(code,dir>0),260); return;
