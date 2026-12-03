@@ -1872,6 +1872,13 @@ html body .tabbar button[data-tab="discover"][aria-current="page"] svg{color:var
 /* Activities tab */
 .acCities{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 10px}
 .acCities::-webkit-scrollbar{display:none}
+.acSearch{position:relative;margin:12px 0 2px;max-width:560px}
+.acSearch>svg{position:absolute;left:15px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted,#6b6a85);pointer-events:none}
+html body .acSearch #acQ{width:100%;box-sizing:border-box;height:46px;padding:0 42px 0 43px;border:1.5px solid transparent;border-radius:999px;background:var(--c-grey,#eceaf4);color:var(--ink);font:inherit;font-size:16px;outline:0;-webkit-appearance:none;appearance:none}
+html body .acSearch #acQ:focus{background:#fff;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+html body .acSearch #acQ::-webkit-search-cancel-button{display:none}
+html body .acSearch #acQx{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:var(--c-pastel,#e9e6fb);color:var(--primary);font-size:14px;cursor:pointer}
+@media (min-width:960px){ html body #mapTog,html body #mapTogIn{display:none!important} }
 .acCities .chip{white-space:nowrap;flex:none}
 .acGo{width:100%;border:0;border-radius:14px;padding:12px;margin:2px 0 10px;font:inherit;font-weight:800;background:var(--primary);color:#fff;cursor:pointer}
 .acH3{font-size:15px;margin:14px 0 8px}
@@ -2176,6 +2183,7 @@ html body #svBtn.pop{animation:pop .45s ease}
     <div class="sec">
       <h2 id="acH">Activities</h2>
       <p class="muted" id="acSub"></p>
+      <div class="acSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="acQ" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search activities"><button type="button" id="acQx" aria-label="Clear" hidden>✕</button></div>
       <div class="acCities" id="acCities"></div>
       <div id="acPlan"></div>
       <div class="acGrid" id="acGrid"></div>
@@ -4485,7 +4493,9 @@ function renderXC(d){
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xc]"); if(b){e.stopPropagation();e.preventDefault();openXC(b.dataset.xc);}},true);
 /* sheet to explore and add (inside the weekend) */
-let XPT="act", XPALL=false, XPEV=false;
+let XPT="act", XPALL=false, XPEV=false, XPQ="";
+const xpN=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const xpQm=t=>{ let h=xpN(t); try{ const c=window.faMapCat&&window.faMapCat(t); if(c) h+=" "+xpN(c.l) }catch(e){} return xpN(XPQ).split(/\s+/).filter(Boolean).every(w=>h.includes(w)) };
 /* budget left for activities: budget minus the package price (the one shown in the summary, or the saved one) minus what is already in the plan */
 function xpLeft(d){ if(!S.budgetOn) return {on:false};
   const P=document.getElementById("wzPlan"), sv=S.saved.find(s=>s.code===d.code); let base=P&&P.dataset.code===d.code?+P.dataset.pr:0;
@@ -4513,12 +4523,12 @@ function renderXP(d){
   const mapLink=t=>{const c=window.faMapCat&&window.faMapCat(t); return c?`<button type="button" class="xpMap" data-mc="${c.k}" title="${it?"Vedi dove altro puoi farlo":"See where else you can do it"}"><span>${c.e} ${esc_(c.l)}</span><em>· ${it?"dove altro":"where else"} ›</em></button>`:""};
   const btn=on=>`<button class="xpAdd">${on?(it?"✓ Aggiunta":"✓ Added"):(it?"+ Aggiungi":"+ Add")}</button>`;
   const rows=XPT==="act"
-    ?acts.map((x,i)=>{const id="a:"+(x.id||x.u),on=inPlan(id); if(!on&&!xpFits(d,x,xl)) return ""; return `<div class="xpIt${on?" on":""}" data-xi="${i}"><span class="evImg"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><div class="xpMid"><a href="${esc_(x.u)}" target="_blank" rel="noopener sponsored"><b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)} (${x.n.toLocaleString(it?"it-IT":"en-GB")}) · `:""}${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"pp"}${planAdults()>1?` · ${eur(x.p*planAdults())} ${it?"per":"for"} ${planAdults()}`:""}`:""}</small></a>${mapLink(x.t)}</div>${btn(on)}</div>`}).join("")
-    :ev.map((e,i)=>{const id="e:"+(e.url||e.name),on=inPlan(id);return `<div class="xpIt${on?" on":""}" data-xi="${i}"><span class="evImg">${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:(EV_ICON[e.seg]||"🎫")}</span><a href="${esc_(e.url)}" target="_blank" rel="noopener"><b translate="no">${esc_(e.name)}</b><small>${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}${e.venue?" · "+esc_(e.venue):""}</small></a>${btn(on)}</div>`}).join("");
+    ?acts.map((x,i)=>{const id="a:"+(x.id||x.u),on=inPlan(id); if(inl&&XPQ&&!xpQm(x.t)) return ""; if(!on&&!(inl&&XPQ)&&!xpFits(d,x,xl)) return ""; return `<div class="xpIt${on?" on":""}" data-xi="${i}"><span class="evImg"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><div class="xpMid"><a href="${esc_(x.u)}" target="_blank" rel="noopener sponsored"><b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)} (${x.n.toLocaleString(it?"it-IT":"en-GB")}) · `:""}${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"pp"}${planAdults()>1?` · ${eur(x.p*planAdults())} ${it?"per":"for"} ${planAdults()}`:""}`:""}</small></a>${mapLink(x.t)}</div>${btn(on)}</div>`}).join("")
+    :ev.map((e,i)=>{const id="e:"+(e.url||e.name),on=inPlan(id); if(inl&&XPQ&&!xpQm(e.name)) return "";return `<div class="xpIt${on?" on":""}" data-xi="${i}"><span class="evImg">${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:(EV_ICON[e.seg]||"🎫")}</span><a href="${esc_(e.url)}" target="_blank" rel="noopener"><b translate="no">${esc_(e.name)}</b><small>${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}${e.venue?" · "+esc_(e.venue):""}</small></a>${btn(on)}</div>`}).join("");
   const n=planOf(d.code).length, v=planSum(d.code);
-  const noFit=XPT==="act"&&acts.length&&!rows.trim();
+  const qMiss=inl&&XPQ&&!rows.trim()&&(XPT==="act"?acts.length:ev.length)>0, noFit=!qMiss&&XPT==="act"&&acts.length&&!rows.trim();
   const evEmpty=inl&&XPT==="ev"&&!ev.length?`<p class="xpNone">${evBusy?(it?"Cerco concerti, sport e spettacoli…":"Looking for concerts, sport and shows…"):(it?`Nessun concerto, partita o spettacolo su Ticketmaster a ${esc_(d.city)} nelle tue date.`:`No concerts, sport or shows on Ticketmaster in ${esc_(d.city)} for your dates.`)}</p>`:"";
-  const empty=evEmpty?evEmpty:!acts.length&&!ev.length?`<p>${it?"Nessuna attività disponibile per ora.":"Nothing available right now."}</p>`:noFit?`<p>${it?"Nessuna attività rientra nel budget rimasto.":"No activity fits the budget you have left."}</p>`:"";
+  const empty=qMiss?`<p class="xpNone">${it?("Nessun risultato per \u201c"+esc_(XPQ)+"\u201d a "+esc_(d.city)+". Prova con un'altra parola."):("Nothing found for \u201c"+esc_(XPQ)+"\u201d in "+esc_(d.city)+". Try another word.")}</p>`:evEmpty?evEmpty:!acts.length&&!ev.length?`<p>${it?"Nessuna attività disponibile per ora.":"Nothing available right now."}</p>`:noFit?`<p>${it?"Nessuna attività rientra nel budget rimasto.":"No activity fits the budget you have left."}</p>`:"";
   const note=XPT==="act"&&xl.on?`<div class="xpBud">💡 <span>${it?`Ti restano <b>${eur(xl.left)}</b> di budget`:`You have <b>${eur(xl.left)}</b> of budget left`} · ${XPALL?(it?"mostro tutte":"showing all"):(it?"mostro solo quelle che ci rientrano":"showing only what fits")}</span><button type="button" id="xpAll">${XPALL?(it?"Solo nel budget":"Only in budget"):(it?"Mostra tutte":"Show all")}</button></div>`:XPT==="act"&&xl.over?`<div class="xpBud over">⚠️ <span>${it?`Sei già oltre il budget di <b>${eur(-xl.left)}</b>`:`You are already <b>${eur(-xl.left)}</b> over budget`}</span></div>`:"";
   o.innerHTML=`<div class="evCard"><button class="evX" aria-label="Close">✕</button><h3>${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</h3><p>${it?"Aggiungi al tuo weekend: le prenoti dopo il volo, una per una":"Add them to your weekend: you book each one after the trip"}${planAdults()>1?(it?` · prezzi per ${planAdults()} persone`:` · prices for ${planAdults()} people`):""}.</p>${tabs}${note}${rows}${empty}<div class="xpFoot"><span>${n?`${it?"Nel piano":"In your plan"}: <b>${n}</b>${v?` · <b>${eur(v)}</b>${planAdults()>1?` (${planAdults()} ${it?"pers.":"people"})`:""}`:""}`:(it?"Niente aggiunto per ora":"Nothing added yet")}</span><button class="xpDone">${it?"Fatto":"Done"}</button></div></div>`;
   { const ex=o.querySelector(".evX"), xd=o.querySelector(".xpDone"), cl=()=>{ if(o===ov) o.hidden=true; }; if(ex) ex.onclick=cl; if(xd) xd.onclick=cl; }
@@ -4975,6 +4985,7 @@ function renderActs(){
   const cs=actCities(); if(!cs.length) return; if(!ACT.code||!cs.some(d=>d.code===ACT.code)) ACT.code=cs[0].code;
   const d=DATA.find(x=>x.code===ACT.code);
   document.getElementById("acH").textContent=T3("Activities","Attività","Actividades");
+  { const qi=document.getElementById("acQ"); if(qi){ qi.placeholder=T3("Search activities: surf, wine, museum…","Cerca attività: surf, vino, museo…","Busca actividades: surf, vino, museo…"); if(qi.value!==XPQ) qi.value=XPQ; const qx=document.getElementById("acQx"); if(qx) qx.hidden=!XPQ; } }
   document.getElementById("acSub").textContent=`${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${T3("pick a city","scegli una città","elige una ciudad")}`;
   document.getElementById("acCities").innerHTML=cs.map(c=>`<button type="button" class="chip" data-acc="${c.code}" aria-pressed="${c.code===d.code}">${esc_(c.city)}${planOf(c.code).length?` · ${planOf(c.code).length}`:""}</button>`).join("");
   document.querySelectorAll("#acCities [data-acc]").forEach(b=>b.onclick=()=>{ACT.code=b.dataset.acc; renderActs()});
@@ -4988,6 +4999,12 @@ function renderActs(){
   try{ if(mcp&&EVT[evKey(d)]===undefined) loadEvents(d).then(()=>renderXP(d)); else if(!mcp) setTimeout(()=>{ if(ACT.code===d.code&&mcp) renderActs() },1200); }catch(e){}
   renderXP(d);
 }
+{ const qi=document.getElementById("acQ"), qx=document.getElementById("acQx"); let qt=0;
+  const go=()=>{ XPQ=qi.value.trim(); if(qx) qx.hidden=!XPQ; const d=DATA.find(x=>x.code===ACT.code); if(d) try{renderXP(d)}catch(e){}
+    clearTimeout(qt); if(XPQ.length>1) qt=setTimeout(()=>{try{trk("act_search",{q:XPQ.slice(0,30),c:ACT.code})}catch(e){}},1200); };
+  if(qi){ qi.addEventListener("input",go); qi.addEventListener("keydown",e=>{ if(e.key==="Escape"){ qi.value=""; go() } if(e.key==="Enter") qi.blur() }); }
+  if(qx) qx.onclick=()=>{ qi.value=""; go(); qi.focus() };
+  window.addEventListener("fa-lang",()=>{ try{ if(qi) qi.placeholder=T3("Search activities: surf, wine, museum…","Cerca attività: surf, vino, museo…","Busca actividades: surf, vino, museo…") }catch(e){} }); }
 { const _pt=planToggle; planToggle=function(){ const r=_pt.apply(this,arguments); try{ if(!document.querySelector('main[data-s="acts"]').hidden){ const c=ACT.code, n=planOf(c).length; const ch=document.querySelector(`#acCities [data-acc="${c}"]`); if(ch){ const d=DATA.find(x=>x.code===c); ch.textContent=d.city+(n?` · ${n}`:""); } const ap=document.getElementById("acPlan"); if(ap){ ap.innerHTML=n?`<button type="button" class="acGo" id="acGo">${n} ${T3("in your plan","nel tuo piano","en tu plan")} · ${T3("Go to booking","Vai alla prenotazione","Ir a reservar")} ›</button>`:""; const g=document.getElementById("acGo"); if(g) g.onclick=()=>{ openSheet(c); setTimeout(()=>{try{wzGo(3)}catch(e){}},900) }; } } }catch(e){} return r }; }
 
 
@@ -6439,7 +6456,7 @@ main[data-s="profile"]>.sec{max-width:980px}
   { const _ps=pbSync; window.__discSync=discSync; }
   const _st=window.showTab; window.showTab=function(t){ if(t!=="discover") setOpen(false); const r=_st.apply(this,arguments); tgSync(); return r};
   const _rd=window.renderDeck; window.renderDeck=function(){const r=_rd.apply(this,arguments); stale=true; if(open){try{const s=sel&&sel.code; build(); sel=s?items.find(i=>i.code===s)||null:null; card(); dirty=true; anim=false}catch(e){}} return r};
-  window.addEventListener("fa-lang",()=>{lab();stale=true;if(open){const s=sel&&sel.code;build();sel=s?items.find(i=>i.code===s)||null:null;card()}});
+  window.addEventListener("fa-lang",()=>{lab();try{pbSync();const db=document.querySelector('.tabbar button[data-tab="discover"]'); if(db) delete db.dataset.k; discSync()}catch(e){}stale=true;if(open){const s=sel&&sel.code;build();sel=s?items.find(i=>i.code===s)||null:null;card()}});
   MQ.addEventListener&&MQ.addEventListener("change",()=>{if(!MQ.matches)setOpen(false);tgSync()});
   lab(); tgSync(); pbSync(); try{discSync()}catch(e){} setInterval(()=>{try{discSync()}catch(e){}},500); window.__mapDbg={V,items:()=>items,flyTo:(lon,lat,K,dur)=>{fly={t0:performance.now(),dur:dur||1100,from:{clon:V.clon,clat:V.clat,K:V.K},to:{clon:lon,clat:lat,K:Math.min(V.Kmax||K,K)}}}};
 })();
