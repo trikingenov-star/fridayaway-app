@@ -107,6 +107,14 @@ async function vxDestId(c, n, dbg) {
   return id;
 }
 
+/* affiliate tracking: Tiqets credits a sale only when the link carries ?partner=<our partner id> (TIQETS_PARTNER);
+   added when the API's product_url does not already have it, with a campaign per city */
+function tqAff(u, c) {
+  try { const x = new URL(u); const pid = String(process.env.TIQETS_PARTNER || "").replace(/[^a-z0-9_-]/gi, "");
+    if (pid && !x.searchParams.get("partner")) x.searchParams.set("partner", pid);
+    if (!x.searchParams.get("campaign")) x.searchParams.set("campaign", "fa_tq_" + c);
+    return x.toString(); } catch (e) { return u; }
+}
 /* Tiqets (Distributor/Partner API v2). Needs TIQETS_API_TOKEN (Authorization: Token <key>).
    Merged into the same carousel as Viator; any failure just returns [] so Viator keeps working. */
 const TQ_BASE = "https://api.tiqets.com/v2";
@@ -161,7 +169,7 @@ async function tqItems(c, n, l, dbg) {
       const rt = p.ratings || d.ratings || {};
       const img = tqImg(p.images) || tqImg(d.images) || ogs[i] || tqImg(d.image) || tqImg(d.image_url) || tqImg(p.image_url);
       const pr = num(p.price) || num(p.from_price) || num(d.price) || num(d.from_price) || num(p.prices) || 0;
-      return { id: "tq" + String(p.id), t: clip(p.title, 90), img, p: Math.round(pr), r: +rt.average || 0, n: +rt.total || 0, u: String(p.product_url), s: "tq" };
+      return { id: "tq" + String(p.id), t: clip(p.title, 90), img, p: Math.round(pr), r: +rt.average || 0, n: +rt.total || 0, u: tqAff(String(p.product_url), c), s: "tq" };
     }).slice(0, 8);
   } catch (e) { dbg.push("tiqets err " + String(e.message).slice(0, 80)); return []; }
 }
@@ -191,7 +199,8 @@ const expHandler = async (req, res) => {
     items.length = 0; merged.forEach((x) => items.push(x));
     if (items.length) await cmd(["SET", ck, JSON.stringify(out), "EX", 86400]).catch(() => {});
     res.setHeader("cache-control", items.length ? "public, s-maxage=3600, stale-while-revalidate=86400" : "s-maxage=300");
-    return res.status(200).json(q.health ? { ...out, dbg, raw: (j && j.totalCount) } : out);
+    const aff = (out.items || []).reduce((a, x) => { const u = String(x.u || ""); if (x.s === "tq") { a.tq++; if (/[?&]partner=/.test(u)) a.tqOk++; } else { a.vx++; if (/[?&]pid=/.test(u) && /[?&]mcid=/.test(u)) a.vxOk++; } return a; }, { vx: 0, vxOk: 0, tq: 0, tqOk: 0 });
+    return res.status(200).json(q.health ? { ...out, dbg, raw: (j && j.totalCount), aff } : out);
   } catch (e) {
     res.setHeader("cache-control", "s-maxage=120");
     return res.status(200).json({ items: [], err: String(e.message), ...(q.health ? { dbg, body: e.body && JSON.stringify(e.body).slice(0, 300) } : {}) });

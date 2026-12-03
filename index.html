@@ -1858,7 +1858,7 @@ html body .tabbar button[data-tab="discover"][aria-current="page"] svg{color:var
 .svSw button{flex:1;border:0;border-radius:10px;padding:9px 0;font:inherit;font-weight:700;font-size:14px;background:none;color:var(--ink);cursor:pointer}
 .svSw button[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--primary)}
 .svSw i{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:700}
-.svTopOn #savedList,.svTopOn #cmpWrap,.svTopOn #savedEv,.svTopOn .toggle,.svTopOn>h2{display:none!important}
+.svTopOn #savedList,.svTopOn #cmpWrap,.svTopOn #savedEv,.svTopOn .toggle{display:none!important}
 .sec:not(.svTopOn) #alertBtnWrap{display:none}
 .svT3n{margin:0 0 10px;font-size:13px}
 .svT3{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
@@ -2002,6 +2002,21 @@ html body #pillBar .pbSeg{gap:8px!important}
 .suCh{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;justify-content:center}
 .suCh .chip{padding:7px 11px;font-size:13px}
 .svKeep{text-align:center}.svKeep .alIco{font-size:30px;margin:4px 0 6px}.svKeep p{margin:0 0 8px;font-size:14.5px;line-height:1.45;color:var(--muted)}
+/* phone map: keep the app header (logo, saved, settings, profile) on top; legend + counter move below it */
+@media (max-width:1023px){
+  html body.mapOn header.top{position:fixed!important;left:0;right:0;top:0;z-index:39}
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapLeg,html body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapLeg{top:calc(var(--hdH,54px) + 8px)!important}
+  html body #mapView:is(.ms-atlas,.ms-soft) .mapTop{top:calc(var(--hdH,54px) + 7px)!important}
+}
+/* Saved page: title with a heart (Top 3 with the trophy), tighter spacing, palette colours in "What to do this weekend" */
+main[data-s="saved"] .sec>h2#svH{display:flex!important;align-items:center;gap:8px;margin:4px 0 -4px}
+#svH svg{width:24px;height:24px;color:var(--primary);flex:none}
+#svH .t3e{font-size:22px;line-height:1}
+html body .svSw{margin:0 0 8px}
+html body .svT3n{margin:0 0 8px}
+html body .svMap{margin:0 0 8px}
+html body .svChips button{background:var(--c-grey);border-color:transparent;color:var(--ink)}
+html body .svChips button[aria-pressed="true"],html body .svMode button[aria-pressed="true"]{background:var(--c-dark)!important;color:#fff!important;border-color:transparent}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -2141,7 +2156,7 @@ html body #pillBar .pbSeg{gap:8px!important}
   </main>
   <main class="screen gut" data-s="saved" hidden>
     <div class="sec">
-      <h2>Saved weekends</h2>
+      <h2 id="svH">Saved weekends</h2>
       <div id="svTop3"></div>
       <div id="alertBtnWrap"></div>
       
@@ -4916,6 +4931,7 @@ function svTop3Render(){
   box.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{SVMODE=b.dataset.sv; renderSaved()});
   box.querySelectorAll(".t3i").forEach(el=>el.onclick=()=>{const c=el.dataset.open,x=S.saved.find(y=>y.code===c); if(x) S.choice[c]=x.j; openSheet(c)});
   const sec=box.closest(".sec"); if(sec) sec.classList.toggle("svTopOn",top);
+  const h=document.getElementById("svH"); if(h){ h.setAttribute("translate","no"); h.innerHTML=top?`<span class="t3e" aria-hidden="true">🏆</span>Top 3`:`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.8 5 6.4 5c2.1 0 3.6 1.2 4.6 2.6l1 1.4 1-1.4C14 6.2 15.5 5 17.6 5c3.6 0 5.5 3.6 4 6.9C19.5 16.4 12 21 12 21z"/></svg>${T3("Saved weekends","Weekend salvati","Escapadas guardadas")}`; }
 }
 { const _rs=renderSaved; renderSaved=function(){ /* saved list in ranked order */ try{ const r=savedRanked().map(o=>o.d.code); S.saved.sort((a,b)=>r.indexOf(a.code)-r.indexOf(b.code)); }catch(e){} const v=_rs.apply(this,arguments); try{svTop3Render()}catch(e){} return v }; }
 
@@ -6077,6 +6093,7 @@ main[data-s="profile"]>.sec{max-width:980px}
     const inS=new Set(pool().map(d=>d.code)); O=GEO[ORI()]||GEO.MIL; items=[];
     DATA.forEach(d=>{const g=GEO[d.code]; if(!g||!d.hotels||!d.hotels.length||d.code===ORI()) return; const h=hotelFor(d); items.push({d,code:d.code,g,price:Math.round(h.price),inS:introAll||inS.has(d.code),city:(function(){try{return fbCity({d})}catch(e){return d.city}})()})});
     const ps=items.filter(i=>i.inS).map(i=>i.price); pmin=ps.length?Math.min(...ps):0; pmax=ps.length?Math.max(...ps):1;
+    try{const hh=document.querySelector("header.top"); if(hh) document.documentElement.style.setProperty("--hdH",hh.offsetHeight+"px")}catch(e){}
     if(MS){const lg=root.querySelector(".mapLeg"); if(lg) lg.innerHTML=ps.length?`<small>${bpT("Flight + hotel","Volo + hotel","Vuelo + hotel")}</small><b>${eur(pmin)}</b><u></u><b>${eur(pmax)}</b>`:""}
     const lons=items.map(i=>i.g[1]).concat(O[1]), lats=items.map(i=>i.g[0]).concat(O[0]);
     TB=[Math.max(-30,Math.min(...lons)-3.5),Math.min(52,Math.max(...lons)+3.5),Math.max(22,Math.min(...lats)-3),Math.min(75,Math.max(...lats)+3)];
