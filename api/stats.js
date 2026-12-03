@@ -112,6 +112,10 @@ module.exports = async (req, res) => {
   sv.forEach((x) => buckets[x < 30 ? "< 30 s" : x < 120 ? "30 s – 2 min" : x < 300 ? "2 – 5 min" : x < 900 ? "5 – 15 min" : "> 15 min"]++);
   out.time = { avgPerSession: avg(sv), medianPerSession: sv.length ? sv[Math.floor(sv.length / 2)] : 0, avgPerUser: avg(uv), users: uv.length, measured: durs.filter((d) => d.measured).length, buckets };
   { const dt = {}; sessions.forEach((x, i) => { const k = local(x.first); (dt[k] = dt[k] || []).push(durs[i].sec); }); out.dayTime = Object.fromEntries(Object.entries(dt).map(([k, v]) => [k, avg(v)])); }
+  { /* visits that came from Instagram (tagged link or referrer), per day: sessions, average time, swipers */
+    const ig = {}; sessions.forEach((x, i) => { const op = x.ev.find((e) => e.t === "open"), d0 = (op && op.d) || {}; const src = String(d0.g || d0.ref || "");
+      if (!/insta|^ig/i.test(src)) return; const k = local(x.first), g = ig[k] || (ig[k] = { n: 0, time: 0, swiped: 0, users: new Set() }); g.n++; g.time += durs[i].sec; g.users.add(x.uid || x.sid); if (x.ev.some((e) => e.t === "swipe")) g.swiped++; });
+    out.igByDay = Object.fromEntries(Object.entries(ig).map(([k, g]) => [k, { n: g.n, users: g.users.size, avgTime: g.n ? Math.round(g.time / g.n) : 0, swiped: g.swiped }])); }
   out.swipesPerSession = sessions.length ? Math.round((swipeTotal / sessions.length) * 10) / 10 : 0;
   if (req.query && req.query.detail === "1") out.list = sessions.map((s, i) => ({ sid: s.sid, uid: s.uid, dev: s.dev, os: s.os, country: s.country, first: new Date(s.first).toISOString(), n: s.ev.length, types: [...new Set(s.ev.map((e) => e.t))].join(","), span: Math.round((Math.max(...s.ev.map((e) => e.ts)) - Math.min(...s.ev.map((e) => e.ts))) / 1000) }));
   Object.values(out.sourceFunnel).forEach((x) => { x.avgTime = x.visits ? Math.round(x.time / x.visits) : 0; delete x.time; });

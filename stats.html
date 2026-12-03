@@ -25,6 +25,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 details.more{margin-top:10px}details.more summary{cursor:pointer;display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--primary);list-style:none}details.more summary::-webkit-details-marker{display:none}details.more[open] summary{background:var(--primary);color:#fff;border-color:var(--primary)}details.more h3{margin:12px 0 4px}
 h3{font-size:12.5px;margin:0 0 6px;color:var(--muted);font-weight:700}.muted{font-weight:500;font-size:11.5px}.card.wide{grid-column:1/-1}.td{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:700px){.td{grid-template-columns:1fr}}
 .bar .l{max-width:40%}.bar .v{white-space:nowrap;font-size:12.5px}
+.ins{margin:0 0 10px;font-size:13.5px}tr.hp td{background:#F1EEFF}table.tl a,.card a{color:var(--primary);text-decoration:none;font-weight:600}#igBtn[aria-pressed="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}
 .err{background:#FFE4EA;color:#A43A55;padding:12px;border-radius:12px}
 .empty{color:var(--muted)}
 .filt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
@@ -44,7 +45,7 @@ h3{font-size:12.5px;margin:0 0 6px;color:var(--muted);font-weight:700}.muted{fon
   <div class="sub" id="sub">Loading…</div>
   <div class="filt" id="filt">
     <button data-p="all">All time</button><button data-p="today">Today</button><button data-p="yesterday">Yesterday</button><button data-p="7">Last 7 days</button><button data-p="30">Last 30 days</button>
-    <input type="date" id="day" aria-label="Pick a day">
+    <input type="date" id="day" aria-label="Pick a day"><button type="button" id="igBtn" aria-pressed="false" style="margin-left:auto">📸 Instagram</button>
   </div>
   <div class="cmp" id="cmp"></div>
   <div class="xdev" id="xdev"><span id="xmsg"></span><button id="xbtn" type="button"></button></div>
@@ -65,15 +66,18 @@ function periodOf(p){const td=romeDay();if(p==="today")return{from:td,to:td};if(
 const getStats=(per)=>fetch("/api/stats?key="+encodeURIComponent(key)+(per?`&from=${per.from}&to=${per.to}`:"")+"&t="+Date.now(),{cache:"no-store"}).then(r=>r.json().catch(()=>({error:"The stats took too long to load (HTTP "+r.status+"). Reload the page"})).then(j=>({ok:r.ok&&!j.error,j})));
 const fmtD=d=>new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
 let P=new URLSearchParams(location.search).get("p")||"all";
+let IG=new URLSearchParams(location.search).get("ig")==="1", IGP=null;
+const igPosts=()=>IGP?Promise.resolve(IGP):fetch("/data/instagram.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(x=>(IGP=x)).catch(()=>(IGP={posts:[]}));
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#igBtn")){IG=!IG;load()}});
 function delta(cur,prev,kind){ if(prev==null||!isFinite(prev)) return ""; if(kind==="pp"){const d=Math.round(cur-prev);return `<span class="d ${d>0?"up":d<0?"dn":"eq"}">${d>0?"+":""}${d} pt</span>`}
   if(!prev) return cur?'<span class="d up">new</span>':""; const d=Math.round((cur-prev)/prev*100); return `<span class="d ${d>0?"up":d<0?"dn":"eq"}">${d>0?"+":""}${d}%</span>`; }
 function load(){
   document.querySelectorAll("#filt button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===P)));
   $("day").value=/^\d{4}/.test(P)?P:"";
-  const u=new URL(location.href); if(P==="all")u.searchParams.delete("p"); else u.searchParams.set("p",P); history.replaceState(null,"",u);
+  const u=new URL(location.href); if(P==="all")u.searchParams.delete("p"); else u.searchParams.set("p",P); if(IG)u.searchParams.set("ig","1"); else u.searchParams.delete("ig"); $("igBtn").setAttribute("aria-pressed",String(IG)); history.replaceState(null,"",u);
   const per=periodOf(P), prev=per?{from:addDays(per.from,-nDays(per.from,per.to)),to:addDays(per.from,-1)}:null;
   $("sub").textContent="Loading…"; $("cmp").textContent="";
-  Promise.all([getStats(per),prev?getStats(prev):Promise.resolve(null)]).then(([cur,pv])=>render(cur,pv&&pv.ok?pv.j:null,per,prev)).catch(()=>{$("sub").textContent="";$("root").innerHTML=`<div class="err">Could not load stats.</div>`});
+  Promise.all([getStats(per),prev?getStats(prev):Promise.resolve(null),igPosts()]).then(([cur,pv])=>IG?renderIG(cur,per):render(cur,pv&&pv.ok?pv.j:null,per,prev)).catch(()=>{$("sub").textContent="";$("root").innerHTML=`<div class="err">Could not load stats.</div>`});
 }
 /* ---- exclude THIS device from all stats (past and future): the app's device id goes to a server list, and the device stops sending events */
 function myUid(){try{return localStorage.getItem("fa_uid")||""}catch(e){return ""}}
@@ -86,7 +90,7 @@ $("xbtn").addEventListener("click",async()=>{const on=(()=>{try{return localStor
   }catch(e){ $("xmsg").textContent="Could not save, try again."; $("xbtn").disabled=false; return }
   xdevPaint(); if(!u&&!on) $("xmsg").textContent="Done: this browser will not be counted from now on. Past visits are only removed from the browser that opened the app."; load();});
 xdevPaint();
-document.getElementById("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(b){P=b.dataset.p;load()}});
+document.getElementById("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.p){P=b.dataset.p;load()}});
 $("day").addEventListener("change",e=>{if(e.target.value){P=e.target.value;load()}});
 document.addEventListener("click",e=>{const b=e.target.closest(".bar.click");if(b&&b.dataset.day){P=b.dataset.day;load();scrollTo({top:0,behavior:"smooth"})}});
 
@@ -127,6 +131,41 @@ function timeDayCard(j){const days=Object.entries(j.byDay||{}).sort((a,b)=>b[0].
 function actsCard(j){const A=j.activities||{};if(!A.added&&!Object.keys(A.searches||{}).length&&!Object.keys(A.clicksByCity||{}).length)return `<div class="card"><h2>Activities</h2><p class="empty">No activity taps yet (tracking of titles starts with this update)</p></div>`;
   return `<div class="card"><h2>Activities · what interests people</h2><p class="empty" style="margin:0 0 6px">${A.added} added to a plan</p>${bars(A.kinds)}
    ${Object.keys(A.top||{}).length?more(`<h3>Most added</h3>${bars(A.top)}${Object.keys(A.searches||{}).length?`<h3>Searched</h3>${bars(A.searches)}`:""}${Object.keys(A.clicksByCity||{}).length?`<h3>Activity links opened, by city</h3>${bars(A.clicksByCity)}`:""}`,"Details · titles &amp; searches"):""}</div>`}
+
+/* ---- Instagram view: posts matched with the app's sessions per day ---- */
+function renderIG({ok,j},per){
+  if(!ok){$("sub").textContent="";$("root").innerHTML=`<div class="err">${esc(j.error||"Error")}. Open this page with the link that includes your key.</div>`;return}
+  $("sub").textContent="Instagram · @fridayaway.app · "+(per?fmtD(per.from)+" – "+fmtD(per.to):"all days with data")+` · updated ${new Date(j.updated).toLocaleString()}`; $("cmp").textContent="";
+  const inP=d=>!per||(d>=per.from&&d<=per.to), posts=(IGP.posts||[]).filter(x=>inP(x.date)).sort((a,b)=>a.date.localeCompare(b.date)), ig=j.igByDay||{}, byDay=j.byDay||{}, dt=j.dayTime||{};
+  const eng=x=>x.likes+x.comments+x.saves+x.shares, er=x=>x.reach?Math.round(eng(x)/x.reach*1000)/10:0;
+  const igDays=Object.entries(ig), tot=igDays.reduce((t,[,g])=>t+g.n,0), totT=igDays.reduce((t,[,g])=>t+g.n*g.avgTime,0), totSw=igDays.reduce((t,[,g])=>t+g.swiped,0);
+  const allS=j.sessions||0, views=posts.reduce((t,x)=>t+x.views,0), reach=posts.reduce((t,x)=>t+x.reach,0);
+  const ico={REEL:"🎬",CAROUSEL:"🖼️",IMAGE:"📷"};
+  /* sessions from Instagram on a post day + the next day, per post */
+  const near=d=>(ig[d]?ig[d].n:0)+(ig[addDays(d,1)]?ig[addDays(d,1)].n:0);
+  const pd=new Set(posts.map(x=>x.date)), postDays=posts.length?posts.map(x=>near(x.date)):[];
+  const days=[...new Set([...Object.keys(byDay),...posts.map(x=>x.date)])].sort((a,b)=>b.localeCompare(a));
+  const quiet=days.filter(d=>!pd.has(d)&&!pd.has(addDays(d,-1))), base=quiet.length?quiet.reduce((t,d)=>t+(ig[d]?ig[d].n:0),0)/quiet.length:0, withP=postDays.length?postDays.reduce((a,b)=>a+b,0)/postDays.length/2:0;
+  const best=[...posts].sort((a,b)=>b.views-a.views)[0];
+  $("root").innerHTML=`
+  <div class="grid">
+    <div class="kpi"><b>${posts.length}</b><span>posts in period · ${views} views · ${reach} reach (sum)</span></div>
+    <div class="kpi"><b>${tot}</b><span>app sessions from Instagram · ${pct(Math.min(tot,allS),allS)} of all</span></div>
+    <div class="kpi"><b>${tot?dur(Math.round(totT/tot)):"–"}</b><span>avg time per Instagram session${j.time.avgPerSession?` · all: ${dur(j.time.avgPerSession)}`:""}</span></div>
+    <div class="kpi"><b>${pct(totSw,tot)}</b><span>of Instagram sessions swiped</span></div>
+    <div class="kpi"><b>${posts.length&&views?(tot/views*100).toFixed(1)+"%":"–"}</b><span>sessions per 100 views (rough conversion)</span></div>
+    <div class="kpi"><b>${posts.length?Math.round(posts.reduce((t,x)=>t+er(x),0)/posts.length*10)/10+"%":"–"}</b><span>average engagement (likes+comments+saves+shares / reach)</span></div>
+  </div>
+  <div class="card"><h2>Posts vs sessions per day</h2>
+    ${posts.length&&quiet.length?`<p class="ins">Instagram sessions per day: <b>${withP.toFixed(1)}</b> on post days and the day after, <b>${base.toFixed(1)}</b> on the other days${base?` (${withP>=base?"+":""}${Math.round((withP-base)/base*100)}%)`:""}.</p>`:""}
+    <table class="tl"><tr><th>Day</th><th>Posts</th><th class="n">Total sessions</th><th class="n">From IG</th><th class="n">IG avg time</th><th class="n">All avg time</th></tr>
+    ${days.map(d=>{const ps=posts.filter(x=>x.date===d),g=ig[d];return `<tr class="${ps.length?"hp":""}"><td>${fmtD(d)}</td><td>${ps.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${ico[x.type]||"📷"} ${esc(x.title.slice(0,34))}${x.title.length>34?"…":""}</a>`).join("<br>")||"–"}</td><td class="n">${byDay[d]||0}</td><td class="n">${g?g.n:0}</td><td class="n">${g&&g.avgTime?dur(g.avgTime):"–"}</td><td class="n">${dt[d]?dur(dt[d]):"–"}</td></tr>`}).join("")}</table>
+    <p class="empty" style="font-size:12px;margin:8px 0 0">"From IG" = sessions opened with an Instagram-tagged link (?g=instagram) or an Instagram referrer. Visits from the link in bio that arrive untagged show up as "direct", so these numbers are a lower bound. Highlighted rows = days with a post.</p></div>
+  <div class="card"><h2>Posts ranked by views</h2>
+    ${posts.length?rowsT([...posts].sort((a,b)=>b.views-a.views).map(x=>[`<a href="${esc(x.url)}" target="_blank" rel="noopener">${ico[x.type]||"📷"} ${esc(x.title)}</a><br><small class="muted">${fmtD(x.date)}</small>`,x.views,x.reach,er(x)+"%",near(x.date)]),["Post","Views","Reach","Engage.","IG sessions (day + next)"]):'<p class="empty">No posts in this period</p>'}
+    ${best?`<p class="ins" style="margin-top:10px">Most viewed: <b>${esc(best.title)}</b> (${best.views} views, ${fmtD(best.date)}).</p>`:""}
+    <p class="empty" style="font-size:12px;margin:8px 0 0">Post data comes from Instagram (last 30 days available in the current connection); it is refreshed when I pull it again.</p></div>`;
+}
 function render({ok,j},pj,per,prev){
   if(!ok){$("sub").textContent="";$("root").innerHTML=`<div class="err">${esc(j.error||"Error")}. Open this page with the link that includes your key.</div>`;return}
   $("sub").textContent=(per?(per.from===per.to?fmtD(per.from):fmtD(per.from)+" – "+fmtD(per.to)):"All time, since tracking started")+` · updated ${new Date(j.updated).toLocaleString()}`;
