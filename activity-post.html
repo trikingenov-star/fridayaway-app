@@ -70,7 +70,7 @@ function wrap(cx,t,x,y,w,lh,max){const ws=t.split(" "); let l="",n=0; for(const 
 function brand(cx,x,y,col){cx.font="800 40px Inter";cx.fillStyle=col;cx.textBaseline="alphabetic";cx.fillText("Friday",x,y); const w=cx.measureText("Friday").width; cx.fillStyle="#2FD3C6"; cx.fillText("away",x+w,y)}
 const cv=()=>{const c=document.createElement("canvas");c.width=1080;c.height=1350;return c};
 async function make(){
-  await document.fonts.load("800 40px Inter"); await document.fonts.load("600 30px Inter"); OUT=[]; const items=PICK.map(i=>POOL[i]); const ims=await Promise.all(items.map(x=>img(x.img)));
+  await document.fonts.load("800 40px Inter"); await document.fonts.load("600 30px Inter"); OUT=[]; const items=PICK.map(i=>POOL[i]); const ims=await Promise.all(items.map(x=>img(x.big||x.img).catch(()=>img(x.img))));
   const minP=Math.min(...items.map(x=>x.p||999));
   { const c=cv(),cx=c.getContext("2d"); cover(cx,ims[0],0,0,1080,1350); const g=cx.createLinearGradient(0,0,0,1350); g.addColorStop(0,"rgba(20,16,60,.55)");g.addColorStop(.25,"rgba(20,16,60,0)");g.addColorStop(.45,"rgba(20,16,60,0)");g.addColorStop(.75,"rgba(28,22,90,.85)");g.addColorStop(1,"rgba(28,22,90,.97)"); cx.fillStyle=g;cx.fillRect(0,0,1080,1350);
     brand(cx,80,120,"#fff");

@@ -177,7 +177,7 @@ const expHandler = async (req, res) => {
   const q = req.query || {}, c = String(q.c || "").toUpperCase(), n = String(q.n || "").slice(0, 60), l = q.l === "it" ? "it" : "en", dbg = [];
   if (!/^[A-Z]{3}$/.test(c) || !n) return res.status(400).json({ error: "bad request" });
   if (!process.env.VIATOR_API_KEY && !(process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY)) return res.status(200).json({ items: [], off: true });
-  const ck = `vx6:${c}:${l}`;
+  const ck = `vx7:${c}:${l}`;
   try {
     if (!q.health) { const hit = await cmd(["GET", ck]).catch(() => null); if (hit) { res.setHeader("cache-control", "public, s-maxage=3600, stale-while-revalidate=86400"); return res.status(200).json(JSON.parse(hit)); } }
     const tqP = tqItems(c, n, l, dbg);
@@ -189,9 +189,10 @@ const expHandler = async (req, res) => {
     const mapVx = (p) => {
       const im = (p.images || []).find((x) => x.isCover) || (p.images || [])[0] || {};
       const v = (im.variants || []).filter((x) => x.width >= 300).sort((a, b) => a.width - b.width)[0] || (im.variants || []).slice(-1)[0] || {};
+      const big = (im.variants || []).slice().sort((a, b) => b.width - a.width)[0] || {};
       const rv = p.reviews || {}, pr = p.pricing && p.pricing.summary || {};
       let u = String(p.productUrl || ""); if (u) u += (u.includes("?") ? "&" : "?") + "campaign=fa_vx_" + c;
-      return { _d: (p.destinations || []).map((d) => String(d && (d.ref || d.destinationId || d.id) || d)), id: String(p.productCode || ""), t: clip(p.title, 90), img: v.url || "", p: Math.round(pr.fromPrice || 0), r: +rv.combinedAverageRating || 0, n: rv.totalReviews || 0, u };
+      return { _d: (p.destinations || []).map((d) => String(d && (d.ref || d.destinationId || d.id) || d)), id: String(p.productCode || ""), t: clip(p.title, 90), img: v.url || "", big: big.url || "", p: Math.round(pr.fromPrice || 0), r: +rv.combinedAverageRating || 0, n: rv.totalReviews || 0, u };
     };
     const okVx = (x) => x.u && x.img && /^https:\/\//.test(x.u);
     const items = ((j && j.products) || []).map(mapVx).filter(okVx).slice(0, 8);
