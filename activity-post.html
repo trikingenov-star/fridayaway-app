@@ -41,9 +41,11 @@ textarea{min-height:170px}
   <button class="btn alt" id="dl" hidden>Scarica tutte (PNG)</button>
   <textarea id="cap" hidden></textarea>
 </div>
+<script src="/social-cover.js"></script>
 <script>
 const CITIES=[["LIS","Lisbon","Lisbona"],["OPO","Porto","Porto"],["BCN","Barcelona","Barcellona"],["MAD","Madrid","Madrid"],["VLC","Valencia","Valencia"],["AGP","Malaga","Malaga"],["PMI","Palma de Mallorca","Maiorca"],["IBZ","Ibiza","Ibiza"],["TFS","Tenerife","Tenerife"],["LPA","Gran Canaria","Gran Canaria"],["ACE","Lanzarote","Lanzarote"],["FAO","Faro","Algarve"],["ATH","Athens","Atene"],["SKG","Thessaloniki","Salonicco"],["HER","Heraklion","Creta"],["RHO","Rhodes","Rodi"],["CFU","Corfu","Corfù"],["JTR","Santorini","Santorini"],["DBV","Dubrovnik","Dubrovnik"],["SPU","Split","Spalato"],["MLA","Malta","Malta"],["NAP","Naples","Napoli"],["PMO","Palermo","Palermo"],["CTA","Catania","Catania"],["CAG","Cagliari","Cagliari"],["BRI","Bari","Bari"],["AYT","Antalya","Antalya"],["ADB","Izmir","Smirne"],["IST","Istanbul","Istanbul"],["OTP","Bucharest","Bucarest"],["SOF","Sofia","Sofia"],["BUD","Budapest","Budapest"],["PRG","Prague","Praga"],["VIE","Vienna","Vienna"],["KRK","Krakow","Cracovia"],["TIA","Tirana","Tirana"],["MRS","Marseille","Marsiglia"],["NCE","Nice","Nizza"],["ALC","Alicante","Alicante"],["SVQ","Seville","Siviglia"],["RAK","Marrakech","Marrakech"],["CMN","Casablanca","Casablanca"],["TUN","Tunis","Tunisi"],["SSH","Sharm El Sheikh","Sharm"],["DXB","Dubai","Dubai"],["FUE","Fuerteventura","Fuerteventura"]];
 const CATS=[{k:"quad",l:"Quad & buggy",rx:/quad|\batv\b|buggy/i,on:1,h:"Quad & avventura"},{k:"bike",l:"Bici & e-bike",rx:/\bbike|biking|cycling|e-?bike|bicicl|\bbici\b/i,on:1,h:"Bici & avventura"},{k:"surf",l:"Surf",rx:/surf|kite|nazar/i,h:"Surf"},{k:"sky",l:"Paracadutismo",rx:/skydiv|paraglid|paramotor|parachut/i,h:"Brividi in quota"},{k:"jet",l:"Jet ski",rx:/jet ?ski/i,h:"Jet ski"},{k:"boat",l:"Barca & delfini",rx:/dolphin|whale|catamaran|sail/i,h:"In barca"},{k:"balloon",l:"Mongolfiera",rx:/balloon/i,h:"In mongolfiera"}];
+const GEO={LIS:[38.72,-9.14],OPO:[41.15,-8.61],BCN:[41.39,2.17],MAD:[40.42,-3.7],VLC:[39.47,-0.38],AGP:[36.72,-4.42],PMI:[39.57,2.65],IBZ:[38.91,1.43],TFS:[28.05,-16.73],LPA:[28.1,-15.41],ACE:[29.04,-13.63],FAO:[37.02,-7.93],ATH:[37.98,23.73],SKG:[40.64,22.94],HER:[35.34,25.14],RHO:[36.43,28.22],CFU:[39.62,19.92],JTR:[36.39,25.46],DBV:[42.65,18.09],SPU:[43.51,16.44],MLA:[35.9,14.51],NAP:[40.85,14.27],PMO:[38.12,13.36],CTA:[37.5,15.09],CAG:[39.22,9.12],BRI:[41.12,16.87],AYT:[36.9,30.7],ADB:[38.42,27.14],IST:[41.01,28.98],OTP:[44.43,26.1],SOF:[42.7,23.32],BUD:[47.5,19.04],PRG:[50.08,14.44],VIE:[48.21,16.37],KRK:[50.06,19.94],TIA:[41.33,19.82],MRS:[43.3,5.37],NCE:[43.7,7.26],ALC:[38.35,-0.48],SVQ:[37.39,-5.98],RAK:[31.63,-8.0],CMN:[33.57,-7.59],TUN:[36.81,10.18],SSH:[27.91,34.33],DXB:[25.2,55.27],FUE:[28.36,-14.05]};
 const $=id=>document.getElementById(id), px=u=>"/api/snapshot?kind=img&u="+encodeURIComponent(u);
 let POOL=[], PICK=[], OUT=[];
 $("cats").innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${c.k}" ${c.on?"checked":""}>${c.l}</label>`).join("");
@@ -75,14 +77,7 @@ const cv=()=>{const c=document.createElement("canvas");c.width=1080;c.height=135
 async function make(){
   await document.fonts.load("800 40px Inter"); await document.fonts.load("600 30px Inter"); OUT=[]; const items=PICK.map(i=>POOL[i]); const ims=await Promise.all(items.map(x=>img(x))); $("st").textContent="Risoluzione foto: "+ims.map(i=>i.width+"×"+i.height).join(" · ");
   const minP=Math.min(...items.map(x=>x.p||999));
-  { const c=cv(),cx=c.getContext("2d"); const bg=cx.createLinearGradient(0,0,0,1350); bg.addColorStop(0,"#2E2680"); bg.addColorStop(1,"#1A1550"); cx.fillStyle=bg; cx.fillRect(0,0,1080,1350);
-    cover(cx,ims[0],0,0,1080,880); const g=cx.createLinearGradient(0,0,0,880); g.addColorStop(0,"rgba(20,16,60,.5)");g.addColorStop(.2,"rgba(20,16,60,0)");g.addColorStop(.62,"rgba(34,28,110,0)");g.addColorStop(1,"#241E75"); cx.fillStyle=g; cx.fillRect(0,0,1080,880);
-    brand(cx,80,120,"#fff");
-    cx.font="800 34px Inter"; const tg="DA PROVARE NEL WEEKEND", tw=cx.measureText(tg).width+56; cx.fillStyle="#FF4F8B"; rr(cx,80,720,tw,76,20); cx.fill(); cx.fillStyle="#fff"; cx.fillText(tg,108,772);
-    cx.fillStyle="#fff"; let fs=130; do{ cx.font=`800 ${fs}px Inter`; fs-=6 }while(cx.measureText($("head").value).width>920&&fs>56); cx.fillText($("head").value,80,950);
-    cx.font="500 38px Inter"; cx.fillStyle="#EDEBFF"; cx.fillText(`${items.length} esperienze reali, da €${minP} a persona`,80,1030);
-    cx.fillStyle="#FFE27A"; rr(cx,80,1100,430,120,60); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 64px Inter"; cx.fillText("da €"+minP,126,1182);
-    cx.font="600 28px Inter"; cx.fillStyle="#D9D5FF"; cx.fillText("Scorri →",900,1182); OUT.push(c) }
+  { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); OUT.push(await FASocial.cover(ci,$("head").value,`${items.length} esperienze reali da provare`)); }
   items.forEach((x,i)=>{ const c=cv(),cx=c.getContext("2d"); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
     cx.save(); rr(cx,0,0,1080,800,0); cx.clip(); cover(cx,ims[i],0,0,1080,800); const g=cx.createLinearGradient(0,0,0,300); g.addColorStop(0,"rgba(0,0,0,.4)");g.addColorStop(1,"rgba(0,0,0,0)"); cx.fillStyle=g; cx.fillRect(0,0,1080,300); cx.restore(); brand(cx,80,110,"#fff");
     cx.font="800 30px Inter"; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,80,700,0,0,0); const ct="📍 "+x.city, cw=cx.measureText(ct).width+56; rr(cx,80,716,cw,68,34); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(ct,108,762);
@@ -90,9 +85,7 @@ async function make(){
     if(x.r){cx.font="700 34px Inter"; cx.fillStyle="#E9A400"; cx.fillText("★ "+x.r.toFixed(1),80,y+22); const sw=cx.measureText("★ "+x.r.toFixed(1)).width; cx.fillStyle="#706C86"; cx.font="500 32px Inter"; cx.fillText(`(${x.n.toLocaleString("it-IT")} recensioni)`,80+sw+14,y+22)}
     cx.fillStyle="#FFE27A"; rr(cx,80,1130,520,130,65); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 70px Inter"; cx.fillText("€"+x.p,126,1222); cx.font="600 30px Inter"; const pw=cx.measureText("€"+x.p).width; cx.font="800 70px Inter"; const w2=cx.measureText("€"+x.p).width; cx.font="600 30px Inter"; cx.fillText("a persona",126+w2+18,1220);
     cx.fillStyle="#6D5DE6"; cx.font="700 28px Inter"; cx.fillText(`${i+1}/${items.length}`,960,1222); OUT.push(c) });
-  { const c=cv(),cx=c.getContext("2d"); const g=cx.createLinearGradient(0,0,1080,1350); g.addColorStop(0,"#2E2680");g.addColorStop(1,"#6D5DE6"); cx.fillStyle=g; cx.fillRect(0,0,1080,1350); brand(cx,80,120,"#fff");
-    cx.fillStyle="#fff"; cx.font="800 110px Inter"; wrap(cx,"Trovale tutte nell'app",80,520,920,124,3); cx.font="500 42px Inter"; cx.fillStyle="#EDEBFF"; wrap(cx,"Volo + hotel + attività per il tuo weekend, con prezzi reali.",80,900,900,58,3);
-    cx.fillStyle="#FFE27A"; rr(cx,80,1080,640,120,60); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 54px Inter"; cx.fillText("fridayaway.app",126,1160); OUT.push(c) }
+  OUT.push(await FASocial.last());
   $("prev").innerHTML=""; OUT.forEach(c=>{const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}); $("dl").hidden=false; $("cap").hidden=false;
   $("cap").value=`${$("head").value} ✨\n\n${items.map(x=>`📍 ${x.city} · da €${x.p} a persona`).join("\n")}\n\nTrovi tutte queste attività nell'app, insieme a volo + hotel per il weekend. Link in bio.\n\nFoto: Viator\n\n#weekend #viaggi #avventura #quad #fridayaway`;
 }
