@@ -1,8 +1,10 @@
 // POST /api/subscribe {email, b, o, a, l, uid, g}          ->  Thursday deals alert sign-up (one file per email address)
-// POST /api/subscribe {lead:true, email, mk, l, o, uid, g}  ->  email typed in the sign-up sheet (before the password); mk = said yes to emails
+// POST /api/subscribe {lead:true, email, mk, l, o, uid, g, sc, picks, saved, moods, bud}  ->  email typed in the sign-up sheet (before the password); mk = said yes to emails;
+//      sc/picks (3rd-swipe sheet): sends the requested "pick" email once
 // GET|POST /api/subscribe?unsub=<email>&t=<token>           ->  unsubscribe link in every marketing email (POST = one-click from the mail app)
 const { cmd } = require("./_kv");
-const { unsubOk } = require("./_mail");
+const mail = require("./_mail");
+const { unsubOk } = mail;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
 async function unsubscribe(email) {
@@ -39,7 +41,20 @@ module.exports = async (req, res) => {
       const old = JSON.parse((await cmd(["HGET", "leads", email])) || "null") || {};
       const rec = { email, at: old.at || Date.now(), seen: Date.now(), lang, origin: String(b.o || old.origin || "MIL").replace(/[^A-Z]/g, "").slice(0, 3), mk: !!b.mk || !!old.mk, src: old.src || src, uid: String(b.uid || old.uid || "").replace(/[^a-z0-9]/gi, "").slice(0, 32) };
       if (b.mk) { rec.mkAt = old.mkAt || Date.now(); await cmd(["HDEL", "unsub", email]); }
+      // 3rd-swipe sheet: what the visitor did (a = saved 3, b = 2, c = 1, d = 0) and the 3 weekends we promised to email
+      const sc = /^[abcd]$/.test(b.sc || "") ? b.sc : null;
+      const okCode = (c) => typeof c === "string" && /^[A-Z]{3}$/.test(c) && mail.city(c) !== c;
+      const picks = sc && Array.isArray(b.picks) ? b.picks.filter((x) => x && okCode(x.code) && +x.price >= 20 && +x.price <= 6000).slice(0, 3).map((x) => ({ code: x.code, price: Math.round(+x.price) })) : [];
+      if (sc) { rec.sc = sc; rec.saved = (Array.isArray(b.saved) ? b.saved : []).filter(okCode).slice(0, 10); rec.moods = (Array.isArray(b.moods) ? b.moods : []).map((m) => String(m).replace(/[^a-z]/g, "").slice(0, 12)).slice(0, 6); rec.bud = Math.max(0, Math.min(5000, Number(b.bud) || 0)); }
       await cmd(["HSET", "leads", email, JSON.stringify(rec)]);
+      // the email they asked for ("send my Top 3"): once per address, never blocks the sheet for more than ~3 s
+      if (sc && picks.length && mail.canSend()) {
+        const lg = JSON.parse((await cmd(["HGET", "mlog", email])) || "{}") || {};
+        if (!lg.pick) {
+          lg.pick = Date.now(); await cmd(["HSET", "mlog", email, JSON.stringify(lg)]);
+          await Promise.race([mail.send(email, "pick", lang, { sc, deals: picks, saved: rec.saved.length }).catch(() => null), new Promise((r) => setTimeout(r, 3000))]);
+        }
+      }
       return res.status(204).end();
     } catch (e) { return res.status(500).json({ error: "save failed" }); }
   }

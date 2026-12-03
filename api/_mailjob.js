@@ -1,6 +1,6 @@
 // Daily email run (Vercel Cron -> /api/prewarm?job=mail, ~09:00 Rome). Decides who gets which email today, at most one each.
 // Only people who said yes to emails (mk) get anything, except the welcome email, which account.js sends at sign-up.
-//   finish   email typed in the sign-up sheet, no profile after 20 h            (once)
+//   finish   email typed in the sign-up sheet, no profile after 20 h (once): "your saved weekends will disappear" with them; not sent to 3rd-swipe leads who saved nothing
 //   profile  profile older than 2 days without name or home airport             (once)
 //   weekly   Thursdays: top 3 saved weekends with this morning's prices, or else the 3 cheapest deals (within the budget of Thursday-alert subscribers)
 //   xmas     4–18 Dec: 3 cheap weekends for two; newyear 26–30 Dec: 3 cheap New Year weekends (once per campaign)
@@ -53,7 +53,10 @@ async function plan(opts) {
     const lastMk = Math.max(0, ...Object.entries(lg).filter(([k]) => k !== "welcome").map(([, v]) => +v || 0));
     if (now - lastMk < 44 * H) continue; // at most one deal email every 2 days
     let pick = null;
-    if (!u && lead && !lg.finish && now - (lead.seen || lead.at) > 20 * H) pick = { type: "finish", key: "finish" };
+    if (!u && lead && !lg.finish && now - (lead.seen || lead.at) > 20 * H && !(lead.sc && !(lead.saved || []).length)) {
+      const deals = (lead.saved || []).filter((c) => p1[c]).slice(0, 3).map((code) => ({ code, price: p1[code] }));
+      pick = { type: "finish", key: "finish", data: { deals } };
+    }
     else if (u && !lg.profile && now - (u.at || now) > 48 * H && (!u.first || !u.home)) pick = { type: "profile", key: "profile", data: { first: u.first } };
     if (!pick && thursday && !lg["wk" + today]) {
       const saved = u ? (u.saved || []).map((s) => s.code).filter((c) => p1[c]).slice(0, 3).map((code) => ({ code, price: p1[code] })) : [];

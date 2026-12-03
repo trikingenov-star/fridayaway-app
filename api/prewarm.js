@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
     try { const { cmd } = require("./_kv"); const ok = await cmd(["SET", "mailtest:lock", "1", "NX", "EX", "20"]); if (!ok) return res.status(429).json({ error: "wait 20 s" }); } catch (e) {}
     const to = process.env.MAIL_REPLY_TO || "fridayawayapp@gmail.com";
     const deals = [{ code: "ADB", price: 149 }, { code: "NAP", price: 206 }, { code: "LIS", price: 231 }];
-    const r = await mail.send(to, q.mailtest, String(q.l || "en"), { first: "Bora", deals, saved: true, min: 149 }).catch((e) => ({ ok: false, error: String(e) }));
+    const r = await mail.send(to, q.mailtest, String(q.l || "en"), { first: "Bora", deals, saved: true, min: 149, sc: /^[abcd]$/.test(q.sc || "") ? q.sc : "a" }).catch((e) => ({ ok: false, error: String(e) }));
     return res.status(r.ok ? 200 : 500).json({ ...r, to, via: mail.via() });
   }
   // email previews with sample data (no personal data): /api/prewarm?preview=weekly&l=it
@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
     const mail = require("./_mail"); if (!mail.TYPES.includes(q.preview)) return res.status(404).json({ types: mail.TYPES });
     const deals = [{ code: "ADB", price: 149 }, { code: "NAP", price: 206 }, { code: "LIS", price: 231 }];
     res.setHeader("content-type", "text/html; charset=utf-8");
-    return res.status(200).send(mail.render(q.preview, String(q.l || "en"), { first: "Bora", deals, saved: true, min: 149 }, "preview@example.com").html);
+    return res.status(200).send(mail.render(q.preview, String(q.l || "en"), { first: "Bora", deals, saved: true, min: 149, sc: /^[abcd]$/.test(q.sc || "") ? q.sc : "a" }, "preview@example.com").html);
   }
   const allowed = /vercel-cron/i.test(ua) || (process.env.CRON_SECRET && req.headers.authorization === `Bearer ${process.env.CRON_SECRET}`) || (process.env.STATS_KEY && q.key === process.env.STATS_KEY);
   if (!allowed) return res.status(401).json({ error: "not allowed" });

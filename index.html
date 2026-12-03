@@ -1998,6 +1998,10 @@ html body #pillBar .pbSeg{gap:8px!important}
 @media (max-width:1023px){
   html body #mapView:is(.ms-atlas,.ms-soft) .mapLeg,html body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapLeg{top:calc(9px + env(safe-area-inset-top,0px))!important;height:38px!important}
 }
+/* sign-up sheet: mood / budget chips, Saved keep popup */
+.suCh{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;justify-content:center}
+.suCh .chip{padding:7px 11px;font-size:13px}
+.svKeep{text-align:center}.svKeep .alIco{font-size:30px;margin:4px 0 6px}.svKeep p{margin:0 0 8px;font-size:14.5px;line-height:1.45;color:var(--muted)}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -3468,8 +3472,8 @@ function fling(card,dir){
   if(!card||card.classList.contains("flying")) return;
   if(S.cover==="on"){const cv=card.querySelector(".cover"); if(cv){revealCover(card,cv,false,0);return}}
   const code=card.dataset.code;
-  /* the 2nd card: ask for the email while it flies away, not after */
-  if((S.swipes||0)===1&&!S.together.on&&!(typeof AC!=="undefined"&&AC.tok&&AC.user)) try{signupMaybe("second_swipe")}catch(e){}
+  /* the 3rd card: ask for the email while it flies away, with an offer that fits what the visitor did (saved 3 / 2 / 1 / 0) */
+  if((S.swipes||0)===2&&!S.together.on&&!(typeof AC!=="undefined"&&AC.tok&&AC.user)){ const n=(S.likes||0)+(dir>0?1:0); SU.sc=n>=3?"a":n===2?"b":n===1?"c":"d"; try{signupMaybe("third_swipe")}catch(e){} }
   card.querySelector(dir>0?".stamp.like":".stamp.nope").style.opacity=1;
   const toSaved=dir>0&&!S.together.on;
   const target=dir<0?$("bin"):toSaved?document.querySelector('nav [data-tab="saved"]'):null;
@@ -3497,7 +3501,7 @@ function decide(code,liked){
   trk("swipe",{c:cityOf(code),like:!!liked,tg:!!S.together.on});
   S.swipes=(S.swipes||0)+1; if(liked) S.likes=(S.likes||0)+1;
   if(!S.together.on){ const inn=typeof AC!=="undefined"&&AC.tok&&AC.user;
-    if(S.swipes===2&&!inn) try{signupMaybe("second_swipe")}catch(e){}
+    if(S.swipes===3&&!inn){ if(!SU.sc){const n=S.likes||0; SU.sc=n>=3?"a":n===2?"b":n===1?"c":"d";} try{signupMaybe("third_swipe")}catch(e){} }
     else if(S.likes>=3&&liked) try{instMaybe("three_saves")}catch(e){}
     else if(S.swipes>=6&&inn) try{alertMaybe("swipes")}catch(e){} }
   swPillOff();
@@ -4877,7 +4881,7 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.prevent
 function showTab(t){
   document.querySelectorAll(".screen").forEach(s=>s.hidden=s.dataset.s!==t);
   document.querySelectorAll(".tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t||(t==="case"&&b.dataset.tab==="drop")?"page":"false"));
-  if(t==="saved") renderSaved(); if(t==="acts") renderActs(); if(t==="together") renderTogether(); if(t==="drop") renderDrop(); if(t==="profile") renderProfile();
+  if(t==="saved"){ renderSaved(); try{svKeepMaybe()}catch(e){} } if(t==="acts") renderActs(); if(t==="together") renderTogether(); if(t==="drop") renderDrop(); if(t==="profile") renderProfile();
   try{pillSync()}catch(e){}
   window.scrollTo(0,0);
 }
@@ -4940,6 +4944,17 @@ function renderActs(){
 }
 { const _pt=planToggle; planToggle=function(){ const r=_pt.apply(this,arguments); try{ if(!document.querySelector('main[data-s="acts"]').hidden){ const c=ACT.code, n=planOf(c).length; const ch=document.querySelector(`#acCities [data-acc="${c}"]`); if(ch){ const d=DATA.find(x=>x.code===c); ch.textContent=d.city+(n?` · ${n}`:""); } const ap=document.getElementById("acPlan"); if(ap){ ap.innerHTML=n?`<button type="button" class="acGo" id="acGo">${n} ${T3("in your plan","nel tuo piano","en tu plan")} · ${T3("Go to booking","Vai alla prenotazione","Ir a reservar")} ›</button>`:""; const g=document.getElementById("acGo"); if(g) g.onclick=()=>{ openSheet(c); setTimeout(()=>{try{wzGo(3)}catch(e){}},900) }; } } }catch(e){} return r }; }
 
+
+/* Saved without a profile: a popup (like quick help) explains the saves live only in this tab */
+let SVK=false;
+function svKeepMaybe(){ if(SVK||(AC.tok&&AC.user)||!S.saved.length) return; SVK=true;
+  setTimeout(()=>{ const sv=document.querySelector('main[data-s="saved"]'); if(!sv||sv.hidden||(AC.tok&&AC.user)) return; const su=$("suOv"); if(su&&!su.hidden) return;
+    const n=S.saved.length, el=document.createElement("div"); el.className="hpOv"; el.innerHTML=`<div class="hpBox svKeep" role="dialog" aria-label="Keep your saved weekends"><div class="alIco" aria-hidden="true">❤️</div><b class="hpT">${L3("Keep your saved weekends","Tieni i tuoi weekend salvati","Guarda tus escapadas")}</b><p>${L3(`Your ${n} saved ${n>1?"weekends live":"weekend lives"} only in this tab. Close it and ${n>1?"they're":"it's"} gone.`,`${n>1?`I tuoi ${n} weekend salvati restano`:"Il tuo weekend salvato resta"} solo in questa scheda. Se la chiudi, ${n>1?"spariscono":"sparisce"}.`,`${n>1?`Tus ${n} escapadas guardadas solo están`:"Tu escapada guardada solo está"} en esta pestaña. Si la cierras, ${n>1?"desaparecen":"desaparece"}.`)}</p><p>${L3("A free profile keeps them on every device. 10 seconds, or one tap with Google.","Un profilo gratis li tiene su ogni dispositivo. 10 secondi, o un tap con Google.","Un perfil gratis las guarda en todos tus dispositivos. 10 segundos, o un toque con Google.")}</p><div class="hpF"><button type="button" class="hpTour">${L3("Not now","Non ora","Ahora no")}</button><button type="button" class="hpOk">${L3("Keep them","Tienili","Guardarlas")}</button></div></div>`;
+    document.body.appendChild(el); const close=()=>el.remove();
+    el.onclick=e=>{ if(e.target===el) close() }; el.querySelector(".hpTour").onclick=()=>{close(); trk("svkeep",{a:"later"})}; el.querySelector(".hpOk").onclick=()=>{close(); trk("svkeep",{a:"yes"}); signupOpen("saved_page")};
+    trk("svkeep",{a:"shown",n});
+  },1400);
+}
 /* quick help (? in the trip bar): explains the screen you're on */
 function helpPop(){
   const map=window.faMapIsOpen&&window.faMapIsOpen();
@@ -5254,26 +5269,50 @@ async function obEnd(how){
   if(body.home&&body.home!==ORI()) try{setOriginAuto(body.home,true)}catch(e){}
   if(how==="done") toast(v.first?L3(`All set, ${v.first} 🎉`,`Tutto pronto, ${v.first} 🎉`,`Todo listo, ${v.first} 🎉`):L3("All set 🎉","Tutto pronto 🎉","Todo listo 🎉"));
 }
-function suHead(){const n=S.saved.length; return `<button class="instX" aria-label="Close">✕</button><div class="alIco" aria-hidden="true">❤️</div>
+const SUC={
+  a:["🏆",()=>L3("Your Top 3 is ready","La tua Top 3 è pronta","Tu Top 3 está lista"),()=>L3("Want it in your inbox? We'll send your 3 weekends with today's prices.","La vuoi via email? Ti mandiamo i tuoi 3 weekend con i prezzi di oggi.","¿La quieres en tu email? Te enviamos tus 3 escapadas con los precios de hoy."),()=>L3("Send my Top 3","Mandami la Top 3","Envíame mi Top 3")],
+  b:["👀",()=>L3("Good taste","Hai buon gusto","Buen gusto"),()=>L3("We'll email your 2 picks + one more we think you'll love.","Ti mandiamo i tuoi 2 preferiti + uno che pensiamo ti piacerà.","Te enviamos tus 2 favoritas + una más que creemos que te encantará."),()=>L3("Send them to me","Mandameli","Envíamelas")],
+  c:["🎯",()=>L3("Picky? Good.","Esigente? Bene.","¿Exigente? Mejor."),()=>L3("Tell us what you're into and we'll email you 3 weekends that fit you better.","Dicci cosa ti piace e ti mandiamo 3 weekend più adatti a te.","Dinos qué te gusta y te enviamos 3 escapadas que te van mejor."),()=>L3("Find my weekends","Trova i miei weekend","Encuentra mis escapadas")],
+  d:["🧭",()=>L3("Not your vibe yet?","Non ancora il tuo stile?","¿Aún no es tu estilo?"),()=>L3("Pick a mood and a budget, we'll email you 3 weekends that fit.","Scegli un mood e un budget, ti mandiamo 3 weekend che fanno per te.","Elige un estilo y un presupuesto, te enviamos 3 escapadas que encajan."),()=>L3("Find my weekends","Trova i miei weekend","Encuentra mis escapadas")]};
+const SUM=[["sea","🏖️","Sea","Mare","Mar"],["food","🍝","Food","Cibo","Comida"],["culture","🏛️","Culture","Cultura","Cultura"],["nightlife","🍸","Nightlife","Vita notturna","Fiesta"],["sun","☀️","Sun","Sole","Sol"],["nature","🌿","Nature","Natura","Naturaleza"]];
+function suExtra(){ const sc=SU.sc; if(sc!=="c"&&sc!=="d") return "";
+  const m=`<div class="suCh" role="group">${SUM.map(x=>`<button type="button" class="chip" data-sm="${x[0]}" aria-pressed="${SU.moods.has(x[0])}">${x[1]} ${L3(x[2],x[3],x[4])}</button>`).join("")}</div>`;
+  const b=sc==="d"?`<div class="suCh" role="group">${[150,300,500].map(v=>`<button type="button" class="chip" data-sb="${v}" aria-pressed="${SU.bud===v}">${L3("up to","fino a","hasta")} €${v}</button>`).join("")}</div>`:"";
+  return m+b }
+function suPicks(){ const ad=Math.max(1,+S.trip.adults||1), skip=new Set(HIST.filter(h=>!h.liked).map(h=>h.code));
+  const hOf=d=>{const sv=S.saved.find(x=>x.code===d.code); return (sv&&d.hotels[sv.j])||hotelFor(d)}, pr=d=>{const h=hOf(d); return h?Math.round(h.price/ad):0};
+  const sv=S.saved.map(x=>DATA.find(d=>d.code===x.code)).filter(d=>d&&d.hotels.length);
+  const out=sv.slice(0,3).map(d=>({code:d.code,price:pr(d)}));
+  if(out.length<3){ const want=SU.moods.size?[...SU.moods]:[...new Set(sv.flatMap(d=>d.tags))];
+    const rest=DATA.filter(d=>d.hotels.length&&!skip.has(d.code)&&!out.some(o=>o.code===d.code)&&(!SU.bud||pr(d)<=SU.bud))
+      .map(d=>({d,s:want.filter(t=>d.tags.includes(t)).length*3+scoreDest(d).s*.2})).sort((a,b)=>b.s-a.s);
+    for(const r of rest){ if(out.length>=3) break; out.push({code:r.d.code,price:pr(r.d)}); } }
+  return out.filter(x=>x.price>0);
+}
+function suHead(){const n=S.saved.length, c=SU.sc&&SUC[SU.sc];
+  if(c) return `<button class="instX" aria-label="Close">✕</button><div class="alIco" aria-hidden="true">${c[0]}</div><h3>${c[1]()}</h3><p class="alSub">${c[2]()}</p>`;
+  return `<button class="instX" aria-label="Close">✕</button><div class="alIco" aria-hidden="true">❤️</div>
   <h3>${L3("Keep your saved weekends","Tieni i tuoi weekend salvati","Guarda tus fines de semana")}</h3>
   <p class="alSub">${n?L3(`You have ${n} saved. Create a free profile so they stay on every device.`,`Ne hai ${n} salvati. Crea un profilo gratis per ritrovarli su ogni dispositivo.`,`Tienes ${n} guardados. Crea un perfil gratis para tenerlos en todos tus dispositivos.`):L3("Create a free profile so your saves stay on every device.","Crea un profilo gratis per ritrovare i salvati su ogni dispositivo.","Crea un perfil gratis para tener tus guardados en todos tus dispositivos.")}</p>`}
 /* the email typed here is kept even if the password step is never finished, with the yes/no to emails (unticked by default) */
-const SU={mk:false};
+const SU={mk:false,sc:null,moods:new Set(),bud:0};
 function suLead(email){ let uid=""; try{uid=localStorage.getItem("fa_uid")||""}catch(x){}
-  fetch("/api/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lead:true,email,mk:SU.mk,l:document.documentElement.lang,o:ORI(),uid,g:CAMP})}).catch(()=>{}) }
+  fetch("/api/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({lead:true,email,mk:SU.mk,l:document.documentElement.lang,o:ORI(),uid,g:CAMP},SU.sc?(()=>{let pk=[];try{pk=suPicks()}catch(e){} return {sc:SU.sc,picks:pk,saved:S.saved.map(x=>x.code).slice(0,10),moods:[...SU.moods],bud:SU.bud}})():{}))}).catch(()=>{}) }
 function suEmail(o,em){
   o.innerHTML=`<div class="instCard alCard suCard notr">${suHead()}
     <div class="gWrap" hidden><div class="gBtn"></div><div class="suOr"><span>${L3("or","oppure","o")}</span></div></div>
-    <form class="acForm" novalidate><input type="email" id="suEmail" placeholder="${L3("Your email","La tua email","Tu email")}" autocomplete="email" inputmode="email" required>
+    <form class="acForm" novalidate>${suExtra()}<input type="email" id="suEmail" placeholder="${L3("Your email","La tua email","Tu email")}" autocomplete="email" inputmode="email" required>
     <label class="suMk"><input type="checkbox" id="suMk"${SU.mk?" checked":""}><span>${L3("Email me weekend deals and reminders (max 2 a week). Unsubscribe anytime.","Mandami offerte weekend e promemoria (max 2 a settimana). Puoi disiscriverti quando vuoi.","Envíame ofertas de escapadas y recordatorios (máx. 2 por semana). Puedes darte de baja cuando quieras.")}</span></label>
-    <button class="btn" type="submit">${L3("Continue","Continua","Continuar")}</button></form>
+    <button class="btn" type="submit">${SU.sc&&SUC[SU.sc]?SUC[SU.sc][3]():L3("Continue","Continua","Continuar")}</button></form>
     <p class="alErr" id="suErr" hidden></p>
     <button class="suLater" type="button">${L3("Not now","Non ora","Ahora no")}</button></div>`;
+  o.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{const k=b.dataset.sm; SU.moods.has(k)?SU.moods.delete(k):SU.moods.add(k); b.setAttribute("aria-pressed",String(SU.moods.has(k)))});
+  o.querySelectorAll("[data-sb]").forEach(b=>b.onclick=()=>{const v=+b.dataset.sb; SU.bud=SU.bud===v?0:v; o.querySelectorAll("[data-sb]").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.sb===SU.bud)))});
   $("suEmail").value=em||"";
   o.querySelector(".instX").onclick=()=>signupClose("x"); o.querySelector(".suLater").onclick=()=>signupClose("later");
   o.querySelector("form").onsubmit=e=>{e.preventDefault(); const v=$("suEmail").value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)){const er=$("suErr");er.textContent=L3("Check your email address.","Controlla l'indirizzo email.","Revisa tu email.");er.hidden=false;return}
-    SU.mk=$("suMk").checked; suLead(v); trk("signup_email",{mk:SU.mk}); suPass(o,v,"register")};
+    SU.mk=$("suMk").checked; suLead(v); trk("signup_email",{mk:SU.mk,sc:SU.sc||""}); if(SU.sc) toast(L3("On its way to your inbox ✉️","Sta arrivando nella tua email ✉️","Va de camino a tu email ✉️")); SU.sent=1; suPass(o,v,"register")};
   $("suMk").onchange=e=>{SU.mk=e.target.checked};
   gisMount(o.querySelector(".gWrap"),()=>{o.hidden=true});
   setTimeout(()=>{try{$("suEmail").focus({preventScroll:true})}catch(e){}},250);
