@@ -177,7 +177,7 @@ const expHandler = async (req, res) => {
   const q = req.query || {}, c = String(q.c || "").toUpperCase(), n = String(q.n || "").slice(0, 60), l = q.l === "it" ? "it" : "en", dbg = [];
   if (!/^[A-Z]{3}$/.test(c) || !n) return res.status(400).json({ error: "bad request" });
   if (!process.env.VIATOR_API_KEY && !(process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY)) return res.status(200).json({ items: [], off: true });
-  const ck = `vx3:${c}:${l}`;
+  const ck = `vx4:${c}:${l}`;
   try {
     if (!q.health) { const hit = await cmd(["GET", ck]).catch(() => null); if (hit) { res.setHeader("cache-control", "public, s-maxage=3600, stale-while-revalidate=86400"); return res.status(200).json(JSON.parse(hit)); } }
     const tqP = tqItems(c, n, l, dbg);
@@ -186,15 +186,25 @@ const expHandler = async (req, res) => {
     if (!dest && !hasVx) { const t = await tqP; res.setHeader("cache-control", t.length ? "public, s-maxage=3600" : "s-maxage=300"); return res.status(200).json({ items: t, ...(q.health ? { dbg } : {}) }); }
     if (!dest) { const t = await tqP; res.setHeader("cache-control", "s-maxage=3600"); return res.status(200).json({ items: t, err: t.length ? undefined : "no destination", ...(q.health ? { dbg } : {}) }); }
     const { env, j } = await vx("/products/search", l, { filtering: { destination: dest }, sorting: { sort: "DEFAULT" }, pagination: { start: 1, count: 10 }, currency: "EUR" }, dbg);
-    const items = ((j && j.products) || []).map((p) => {
+    const mapVx = (p) => {
       const im = (p.images || []).find((x) => x.isCover) || (p.images || [])[0] || {};
       const v = (im.variants || []).filter((x) => x.width >= 300).sort((a, b) => a.width - b.width)[0] || (im.variants || []).slice(-1)[0] || {};
       const rv = p.reviews || {}, pr = p.pricing && p.pricing.summary || {};
       let u = String(p.productUrl || ""); if (u) u += (u.includes("?") ? "&" : "?") + "campaign=fa_vx_" + c;
       return { id: String(p.productCode || ""), t: clip(p.title, 90), img: v.url || "", p: Math.round(pr.fromPrice || 0), r: +rv.combinedAverageRating || 0, n: rv.totalReviews || 0, u };
-    }).filter((x) => x.u && x.img && /^https:\/\//.test(x.u)).slice(0, 8);
+    };
+    const okVx = (x) => x.u && x.img && /^https:\/\//.test(x.u);
+    const items = ((j && j.products) || []).map(mapVx).filter(okVx).slice(0, 8);
+    /* surf: the default top 10 rarely has them, so ask Viator for "surf" in the same destination (day trips to Nazaré, lessons, camps) */
+    try {
+      const f = await vx("/search/freetext", l, { searchTerm: "surf", productFiltering: { destination: dest }, productSorting: { sort: "DEFAULT" }, searchTypes: [{ searchType: "PRODUCTS", pagination: { start: 1, count: 8 } }], currency: "EUR" }, dbg);
+      const fr = (f.j && f.j.products && f.j.products.results) || [];
+      const have = new Set(items.map((x) => x.id)); let added = 0;
+      fr.map(mapVx).filter(okVx).filter((x) => /surf|nazar|kite|wave|onde|paddle/i.test(x.t)).forEach((x) => { if (added < 5 && !have.has(x.id)) { have.add(x.id); items.push(x); added++; } });
+      dbg.push("surf +" + added + " of " + fr.length);
+    } catch (e) { dbg.push("surf err " + String(e.message).slice(0, 60)); }
     const tq = await tqP;
-    const merged = []; for (let i = 0; i < 10 && merged.length < 12; i++) { if (items[i]) merged.push(items[i]); if (tq[i]) merged.push(tq[i]); }
+    const merged = []; for (let i = 0; i < 14 && merged.length < 18; i++) { if (items[i]) merged.push(items[i]); if (tq[i]) merged.push(tq[i]); }
     const out = { items: merged, env, dest, tq: tq.length };
     items.length = 0; merged.forEach((x) => items.push(x));
     if (items.length) await cmd(["SET", ck, JSON.stringify(out), "EX", 86400]).catch(() => {});
