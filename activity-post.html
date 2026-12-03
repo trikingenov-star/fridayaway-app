@@ -53,7 +53,7 @@ $("load").onclick=async()=>{
   const cats=sel(); if(!cats.length) return; $("load").disabled=true; POOL=[]; PICK=[]; $("grid").innerHTML=""; $("make").disabled=true; let done=0;
   const q=CITIES.slice();
   const worker=async()=>{ while(q.length){ const [c,n,it]=q.shift();
-    try{ const r=await fetch(`/api/snapshot?kind=exp&c=${c}&n=${encodeURIComponent(n)}&l=en`); const j=await r.json();
+    try{ const r=await fetch(`/api/snapshot?kind=exp&c=${c}&n=${encodeURIComponent(n)}&l=en&v=7`); const j=await r.json();
       (j.items||[]).filter(x=>x.s!=="tq"&&x.img&&cats.some(k=>k.rx.test(x.t))).forEach(x=>POOL.push({...x,city:it,code:c})); }catch(e){}
     $("st").textContent=`${++done}/${CITIES.length} città · ${POOL.length} attività`; } };
   await Promise.all([1,2,3,4,5,6].map(worker)); $("load").disabled=false;
@@ -63,22 +63,26 @@ $("load").onclick=async()=>{
 };
 function draw(){ $("grid").innerHTML=POOL.map((x,i)=>`<div class="c${PICK.includes(i)?" on":""}" data-i="${i}"><span class="n">${PICK.indexOf(i)+1}</span><img src="${x.img}" loading="lazy" referrerpolicy="no-referrer" alt=""><div><b>${x.t.replace(/</g,"&lt;")}</b>${x.city} · da €${x.p} · ★${(x.r||0).toFixed(1)} (${x.n})</div></div>`).join("");
   document.querySelectorAll(".c").forEach(e=>e.onclick=()=>{const i=+e.dataset.i,k=PICK.indexOf(i); if(k>=0) PICK.splice(k,1); else if(PICK.length<5) PICK.push(i); draw()}); $("make").disabled=!PICK.length; }
-const img=u=>new Promise((res,rej)=>{const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=()=>rej(new Error("img")); i.src=px(u)});
-function cover(cx,im,x,y,w,h){const r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r; cx.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h)}
+const load1=u=>new Promise((res,rej)=>{const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=()=>rej(new Error("img")); i.src=px(u)});
+/* try bigger renditions first (the size token in the path), then the biggest one the API gave, then the list photo; keep the sharpest */
+const cands=x=>{ const base=x.big||x.img, out=[]; const m=base.match(/(\d{3,4})x(\d{3,4})/); if(m){ ["2000x1333","1600x1067","1200x800","1080x720"].forEach(z=>{ if(+z.split("x")[0]>+m[1]) out.push(base.replace(m[0],z)) }) } out.push(base); if(x.img&&x.img!==base) out.push(x.img); return out };
+async function img(x){ for(const u of cands(x)){ try{ const i=await load1(u); i._src=u; return i }catch(e){} } throw new Error("img") }
+function cover(cx,im,x,y,w,h){cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";const r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r; cx.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h)}
 function rr(cx,x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
 function wrap(cx,t,x,y,w,lh,max){const ws=t.split(" "); let l="",n=0; for(const wd of ws){const tt=l?l+" "+wd:wd; if(cx.measureText(tt).width>w&&l){ if(++n>=max){l=l+"…";break} cx.fillText(l,x,y); y+=lh; l=wd } else l=tt } cx.fillText(l,x,y); return y+lh}
 function brand(cx,x,y,col){cx.font="800 40px Inter";cx.fillStyle=col;cx.textBaseline="alphabetic";cx.fillText("Friday",x,y); const w=cx.measureText("Friday").width; cx.fillStyle="#2FD3C6"; cx.fillText("away",x+w,y)}
 const cv=()=>{const c=document.createElement("canvas");c.width=1080;c.height=1350;return c};
 async function make(){
-  await document.fonts.load("800 40px Inter"); await document.fonts.load("600 30px Inter"); OUT=[]; const items=PICK.map(i=>POOL[i]); const ims=await Promise.all(items.map(x=>img(x.big||x.img).catch(()=>img(x.img))));
+  await document.fonts.load("800 40px Inter"); await document.fonts.load("600 30px Inter"); OUT=[]; const items=PICK.map(i=>POOL[i]); const ims=await Promise.all(items.map(x=>img(x))); $("st").textContent="Risoluzione foto: "+ims.map(i=>i.width+"×"+i.height).join(" · ");
   const minP=Math.min(...items.map(x=>x.p||999));
-  { const c=cv(),cx=c.getContext("2d"); cover(cx,ims[0],0,0,1080,1350); const g=cx.createLinearGradient(0,0,0,1350); g.addColorStop(0,"rgba(20,16,60,.55)");g.addColorStop(.25,"rgba(20,16,60,0)");g.addColorStop(.45,"rgba(20,16,60,0)");g.addColorStop(.75,"rgba(28,22,90,.85)");g.addColorStop(1,"rgba(28,22,90,.97)"); cx.fillStyle=g;cx.fillRect(0,0,1080,1350);
+  { const c=cv(),cx=c.getContext("2d"); const bg=cx.createLinearGradient(0,0,0,1350); bg.addColorStop(0,"#2E2680"); bg.addColorStop(1,"#1A1550"); cx.fillStyle=bg; cx.fillRect(0,0,1080,1350);
+    cover(cx,ims[0],0,0,1080,880); const g=cx.createLinearGradient(0,0,0,880); g.addColorStop(0,"rgba(20,16,60,.5)");g.addColorStop(.2,"rgba(20,16,60,0)");g.addColorStop(.62,"rgba(34,28,110,0)");g.addColorStop(1,"#241E75"); cx.fillStyle=g; cx.fillRect(0,0,1080,880);
     brand(cx,80,120,"#fff");
-    cx.font="800 34px Inter"; const tg="DA PROVARE NEL WEEKEND", tw=cx.measureText(tg).width+56; cx.fillStyle="#FF4F8B"; rr(cx,80,640,tw,76,20); cx.fill(); cx.fillStyle="#fff"; cx.fillText(tg,108,692);
-    cx.fillStyle="#fff"; let fs=150; do{ cx.font=`800 ${fs}px Inter`; fs-=6 }while(cx.measureText($("head").value).width>920&&fs>60); wrap(cx,$("head").value,80,860,920,fs*1.02,2);
-    cx.font="500 40px Inter"; cx.fillStyle="#EDEBFF"; cx.fillText(`${items.length} esperienze reali, da €${minP} a persona`,80,1030);
-    cx.fillStyle="#FFE27A"; rr(cx,80,1090,430,120,60); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 64px Inter"; cx.fillText("da €"+minP,126,1172);
-    cx.font="600 28px Inter"; cx.fillStyle="#D9D5FF"; cx.fillText("Scorri →",900,1172); OUT.push(c) }
+    cx.font="800 34px Inter"; const tg="DA PROVARE NEL WEEKEND", tw=cx.measureText(tg).width+56; cx.fillStyle="#FF4F8B"; rr(cx,80,720,tw,76,20); cx.fill(); cx.fillStyle="#fff"; cx.fillText(tg,108,772);
+    cx.fillStyle="#fff"; let fs=130; do{ cx.font=`800 ${fs}px Inter`; fs-=6 }while(cx.measureText($("head").value).width>920&&fs>56); cx.fillText($("head").value,80,950);
+    cx.font="500 38px Inter"; cx.fillStyle="#EDEBFF"; cx.fillText(`${items.length} esperienze reali, da €${minP} a persona`,80,1030);
+    cx.fillStyle="#FFE27A"; rr(cx,80,1100,430,120,60); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 64px Inter"; cx.fillText("da €"+minP,126,1182);
+    cx.font="600 28px Inter"; cx.fillStyle="#D9D5FF"; cx.fillText("Scorri →",900,1182); OUT.push(c) }
   items.forEach((x,i)=>{ const c=cv(),cx=c.getContext("2d"); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
     cx.save(); rr(cx,0,0,1080,800,0); cx.clip(); cover(cx,ims[i],0,0,1080,800); const g=cx.createLinearGradient(0,0,0,300); g.addColorStop(0,"rgba(0,0,0,.4)");g.addColorStop(1,"rgba(0,0,0,0)"); cx.fillStyle=g; cx.fillRect(0,0,1080,300); cx.restore(); brand(cx,80,110,"#fff");
     cx.font="800 30px Inter"; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,80,700,0,0,0); const ct="📍 "+x.city, cw=cx.measureText(ct).width+56; rr(cx,80,716,cw,68,34); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(ct,108,762);
