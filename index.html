@@ -2034,6 +2034,15 @@ html body #learned{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;
 html body #learned::-webkit-scrollbar{display:none}
 html body #learned>*{flex:none}
 #learned .lrnHint{color:var(--muted);font-size:12.5px}
+/* swipe feedback on the card buttons: the trash lid opens and swallows the card, the heart beats and the card flies to the header heart */
+html body #bNope .lid{transform-box:fill-box;transform-origin:100% 100%;transition:transform .16s ease}
+html body #bNope.open .lid{transform:rotate(32deg) translate(1px,-2px)}
+html body #bNope.open,html body #bLike.open{transform:scale(1.12);transition:transform .15s,background .15s,color .15s}
+html body .actions #bNope.open{background:var(--nope)!important;color:#fff!important;border-color:var(--nope)!important}
+html body .actions #bLike.open,html body .actions #bLike.beat{background:#fff!important;color:var(--primary)!important;border:2px solid var(--primary)!important}
+html body #bNope.gulp{animation:gulp .36s ease}
+html body #bLike.beat{animation:pop .42s ease}
+html body #svBtn.pop{animation:pop .45s ease}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -2145,7 +2154,7 @@ html body #learned>*{flex:none}
 
     <div class="actions">
       
-      <button class="act nope" id="bNope" aria-label="Skip"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14"/><path d="M10 11v6M14 11v6"/></svg></span>Skip</button>
+      <button class="act nope" id="bNope" aria-label="Skip"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="lid"><path d="M3 6h18"/><path d="M8 6V4h8v2"/></g><path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14"/><path d="M10 11v6M14 11v6"/></svg></span>Skip</button>
       <button class="act undo" id="bUndo" aria-label="Bring back the last card" title="Back" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Back</button>
       <button class="act like" id="bLike" aria-label="Save">Save<span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span></button>
     </div>
@@ -3498,7 +3507,7 @@ function attachDrag(card){
     dx=dy=0;};
   card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
 }
-function binState(dx){const b=$("bin"); if(!b) return; b.classList.toggle("show",dx<-24); b.classList.toggle("hot",dx<-110);}
+function binState(dx){const n=$("bNope"), l=$("bLike"); if(n&&n.offsetParent){ n.classList.toggle("open",dx<-24); if(l) l.classList.toggle("open",dx>24); return } const b=$("bin"); if(!b) return; b.classList.toggle("show",dx<-24); b.classList.toggle("hot",dx<-110);}
 const RM=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function fling(card,dir){
   if(!card||card.classList.contains("flying")) return;
@@ -3508,23 +3517,25 @@ function fling(card,dir){
   if((S.swipes||0)===2&&!S.together.on&&!(typeof AC!=="undefined"&&AC.tok&&AC.user)){ const n=(S.likes||0)+(dir>0?1:0); SU.sc=n>=3?"a":n===2?"b":n===1?"c":"d"; try{signupMaybe("third_swipe")}catch(e){} }
   card.querySelector(dir>0?".stamp.like":".stamp.nope").style.opacity=1;
   const toSaved=dir>0&&!S.together.on;
-  const target=dir<0?$("bin"):toSaved?document.querySelector('nav [data-tab="saved"]'):null;
+  const nb=$("bNope"), onCard=!!(nb&&nb.offsetParent), sv=$("svBtn");
+  const target=dir<0?(onCard?nb:$("bin")):toSaved?((sv&&sv.offsetParent)?sv:document.querySelector('nav [data-tab="saved"]')):null;
+  if(dir<0&&onCard) nb.classList.add("open"); if(dir>0){const lb=$("bLike"); if(lb){lb.classList.remove("beat");void lb.offsetWidth;lb.classList.add("beat")}}
   if(RM()||!target||!card.animate){
     card.classList.add("anim");card.style.transform=`translate(${dir*560}px,-30px) rotate(${dir*28}deg)`;card.style.opacity="0";
     binState(0); setTimeout(()=>decide(code,dir>0),260); return;
   }
-  const bin=$("bin"); if(dir<0){bin.classList.add("show","hot");}
+  const bin=$("bin"); if(dir<0&&!onCard){bin.classList.add("show","hot");}
   const base=$("deck").getBoundingClientRect(), tr=target.getBoundingClientRect();
   const tx=(tr.left+tr.width/2)-(base.left+base.width/2), ty=(tr.top+tr.height/2)-(base.top+base.height/2);
   const cur=card.style.transform||"none";
   card.classList.add("flying"); card.classList.remove("anim"); const dw=$("deck"); dw.classList.add("flyup"); setTimeout(()=>dw.classList.remove("flyup"),700);
   const mid=dir<0?`translate(${tx*0.55}px,${ty*0.55-60}px) scale(.45) rotate(-18deg)`:`translate(${tx*0.5}px,${ty*0.5-50}px) scale(.42) rotate(10deg)`;
   const end=dir<0?`translate(${tx}px,${ty}px) scale(.04) rotate(-40deg)`:`translate(${tx}px,${ty}px) scale(.06) rotate(0deg)`;
-  const a=card.animate([{transform:cur,opacity:1},{transform:mid,opacity:dir<0?.95:.7,offset:.55},{transform:end,opacity:dir<0?.6:.3}],{duration:dir<0?520:600,easing:"cubic-bezier(.45,.05,.4,1)",fill:"forwards"});
+  const a=card.animate([{transform:cur,opacity:1},{transform:mid,opacity:dir<0?.95:.7,offset:.55},{transform:end,opacity:dir<0?.6:.3}],{duration:dir<0?380:520,easing:"cubic-bezier(.45,.05,.4,1)",fill:"forwards"});
   a.onfinish=()=>{
     card.style.visibility="hidden";
-    if(dir<0){bin.classList.remove("hot");bin.classList.add("gulp");setTimeout(()=>{bin.classList.remove("gulp","show")},420);}
-    else{const t=document.querySelector('nav [data-tab="saved"]');t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop");setTimeout(()=>t.classList.remove("pop"),520);}
+    if(dir<0){ if(onCard){ nb.classList.add("gulp"); setTimeout(()=>nb.classList.remove("gulp","open"),380) } else { bin.classList.remove("hot");bin.classList.add("gulp");setTimeout(()=>{bin.classList.remove("gulp","show")},420);} }
+    else{const t=target; if(t){t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop");setTimeout(()=>t.classList.remove("pop"),520);} const lb=$("bLike"); if(lb) lb.classList.remove("open");}
     decide(code,dir>0);
   };
 }
