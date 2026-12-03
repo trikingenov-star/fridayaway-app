@@ -78,7 +78,7 @@ module.exports = async (req, res) => {
       if (action === "register") {
         if (u) return res.status(409).json({ error: "exists" });
         const salt = crypto.randomBytes(16).toString("hex");
-        u = { email, salt, hash: await scrypt(pw, salt), at: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40), lang: langOf(b.l), mk: !!b.mk, mkAt: b.mk ? Date.now() : 0 };
+        u = { email, salt, hash: await scrypt(pw, salt), at: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40), lang: langOf(b.l), mk: !!b.mk, mkAt: b.mk ? Date.now() : 0 , first: cleanName(b.first || ""), last: cleanName(b.last || "") };
         const ok = await cmd(["SET", "acct:" + email, JSON.stringify(u), "NX"]);
         if (!ok) return res.status(409).json({ error: "exists" });
         await cmd(["SADD", "accts", email]);
