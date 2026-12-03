@@ -225,10 +225,11 @@ const expHandler = async (req, res) => {
 /* GET /api/snapshot?kind=img&u=<url>   same-origin copy of a photo (Unsplash or hotel images only),
    so /post.html can draw it on a canvas and export PNG slides. */
 const IMG_HOSTS = new Set(["images.unsplash.com", "hotels.staticroot.com"]);
+const imgOk = (h) => IMG_HOSTS.has(h) || /(^|\.)tacdn\.com$|(^|\.)tripadvisor\.com$|(^|\.)viator\.com$/.test(h);
 const imgHandler = async (req, res) => {
   let u;
   try { u = new URL(String(req.query.u || "")); } catch (e) { return res.status(400).end("bad url"); }
-  if (u.protocol !== "https:" || !IMG_HOSTS.has(u.hostname)) return res.status(400).end("host not allowed");
+  if (u.protocol !== "https:" || !imgOk(u.hostname)) return res.status(400).end("host not allowed");
   try {
     const r = await fetch(u.href, { headers: { "user-agent": "fridayaway/1.0" } });
     const ct = r.headers.get("content-type") || "";

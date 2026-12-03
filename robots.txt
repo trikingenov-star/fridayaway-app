@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /stats.html
+Disallow: /activity-post.html
 
 Sitemap: https://fridayaway.vercel.app/sitemap.xml

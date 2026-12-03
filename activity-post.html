@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Fridayaway · post attività</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--ink:#26233A;--violet:#6D5DE6;--pink:#FF4F8B;--mist:#F6F5FB;--mute:#706C86;--line:#ECE9F4}
+*{box-sizing:border-box;margin:0}
+body{background:var(--mist);font-family:Inter,system-ui,sans-serif;color:var(--ink);padding:20px 16px 80px}
+.ui{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:22px;font-weight:800}p,.mute{color:var(--mute);font-size:14px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.chips input{accent-color:var(--violet)}
+.btn{height:48px;border:0;border-radius:14px;background:var(--violet);color:#fff;font:700 15px Inter,sans-serif;cursor:pointer;padding:0 18px}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn[disabled]{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.c{background:#fff;border:2px solid transparent;border-radius:14px;overflow:hidden;cursor:pointer;position:relative}
+.c.on{border-color:var(--violet)}.c img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#ddd}
+.c div{padding:8px 10px;font-size:12.5px;line-height:1.3}.c b{display:block;font-size:13px}
+.c .n{position:absolute;top:8px;left:8px;background:var(--violet);color:#fff;border-radius:50%;width:26px;height:26px;display:none;place-items:center;font-weight:800;font-size:13px}
+.c.on .n{display:grid}
+.prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.prev img{width:100%;border-radius:12px;box-shadow:0 4px 18px rgba(38,35,58,.15)}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:14px Inter,sans-serif}
+textarea{min-height:170px}
+</style>
+</head>
+<body>
+<div class="ui">
+  <h1>Post attività</h1>
+  <p>Scegli la categoria, carico le attività reali dell'app (foto originali), ne scegli fino a 5 in ordine e scarichi le slide 1080×1350.</p>
+  <div class="chips" id="cats"></div>
+  <input type="text" id="head" value="Quad & avventura" aria-label="Titolo copertina">
+  <div class="row"><button class="btn" id="load">Cerca attività</button> <span class="mute" id="st"></span></div>
+  <div class="grid" id="grid"></div>
+  <div class="row"><button class="btn" id="make" disabled>Crea slide</button></div>
+  <div class="prev" id="prev"></div>
+  <button class="btn alt" id="dl" hidden>Scarica tutte (PNG)</button>
+  <textarea id="cap" hidden></textarea>
+</div>
+<script>
+const CITIES=[["LIS","Lisbon","Lisbona"],["OPO","Porto","Porto"],["BCN","Barcelona","Barcellona"],["MAD","Madrid","Madrid"],["VLC","Valencia","Valencia"],["AGP","Malaga","Malaga"],["PMI","Palma de Mallorca","Maiorca"],["IBZ","Ibiza","Ibiza"],["TFS","Tenerife","Tenerife"],["LPA","Gran Canaria","Gran Canaria"],["ACE","Lanzarote","Lanzarote"],["FAO","Faro","Algarve"],["ATH","Athens","Atene"],["SKG","Thessaloniki","Salonicco"],["HER","Heraklion","Creta"],["RHO","Rhodes","Rodi"],["CFU","Corfu","Corfù"],["JTR","Santorini","Santorini"],["DBV","Dubrovnik","Dubrovnik"],["SPU","Split","Spalato"],["MLA","Malta","Malta"],["NAP","Naples","Napoli"],["PMO","Palermo","Palermo"],["CTA","Catania","Catania"],["CAG","Cagliari","Cagliari"],["BRI","Bari","Bari"],["AYT","Antalya","Antalya"],["ADB","Izmir","Smirne"],["IST","Istanbul","Istanbul"],["OTP","Bucharest","Bucarest"],["SOF","Sofia","Sofia"],["BUD","Budapest","Budapest"],["PRG","Prague","Praga"],["VIE","Vienna","Vienna"],["KRK","Krakow","Cracovia"],["TIA","Tirana","Tirana"],["MRS","Marseille","Marsiglia"],["NCE","Nice","Nizza"],["ALC","Alicante","Alicante"],["SVQ","Seville","Siviglia"],["RAK","Marrakech","Marrakech"],["CMN","Casablanca","Casablanca"],["TUN","Tunis","Tunisi"],["SSH","Sharm El Sheikh","Sharm"],["DXB","Dubai","Dubai"],["FUE","Fuerteventura","Fuerteventura"]];
+const CATS=[{k:"quad",l:"Quad & buggy",rx:/quad|\batv\b|buggy/i,on:1,h:"Quad & avventura"},{k:"bike",l:"Bici & e-bike",rx:/\bbike|biking|cycling|e-?bike|bicicl|\bbici\b/i,on:1,h:"Bici & avventura"},{k:"surf",l:"Surf",rx:/surf|kite|nazar/i,h:"Surf"},{k:"sky",l:"Paracadutismo",rx:/skydiv|paraglid|paramotor|parachut/i,h:"Brividi in quota"},{k:"jet",l:"Jet ski",rx:/jet ?ski/i,h:"Jet ski"},{k:"boat",l:"Barca & delfini",rx:/dolphin|whale|catamaran|sail/i,h:"In barca"},{k:"balloon",l:"Mongolfiera",rx:/balloon/i,h:"In mongolfiera"}];
+const $=id=>document.getElementById(id), px=u=>"/api/snapshot?kind=img&u="+encodeURIComponent(u);
+let POOL=[], PICK=[], OUT=[];
+$("cats").innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${c.k}" ${c.on?"checked":""}>${c.l}</label>`).join("");
+const sel=()=>CATS.filter(c=>document.querySelector(`#cats input[value=${c.k}]`).checked);
+document.getElementById("cats").onchange=()=>{const s=sel(); if(s.length) $("head").value=s.length>1?s.map(c=>c.l.split(" ")[0]).join(" & ")+" & avventura":s[0].h};
+$("load").onclick=async()=>{
+  const cats=sel(); if(!cats.length) return; $("load").disabled=true; POOL=[]; PICK=[]; $("grid").innerHTML=""; $("make").disabled=true; let done=0;
+  const q=CITIES.slice();
+  const worker=async()=>{ while(q.length){ const [c,n,it]=q.shift();
+    try{ const r=await fetch(`/api/snapshot?kind=exp&c=${c}&n=${encodeURIComponent(n)}&l=en`); const j=await r.json();
+      (j.items||[]).filter(x=>x.s!=="tq"&&x.img&&cats.some(k=>k.rx.test(x.t))).forEach(x=>POOL.push({...x,city:it,code:c})); }catch(e){}
+    $("st").textContent=`${++done}/${CITIES.length} città · ${POOL.length} attività`; } };
+  await Promise.all([1,2,3,4,5,6].map(worker)); $("load").disabled=false;
+  POOL.sort((a,b)=>(b.r*Math.log(1+b.n))-(a.r*Math.log(1+a.n)));
+  $("st").textContent=POOL.length?`${POOL.length} attività trovate. Tocca per scegliere (la prima è la copertina).`:"Nessuna attività trovata per questa categoria.";
+  draw();
+};
+function draw(){ $("grid").innerHTML=POOL.map((x,i)=>`<div class="c${PICK.includes(i)?" on":""}" data-i="${i}"><span class="n">${PICK.indexOf(i)+1}</span><img src="${x.img}" loading="lazy" referrerpolicy="no-referrer" alt=""><div><b>${x.t.replace(/</g,"&lt;")}</b>${x.city} · da €${x.p} · ★${(x.r||0).toFixed(1)} (${x.n})</div></div>`).join("");
+  document.querySelectorAll(".c").forEach(e=>e.onclick=()=>{const i=+e.dataset.i,k=PICK.indexOf(i); if(k>=0) PICK.splice(k,1); else if(PICK.length<5) PICK.push(i); draw()}); $("make").disabled=!PICK.length; }
+const img=u=>new Promise((res,rej)=>{const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=()=>rej(new Error("img")); i.src=px(u)});
+function cover(cx,im,x,y,w,h){const r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r; cx.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h)}
+function rr(cx,x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
+function wrap(cx,t,x,y,w,lh,max){const ws=t.split(" "); let l="",n=0; for(const wd of ws){const tt=l?l+" "+wd:wd; if(cx.measureText(tt).width>w&&l){ if(++n>=max){l=l+"…";break} cx.fillText(l,x,y); y+=lh; l=wd } else l=tt } cx.fillText(l,x,y); return y+lh}
+function brand(cx,x,y,col){cx.font="800 40px Inter";cx.fillStyle=col;cx.textBaseline="alphabetic";cx.fillText("Friday",x,y); const w=cx.measureText("Friday").width; cx.fillStyle="#2FD3C6"; cx.fillText("away",x+w,y)}
+const cv=()=>{const c=document.createElement("canvas");c.width=1080;c.height=1350;return c};
+async function make(){
+  await document.fonts.load("800 40px Inter"); await document.fonts.load("600 30px Inter"); OUT=[]; const items=PICK.map(i=>POOL[i]); const ims=await Promise.all(items.map(x=>img(x.img)));
+  const minP=Math.min(...items.map(x=>x.p||999));
+  { const c=cv(),cx=c.getContext("2d"); cover(cx,ims[0],0,0,1080,1350); const g=cx.createLinearGradient(0,0,0,1350); g.addColorStop(0,"rgba(20,16,60,.55)");g.addColorStop(.25,"rgba(20,16,60,0)");g.addColorStop(.45,"rgba(20,16,60,0)");g.addColorStop(.75,"rgba(28,22,90,.85)");g.addColorStop(1,"rgba(28,22,90,.97)"); cx.fillStyle=g;cx.fillRect(0,0,1080,1350);
+    brand(cx,80,120,"#fff");
+    cx.font="800 34px Inter"; const tg="DA PROVARE NEL WEEKEND", tw=cx.measureText(tg).width+56; cx.fillStyle="#FF4F8B"; rr(cx,80,640,tw,76,20); cx.fill(); cx.fillStyle="#fff"; cx.fillText(tg,108,692);
+    cx.fillStyle="#fff"; let fs=150; do{ cx.font=`800 ${fs}px Inter`; fs-=6 }while(cx.measureText($("head").value).width>920&&fs>60); wrap(cx,$("head").value,80,860,920,fs*1.02,2);
+    cx.font="500 40px Inter"; cx.fillStyle="#EDEBFF"; cx.fillText(`${items.length} esperienze reali, da €${minP} a persona`,80,1030);
+    cx.fillStyle="#FFE27A"; rr(cx,80,1090,430,120,60); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 64px Inter"; cx.fillText("da €"+minP,126,1172);
+    cx.font="600 28px Inter"; cx.fillStyle="#D9D5FF"; cx.fillText("Scorri →",900,1172); OUT.push(c) }
+  items.forEach((x,i)=>{ const c=cv(),cx=c.getContext("2d"); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
+    cx.save(); rr(cx,0,0,1080,800,0); cx.clip(); cover(cx,ims[i],0,0,1080,800); const g=cx.createLinearGradient(0,0,0,300); g.addColorStop(0,"rgba(0,0,0,.4)");g.addColorStop(1,"rgba(0,0,0,0)"); cx.fillStyle=g; cx.fillRect(0,0,1080,300); cx.restore(); brand(cx,80,110,"#fff");
+    cx.font="800 30px Inter"; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,80,700,0,0,0); const ct="📍 "+x.city, cw=cx.measureText(ct).width+56; rr(cx,80,716,cw,68,34); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(ct,108,762);
+    cx.fillStyle="#26233A"; cx.font="800 56px Inter"; let y=wrap(cx,x.t,80,890,920,66,3);
+    if(x.r){cx.font="700 34px Inter"; cx.fillStyle="#E9A400"; cx.fillText("★ "+x.r.toFixed(1),80,y+22); const sw=cx.measureText("★ "+x.r.toFixed(1)).width; cx.fillStyle="#706C86"; cx.font="500 32px Inter"; cx.fillText(`(${x.n.toLocaleString("it-IT")} recensioni)`,80+sw+14,y+22)}
+    cx.fillStyle="#FFE27A"; rr(cx,80,1130,520,130,65); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 70px Inter"; cx.fillText("€"+x.p,126,1222); cx.font="600 30px Inter"; const pw=cx.measureText("€"+x.p).width; cx.font="800 70px Inter"; const w2=cx.measureText("€"+x.p).width; cx.font="600 30px Inter"; cx.fillText("a persona",126+w2+18,1220);
+    cx.fillStyle="#6D5DE6"; cx.font="700 28px Inter"; cx.fillText(`${i+1}/${items.length}`,960,1222); OUT.push(c) });
+  { const c=cv(),cx=c.getContext("2d"); const g=cx.createLinearGradient(0,0,1080,1350); g.addColorStop(0,"#2E2680");g.addColorStop(1,"#6D5DE6"); cx.fillStyle=g; cx.fillRect(0,0,1080,1350); brand(cx,80,120,"#fff");
+    cx.fillStyle="#fff"; cx.font="800 110px Inter"; wrap(cx,"Trovale tutte nell'app",80,520,920,124,3); cx.font="500 42px Inter"; cx.fillStyle="#EDEBFF"; wrap(cx,"Volo + hotel + attività per il tuo weekend, con prezzi reali.",80,900,900,58,3);
+    cx.fillStyle="#FFE27A"; rr(cx,80,1080,640,120,60); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 54px Inter"; cx.fillText("fridayaway.app",126,1160); OUT.push(c) }
+  $("prev").innerHTML=""; OUT.forEach(c=>{const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}); $("dl").hidden=false; $("cap").hidden=false;
+  $("cap").value=`${$("head").value} ✨\n\n${items.map(x=>`📍 ${x.city} · da €${x.p} a persona`).join("\n")}\n\nTrovi tutte queste attività nell'app, insieme a volo + hotel per il weekend. Link in bio.\n\nFoto: Viator\n\n#weekend #viaggi #avventura #quad #fridayaway`;
+}
+$("make").onclick=async()=>{ $("make").disabled=true; $("make").textContent="Creo…"; try{await make()}catch(e){alert("Errore foto: "+e.message)} $("make").disabled=false; $("make").textContent="Crea slide" };
+$("dl").onclick=()=>OUT.forEach((c,i)=>{const a=document.createElement("a"); a.download=`attivita-${i+1}.png`; a.href=c.toDataURL("image/png"); setTimeout(()=>a.click(),i*400)});
+</script>
+</body>
+</html>
