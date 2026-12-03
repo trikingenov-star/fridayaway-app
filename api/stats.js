@@ -67,6 +67,37 @@ module.exports = async (req, res) => {
       if (e.t === "install") out.installs++;
     });
   });
+  /* user path: the first actions of each session (technical/automatic events left out, repeated taps on the same thing count once) */
+  const SKIP = new Set(["time", "ready", "open", "deal_shown", "vx_shown", "promo_shown", "ob_shown", "signup_shown", "alert_shown", "install_popup", "events_open", "plan_remove", "lang", "theme", "undo", "map_from", "map_on", "sight_open", "hotel_section", "price_fix", "price_diff", "bp_swipe", "bp_more", "install_close", "signup_close", "alert_close", "tutorial_open", "help_open", "sheet_close"]);
+  const TABN = { discover: "Discover tab", acts: "Activities tab", together: "Together tab", saved: "Saved tab", profile: "Profile tab", drop: "Drop tab", case: "Case tab" };
+  const lab = (e) => { const d = e.d || {}; switch (e.t) {
+    case "swipe": return d.like ? "Saved a destination (swipe)" : "Skipped a destination (swipe)";
+    case "search": return "Ran a search"; case "sheet": return "Opened a destination"; case "book": return "Pressed Book"; case "checkout": return "Opened checkout";
+    case "tab": return TABN[d.t] || ("Tab " + d.t);
+    case "hdr": return /^sv|sav|heart|preferiti/i.test(d.b) ? "Header: Saved" : /^t3|top/i.test(d.b) ? "Header: Top 3" : "Header: " + d.b;
+    case "pill_open": return "Opened a filter (" + (d.m || "?") + ")"; case "budget_chip": return "Picked a budget"; case "vibe_chip": return "Picked a vibe";
+    case "plan_add": return "Added an activity to the plan"; case "plan_tap": return "Tapped an activity"; case "vx_click": case "exp_click": return "Opened an activity link"; case "act_search": return "Searched activities";
+    case "map_open": case "map_pin": case "map_save": case "map_search": return "Used the map"; case "reveal": return "Revealed the intro"; case "intro_skip": return "Skipped the intro";
+    case "ob_step": case "ob_end": case "ob_skip": return "Onboarding"; case "su_name": case "su_mood": return "Sign-up questions"; case "together_start": return "Started Together";
+    case "profile_open": case "profile_edit": case "profile_tag": case "profile_photo": case "account": return "Profile"; case "alert_signup": return "Signed up for the alert"; case "fly_filter": return "Max flight time"; case "install_click": case "install": case "install_choice": return "Install";
+    default: return e.t; } };
+  const stepAgg = [0, 1, 2, 3, 4].map(() => ({ n: 0, acts: {}, t: 0 })); out.paths = { steps: [], first: {}, sessionsWithAction: 0 };
+  sessions.forEach((s) => {
+    const evs = s.ev.filter((e) => e.ts).sort((x, y) => x.ts - y.ts); if (!evs.length) return; const t0 = evs[0].ts;
+    const seq = []; evs.forEach((e) => { if (SKIP.has(e.t)) return; const l = lab(e); if (seq.length && seq[seq.length - 1].l === l) return; seq.push({ l, sec: Math.round((e.ts - t0) / 1000) }); });
+    if (!seq.length) return; out.paths.sessionsWithAction++; inc(out.paths.first, seq[0].l);
+    seq.slice(0, 5).forEach((x, i) => { const g = stepAgg[i]; g.n++; inc(g.acts, x.l); g.t += Math.min(x.sec, 1800); });
+  });
+  out.paths.steps = stepAgg.map((g) => ({ n: g.n, avgSec: g.n ? Math.round(g.t / g.n) : 0, top: Object.entries(g.acts).sort((x, y) => y[1] - x[1]).slice(0, 3) }));
+  /* activities: what people add to their plan, by title and by kind (kind guessed from the title) */
+  const KIND = [["Food & wine", /wine|vino|tapas|food|cook|taste|tasting|degust|brew|beer|cheese|olive|market|pizza|gastr|chocolate|gelato/i], ["Water & beach", /boat|sail|kayak|snorkel|dive|diving|surf|swim|beach|cruise|jet|paddle|catamaran|dolphin|whale|rafting|barca|vela/i], ["Museums & tickets", /museum|museo|gallery|ticket|skip the line|entry|admission|palace|castle|cathedral|tower|alhambra|sagrada|colosseum|vatican|louvre|tour of the|basilica|abbey/i], ["Outdoor & adventure", /hike|trek|climb|bike|cycle|e-bike|quad|buggy|zip|canyon|volcano|safari|horse|ski|snow|cave|park|trail|via ferrata|camel/i], ["Tours & city", /tour|walking|guided|city|old town|bus|tuk|segway|free walk|day trip|excursion|transfer/i], ["Wellness & shows", /spa|thermal|bath|hammam|massage|show|concert|flamenco|opera|theatre|theater|cabaret|ballet|yoga/i]];
+  out.activities = { added: 0, kinds: {}, top: {}, searches: {}, clicksByCity: {} };
+  sessions.forEach((s) => s.ev.forEach((e) => { const d = e.d || {};
+    if (e.t === "plan_add" && d.k === "act") { out.activities.added++; const t = String(d.a || "").trim(); if (t) { inc(out.activities.top, t); const k = (KIND.find((x) => x[1].test(t)) || ["Other"])[0]; inc(out.activities.kinds, k); } else inc(out.activities.kinds, "Other"); }
+    if (e.t === "act_search" && d.q) inc(out.activities.searches, String(d.q).toLowerCase().slice(0, 30));
+    if ((e.t === "vx_click" || e.t === "exp_click") && d.c) inc(out.activities.clicksByCity, d.c);
+  }));
+  { const pr = (o, n) => Object.fromEntries(Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, n)); out.activities.top = pr(out.activities.top, 8); out.activities.searches = pr(out.activities.searches, 8); out.activities.clicksByCity = pr(out.activities.clicksByCity, 8); }
   /* time spent: active seconds reported by the app ("time" events); older sessions fall back to first→last event */
   const durs = sessions.map((s) => {
     const t = s.ev.filter((e) => e.t === "time").map((e) => (e.d && e.d.s) || 0);
@@ -80,6 +111,7 @@ module.exports = async (req, res) => {
   const buckets = { "< 30 s": 0, "30 s – 2 min": 0, "2 – 5 min": 0, "5 – 15 min": 0, "> 15 min": 0 };
   sv.forEach((x) => buckets[x < 30 ? "< 30 s" : x < 120 ? "30 s – 2 min" : x < 300 ? "2 – 5 min" : x < 900 ? "5 – 15 min" : "> 15 min"]++);
   out.time = { avgPerSession: avg(sv), medianPerSession: sv.length ? sv[Math.floor(sv.length / 2)] : 0, avgPerUser: avg(uv), users: uv.length, measured: durs.filter((d) => d.measured).length, buckets };
+  { const dt = {}; sessions.forEach((x, i) => { const k = local(x.first); (dt[k] = dt[k] || []).push(durs[i].sec); }); out.dayTime = Object.fromEntries(Object.entries(dt).map(([k, v]) => [k, avg(v)])); }
   out.swipesPerSession = sessions.length ? Math.round((swipeTotal / sessions.length) * 10) / 10 : 0;
   if (req.query && req.query.detail === "1") out.list = sessions.map((s, i) => ({ sid: s.sid, uid: s.uid, dev: s.dev, os: s.os, country: s.country, first: new Date(s.first).toISOString(), n: s.ev.length, types: [...new Set(s.ev.map((e) => e.t))].join(","), span: Math.round((Math.max(...s.ev.map((e) => e.ts)) - Math.min(...s.ev.map((e) => e.ts))) / 1000) }));
   Object.values(out.sourceFunnel).forEach((x) => { x.avgTime = x.visits ? Math.round(x.time / x.visits) : 0; delete x.time; });

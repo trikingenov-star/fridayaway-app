@@ -19,6 +19,12 @@ h1{font-size:24px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px;color:var(--m
 table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13.5px}.bar i{height:12px;border-radius:6px;background:var(--primary);display:block;min-width:2px}.bar .l{width:150px;flex:none}.bar .v{font-variant-numeric:tabular-nums;color:var(--muted)}
+.fn{margin:8px 0}.fl{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.fv{color:var(--muted);font-variant-numeric:tabular-nums}.fv b{color:var(--ink)}.fv small{font-size:11.5px}.ft{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}.ft i{display:block;height:100%;background:var(--primary);border-radius:6px}
+.path .st{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.path .st:last-child{border:0}.sn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}.sb{flex:1;min-width:0}.sm b{display:block;font-size:14.5px}.sm span{font-size:12.5px;color:var(--muted)}.sx{margin-top:5px;display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:11.5px;background:var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}.stt{flex:none;font-size:12px;color:var(--muted);padding-top:3px;font-variant-numeric:tabular-nums}
+.src{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.src .rk{flex:none;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center}.sbd{flex:1;min-width:0}.sbd b{font-size:14px;overflow-wrap:anywhere}.sv{flex:none;text-align:right;min-width:62px}.sv b{display:block;font-size:15px}.sv small{font-size:11px;color:var(--muted)}
+details.more{margin-top:10px}details.more summary{cursor:pointer;display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--primary);list-style:none}details.more summary::-webkit-details-marker{display:none}details.more[open] summary{background:var(--primary);color:#fff;border-color:var(--primary)}details.more h3{margin:12px 0 4px}
+h3{font-size:12.5px;margin:0 0 6px;color:var(--muted);font-weight:700}.muted{font-weight:500;font-size:11.5px}.card.wide{grid-column:1/-1}.td{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:700px){.td{grid-template-columns:1fr}}
+.bar .l{max-width:40%}.bar .v{white-space:nowrap;font-size:12.5px}
 .err{background:#FFE4EA;color:#A43A55;padding:12px;border-radius:12px}
 .empty{color:var(--muted)}
 .filt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
@@ -83,6 +89,44 @@ xdevPaint();
 document.getElementById("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(b){P=b.dataset.p;load()}});
 $("day").addEventListener("change",e=>{if(e.target.value){P=e.target.value;load()}});
 document.addEventListener("click",e=>{const b=e.target.closest(".bar.click");if(b&&b.dataset.day){P=b.dataset.day;load();scrollTo({top:0,behavior:"smooth"})}});
+
+/* ---- dashboard sections ---- */
+const sdur=s=>s<=0?"–":dur(s);
+const rowsT=(rows,head)=>`<table><tr>${head.map((h,i)=>`<th${i?' class="n"':""}>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="n"':""}>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const more=(html,label="Details")=>`<details class="more"><summary>${label}</summary>${html}</details>`;
+function funnelCard(f){const steps=[["Opened the app",f.opened],["Ran a search",f.searched],["Swiped at least once",f.swiped],["Opened a destination",f.openedDetails],["Pressed Book",f.pressedBook],["Opened lastminute checkout",f.openedCheckout]];
+  return `<div class="card"><h2>Funnel (sessions)</h2>${steps.map(([l,v],i)=>{const w=f.opened?Math.max(v/f.opened*100,v?2:0):0,prev=i?steps[i-1][1]:0;
+    return `<div class="fn"><div class="fl"><span>${l}</span><span class="fv"><b>${v}</b> · ${pct(v,f.opened)}${i&&prev?` <small>(${pct(v,prev)} of previous)</small>`:""}</span></div><div class="ft"><i style="width:${w}%;opacity:${(1-i*.12).toFixed(2)}"></i></div></div>`}).join("")}</div>`}
+function pathCard(j){const P=j.paths;if(!P||!P.sessionsWithAction)return `<div class="card"><h2>Average user path</h2><p class="empty">Not enough data yet</p></div>`;
+  const first=Object.entries(P.first).sort((a,b)=>b[1]-a[1]);
+  const steps=P.steps.map((s,i)=>s.n?`<div class="st"><div class="sn">${i+1}</div><div class="sb"><div class="sm"><b>${esc(s.top[0][0])}</b><span>${pct(s.top[0][1],s.n)} of the ${s.n} sessions that reached this step</span></div>
+    <div class="sx">${s.top.slice(1).map(([a,n])=>`<span class="chip">${esc(a)} ${pct(n,s.n)}</span>`).join("")}</div></div><div class="stt">${i===0?"start":"after "+sdur(s.avgSec)}</div></div>`:"").join("");
+  return `<div class="card"><h2>Average user path · first 5 actions</h2><div class="path">${steps}</div>
+    <p class="empty" style="font-size:12px;margin:8px 0 0">The most common action at each step, with the runners-up; the time on the right is how long after opening the app people get there. Taps repeated on the same thing count once; automatic events are left out.</p>
+    ${more(`<h2 style="margin-top:10px">First thing people do</h2>${rowsT(first.slice(0,12).map(([a,n])=>[esc(a),n,pct(n,P.sessionsWithAction)]),["Action","Sessions","Share"])}`,"First tap in detail")}</div>`}
+function sourcesCard(j){const rows=Object.entries(j.sourceFunnel||{}).map(([k,v])=>({k,...v}));if(!rows.length)return `<div class="card"><h2>Where visitors come from</h2><p class="empty">No data yet</p></div>`;
+  const tv=rows.reduce((t,x)=>t+x.visits,0)||1,mt=Math.max(...rows.map(x=>x.avgTime||0),1);
+  rows.forEach(x=>x.score=(x.visits/tv)*0.6+((x.avgTime||0)/mt)*0.4); rows.sort((a,b)=>b.score-a.score);
+  const card=(x,i)=>`<div class="src"><div class="rk">${i+1}</div><div class="sbd"><b>${esc(x.k)}</b><div class="ft"><i style="width:${Math.round(x.visits/tv*100)}%"></i></div></div><div class="sv"><b>${pct(x.visits,tv)}</b><small>${x.visits} visits</small></div><div class="sv"><b>${x.avgTime?dur(x.avgTime):"–"}</b><small>avg time</small></div></div>`;
+  return `<div class="card"><h2>Where visitors come from · top 3</h2>${rows.slice(0,3).map(card).join("")}
+    <p class="empty" style="font-size:12px;margin:8px 0 0">Ranked by share of visitors (60%) and time spent (40%).</p>
+    ${more(rowsT(rows.map(x=>[esc(x.k),x.visits,pct(x.visits,tv),x.swiped,x.avgTime?dur(x.avgTime):"–"]),["Source (link ?g=…)","Visits","Share","Swiped","Avg time"]),"Details · all sources")}</div>`}
+function destCard(cities){const c=cities.map(x=>({...x,w:x.saved+x.details*2+x.book*3+x.checkout*5}));c.sort((a,b)=>b.w-a.w);
+  if(!c.length)return `<div class="card"><h2>Destinations</h2><p class="empty">No swipes yet</p></div>`;
+  const mx=Math.max(...c.map(x=>x.w),1),row=x=>`<div class="bar"><span class="l">${esc(x.c)}</span><i style="width:${Math.max(x.w/mx*100,2)}%"></i><span class="v">${x.w} pts · ♥${x.saved} 👁${x.details} 🛒${x.book+x.checkout}</span></div>`;
+  const low=c.length>8?c.slice(-3).reverse():[];
+  return `<div class="card"><h2>Destinations · top 5</h2>${c.slice(0,5).map(row).join("")}
+    ${low.length?`<h2 style="margin-top:14px">Lowest 3</h2>${low.map(row).join("")}`:""}
+    <p class="empty" style="font-size:12px;margin:8px 0 0">Weight grows with depth: saved ×1, opened ×2, Book ×3, checkout ×5. ♥ saved · 👁 opened · 🛒 book/checkout.</p>
+    ${more(rowsT(c.slice(0,60).map(x=>[esc(x.c),x.saved,x.skipped,pct(x.saved,x.saved+x.skipped),x.details,x.book,x.checkout,x.w]),["City","Saved","Skipped","Save rate","Opened","Book","Checkout","Points"]),"Details · all cities")}</div>`}
+function timeDayCard(j){const days=Object.entries(j.byDay||{}).sort((a,b)=>b[0].localeCompare(a[0])),mx=Math.max(...days.map(d=>d[1]),1),dt=j.dayTime||{};
+  return `<div class="card wide"><h2>Time spent &amp; sessions per day <small style="text-transform:none;letter-spacing:0;font-weight:500">· tap a day to filter</small></h2>
+   <div class="td"><div><h3>Time per session</h3>${bars(j.time.buckets)}</div>
+   <div><h3>Sessions per day <span class="muted">sessions · avg time</span></h3>${days.length?days.map(([d,n])=>`<div class="bar click" data-day="${d}"><span class="l">${fmtD(d)}</span><i style="width:${Math.max(n/mx*100,2)}%"></i><span class="v">${n} · ${dt[d]?dur(dt[d]):"–"}</span></div>`).join(""):'<p class="empty">No data yet</p>'}</div></div>
+   <p class="empty" style="font-size:12px;margin:8px 0 0">Active time on screen, measured precisely in ${j.time.measured} of ${j.sessions} sessions; older ones are estimated. Max 30 min per session; your own devices are excluded.</p></div>`}
+function actsCard(j){const A=j.activities||{};if(!A.added&&!Object.keys(A.searches||{}).length&&!Object.keys(A.clicksByCity||{}).length)return `<div class="card"><h2>Activities</h2><p class="empty">No activity taps yet (tracking of titles starts with this update)</p></div>`;
+  return `<div class="card"><h2>Activities · what interests people</h2><p class="empty" style="margin:0 0 6px">${A.added} added to a plan</p>${bars(A.kinds)}
+   ${Object.keys(A.top||{}).length?more(`<h3>Most added</h3>${bars(A.top)}${Object.keys(A.searches||{}).length?`<h3>Searched</h3>${bars(A.searches)}`:""}${Object.keys(A.clicksByCity||{}).length?`<h3>Activity links opened, by city</h3>${bars(A.clicksByCity)}`:""}`,"Details · titles &amp; searches"):""}</div>`}
 function render({ok,j},pj,per,prev){
   if(!ok){$("sub").textContent="";$("root").innerHTML=`<div class="err">${esc(j.error||"Error")}. Open this page with the link that includes your key.</div>`;return}
   $("sub").textContent=(per?(per.from===per.to?fmtD(per.from):fmtD(per.from)+" – "+fmtD(per.to)):"All time, since tracking started")+` · updated ${new Date(j.updated).toLocaleString()}`;
@@ -107,23 +151,18 @@ function render({ok,j},pj,per,prev){
     <div class="kpi"><b>${j.subscribers||0}</b><span>signed up for the Thursday deals · ${f.swiped?Math.round((j.subscribers||0)/f.swiped*100):0}% of swipers</span></div>
     <div class="kpi"><b>${j.ready&&j.ready.n?(j.ready.median/1000).toFixed(1)+" s":"–"}</b><span>time to first cards (median) · ${j.ready?j.ready.instant:0} of ${j.ready?j.ready.n:0} instant</span></div>
   </div>
-  <div class="card"><h2>Funnel (sessions)</h2>
-    <table><tr><th>Step</th><th class="n">Sessions</th><th class="n">of opened</th></tr>
-    ${[["Opened the app",f.opened],["Ran a search",f.searched],["Swiped at least once",f.swiped],["Opened a destination",f.openedDetails],["Pressed Book",f.pressedBook],["Opened lastminute checkout",f.openedCheckout]].map(([l,v])=>`<tr><td>${l}</td><td class="n">${v}</td><td class="n">${pct(v,f.opened)}</td></tr>`).join("")}</table></div>
-  <div class="card"><h2>Where visitors come from</h2>
-    <table><tr><th>Source (link ?g=…)</th><th class="n">Visits</th><th class="n">Swiped</th><th class="n">Avg time</th></tr>
-    ${Object.entries(j.sourceFunnel||{}).sort((a,b)=>b[1].visits-a[1].visits).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.visits}</td><td class="n">${v.swiped}</td><td class="n">${v.avgTime?dur(v.avgTime):"–"}</td></tr>`).join("")}</table></div>
-  <div class="card"><h2>Destinations</h2>
-    ${cities.length?`<table><tr><th>City</th><th class="n">Saved</th><th class="n">Skipped</th><th class="n">Save rate</th><th class="n">Opened</th><th class="n">Book</th><th class="n">Checkout</th></tr>
-    ${cities.slice(0,40).map(x=>`<tr><td>${esc(x.c)}</td><td class="n">${x.saved}</td><td class="n">${x.skipped}</td><td class="n">${pct(x.saved,x.saved+x.skipped)}</td><td class="n">${x.details}</td><td class="n">${x.book}</td><td class="n">${x.checkout}</td></tr>`).join("")}</table>`:'<p class="empty">No swipes yet</p>'}</div>
+  ${funnelCard(f)}
+  ${pathCard(j)}
+  ${sourcesCard(j)}
+  ${destCard(cities)}
   <div class="two">
-    <div class="card"><h2>Time spent per session</h2>${bars(j.time.buckets)}<p class="empty" style="font-size:12px;margin:8px 0 0">Active time on screen, measured precisely in ${j.time.measured} of ${j.sessions} sessions. Older sessions are estimated from first to last action. Each session counts at most 30 min; your own devices and test browsers are excluded.</p></div>
-    <div class="card"><h2>Sessions per day <small style="text-transform:none;letter-spacing:0;font-weight:500">· tap a day to filter</small></h2>${bars(j.byDay,true,true)}</div>
+    ${timeDayCard(j)}
     <div class="card"><h2>Devices</h2>${bars(j.devices)}<h2 style="margin-top:12px">Systems</h2>${bars(j.os)}</div>
     <div class="card"><h2>Departure airports</h2>${bars(j.origins)}</div>
     <div class="card"><h2>Budgets searched</h2>${bars(j.budgets)}</div>
     <div class="card"><h2>Max flight time used</h2>${bars(j.flyFilter)}</div>
     <div class="card"><h2>Countries</h2>${bars(j.countries)}</div>
+    ${actsCard(j)}
   </div>
   <div class="card"><h2>All events</h2>${bars(j.byType)}</div>`;
 }

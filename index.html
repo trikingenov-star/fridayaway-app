@@ -4304,6 +4304,9 @@ function trkFlush(){
   const body=JSON.stringify({sid:TRK.sid,uid,ev:TRK.q.splice(0)});
   try{ if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/track",body))) fetch("/api/track",{method:"POST",body,keepalive:true}).catch(()=>{}); }catch(e){}
 }
+/* where people tap first: bottom tabs and header buttons (only real taps) */
+document.addEventListener("click",e=>{ try{ const t=e.target.closest&&e.target.closest(".tabbar button[data-tab]"); if(t){trk("tab",{t:t.dataset.tab});return}
+  const h=e.target.closest&&e.target.closest("header.top button"); if(h) trk("hdr",{b:String(h.id||h.getAttribute("aria-label")||"btn").slice(0,24)}) }catch(x){} },true);
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")trkFlush()});
 addEventListener("pagehide",trkFlush);
 setInterval(trkFlush,60000);
@@ -4403,7 +4406,7 @@ const planAdults=()=>Math.max(1,+S.trip.adults||1);
 const planSum=c=>planOf(c).reduce((t,x)=>t+(x.k==="act"&&x.p>0?x.p*planAdults():0),0);
 const xpIt=()=>vxL()==="it";
 function planToggle(code,item){const L=PLAN[code]=planOf(code).slice(), i=L.findIndex(x=>x.id===item.id);
-  if(i>=0){L.splice(i,1); try{trk("plan_remove",{c:code,k:item.k})}catch(e){}} else {L.push(item); try{trk("plan_add",{c:code,k:item.k,p:item.p||0})}catch(e){}}
+  if(i>=0){L.splice(i,1); try{trk("plan_remove",{c:code,k:item.k})}catch(e){}} else {L.push(item); try{trk("plan_add",{c:code,k:item.k,p:item.p||0,a:String(item.t||"").slice(0,70)})}catch(e){}}
   if(!L.length) delete PLAN[code]; planSave(); xpRefresh(code);}
 function xpCounts(d){const ev=EVT[evKey(d)], j=vxNow(d);
   return {ev:Array.isArray(ev)?ev.length:0, act:vxOk(j)?j.items.length:0, from:vxOk(j)?Math.min(...j.items.map(x=>x.p||1e9)):0};}
