@@ -4556,29 +4556,44 @@ function renderXP(d){
   o.querySelectorAll(".xpIt a").forEach(a=>a.addEventListener("click",()=>{try{trk(XPT==="act"?"vx_click":"events_open",{c:d.city,src:"plan_sheet"})}catch(e){}}));
   /* tapping anywhere on the row (photo, title, price) opens the activity; the buttons keep their own job */
   o.querySelectorAll(".xpIt").forEach(r=>{ r.classList.add("xpOpen"); r.addEventListener("click",e=>{ if(e.target.closest("button,a")) return;
-    const x=(XPT==="act"?acts:ev)[+r.dataset.xi], u=x&&(x.u||x.url); if(!u) return; if(XPT==="act"){ actDetail(d.code,x,"row_tap"); return; } try{trk("events_open",{c:d.city,src:"row_tap"})}catch(er){} window.open(u,"_blank","noopener"); }); });
+    const x=(XPT==="act"?acts:ev)[+r.dataset.xi], u=x&&(x.u||x.url); if(!u) return; if(XPT==="act"){ actDetail(d.code,x,"row_tap",acts.map(y=>({code:d.code,x:y}))); return; } try{trk("events_open",{c:d.city,src:"row_tap"})}catch(er){} window.open(u,"_blank","noopener"); }); });
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ac]"); if(b){e.stopPropagation();openXP(b.dataset.ac,"act");}},true);
 /* activity detail sheet: tapping an activity shows it here first; only "Book on Viator" leaves the app */
 const ACTREG={};
-function actDetail(code,x,src){
-  const d=DATA.find(y=>y.code===code); if(!d||!x) return; const it=xpIt(), ad=planAdults(), id="a:"+(x.id||x.u);
-  let o=$("adOv"); if(!o){o=document.createElement("div");o.id="adOv";o.className="adOv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.addEventListener("click",e=>{if(e.target===o)o.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!o.hidden)o.hidden=true});document.body.appendChild(o);}
-  const on=()=>planOf(code).some(y=>y.id===id);
-  const draw=()=>{ const inP=on();
-    o.innerHTML=`<div class="adCard"><button class="adX" aria-label="${it?"Chiudi":"Close"}">✕</button><div class="adPh">${x.img?`<img src="${esc_(x.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:"🎟️"}</div><div class="adB"><small class="adCity">${esc_(d.city)}</small><h3 translate="no">${esc_(x.t)}</h3>${x.r?`<div class="adRate">★ ${(+x.r).toFixed(1)}${x.n?` <span>(${(+x.n).toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"})</span>`:""}</div>`:""}${x.p?`<div class="adPrice"><b>${it?"da":"from"} ${eur(x.p)}</b> <span>${it?"a persona":"per person"}</span>${ad>1?`<em>${eur(x.p*ad)} ${it?"per":"for"} ${ad} ${it?"persone":"people"}</em>`:""}</div>`:`<div class="adPrice"><span>${it?"Prezzo sul sito":"Price on the site"}</span></div>`}<p class="adNote">${it?"Il prezzo finale e la disponibilità li vedi su Viator, dove prenoti.":"You see the final price and availability on Viator, where you book."}</p></div><div class="adBtns"><button class="adAdd${inP?" on":""}" type="button">${inP?(it?"✓ Nel piano":"✓ In your plan"):(it?"+ Aggiungi al piano":"+ Add to plan")}</button>${x.u?`<a class="adBook" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored">${it?"Prenota su Viator":"Book on Viator"} ↗</a>`:""}</div></div>`;
-    o.querySelector(".adX").onclick=()=>{o.hidden=true};
-    o.querySelector(".adAdd").onclick=()=>{ planToggle(code,{k:"act",id,t:x.t,p:x.p||0,u:x.u,img:x.img}); draw(); try{renderXP(d)}catch(e){} };
-    const bk=o.querySelector(".adBook"); if(bk) bk.addEventListener("click",e=>{ e.preventDefault(); try{trk("vx_click",{c:d.city,src:"detail_book"})}catch(er){} const w=window.open(x.u,"_blank"); if(w){ try{w.opener=null}catch(er){} } else location.href=x.u; });
-  };
-  draw(); o.hidden=false; try{trk("act_detail",{c:d.city,src:src||""})}catch(e){}
+function actDetail(code,x,src,list){
+  const it=xpIt(), ad=planAdults(), same=(p,q)=>p===q||(p&&q&&((p.u&&p.u===q.u)||(p.id&&p.id===q.id)));
+  let L=(list||[]).filter(q=>q&&q.x&&DATA.find(y=>y.code===q.code)), ix=L.findIndex(q=>same(q.x,x));
+  if(ix<0){ L=[{code,x}]; ix=0 }
+  if(L.length>60){ const lo=Math.max(0,Math.min(ix-30,L.length-60)); L=L.slice(lo,lo+60); ix=Math.max(0,L.findIndex(q=>same(q.x,x))) }
+  if(!DATA.find(y=>y.code===code)||!x) return;
+  let o=$("adOv"); if(!o){o=document.createElement("div");o.id="adOv";o.className="adOv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.addEventListener("click",e=>{if(e.target===o||e.target.classList.contains("adTr")||e.target.classList.contains("adSl"))o.hidden=true});document.addEventListener("keydown",e=>{ if(o.hidden) return; if(e.key==="Escape") o.hidden=true; const t=o.querySelector(".adTr"); if(t&&e.key==="ArrowRight") t.scrollBy({left:t.clientWidth,behavior:"smooth"}); if(t&&e.key==="ArrowLeft") t.scrollBy({left:-t.clientWidth,behavior:"smooth"}) });document.body.appendChild(o);}
+  const slide=(q,i)=>{ const d=DATA.find(y=>y.code===q.code), y=q.x, id="a:"+(y.id||y.u), inP=planOf(q.code).some(z=>z.id===id);
+    return `<div class="adCard"><button class="adX" aria-label="${it?"Chiudi":"Close"}">✕</button><div class="adPh">${y.img?`<img src="${esc_(y.img)}" alt="" ${i===ix?"":'loading="lazy" '}referrerpolicy="no-referrer" onerror="this.remove()">`:"🎟️"}</div><div class="adB"><small class="adCity">${esc_(d.city)}</small><h3 translate="no">${esc_(y.t)}</h3>${y.r?`<div class="adRate">★ ${(+y.r).toFixed(1)}${y.n?` <span>(${(+y.n).toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"})</span>`:""}</div>`:""}${y.p?`<div class="adPrice"><b>${it?"da":"from"} ${eur(y.p)}</b> <span>${it?"a persona":"per person"}</span>${ad>1?`<em>${eur(y.p*ad)} ${it?"per":"for"} ${ad} ${it?"persone":"people"}</em>`:""}</div>`:`<div class="adPrice"><span>${it?"Prezzo sul sito":"Price on the site"}</span></div>`}<p class="adNote">${it?"Il prezzo finale e la disponibilità li vedi su Viator, dove prenoti.":"You see the final price and availability on Viator, where you book."}</p></div><div class="adBtns"><button class="adAdd${inP?" on":""}" type="button">${inP?(it?"✓ Nel piano":"✓ In your plan"):(it?"+ Aggiungi al piano":"+ Add to plan")}</button>${y.u?`<a class="adBook" href="${esc_(y.u)}" target="_blank" rel="noopener sponsored">${it?"Prenota su Viator":"Book on Viator"} ↗</a>`:""}</div></div>`; };
+  const multi=L.length>1;
+  o.innerHTML=`<div class="adTr">${L.map((q,i)=>`<div class="adSl" data-i="${i}">${slide(q,i)}</div>`).join("")}</div>${multi?`<div class="adCt"></div><button class="adNv l" type="button" aria-label="${it?"Precedente":"Previous"}">‹</button><button class="adNv r" type="button" aria-label="${it?"Successiva":"Next"}">›</button>`:""}`;
+  const tr=o.querySelector(".adTr"), ct=o.querySelector(".adCt");
+  const cur=()=>Math.max(0,Math.min(L.length-1,Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth))));
+  const setCt=()=>{ if(ct) ct.textContent=(cur()+1)+" / "+L.length };
+  o.onclick=e=>{ const sl=e.target.closest(".adSl"), i=sl?+sl.dataset.i:-1, q=L[i];
+    if(e.target===o||e.target.classList.contains("adTr")||e.target.classList.contains("adSl")||e.target.closest(".adX")){ o.hidden=true; return }
+    const nv=e.target.closest(".adNv"); if(nv){ tr.scrollBy({left:(nv.classList.contains("l")?-1:1)*tr.clientWidth,behavior:"smooth"}); return }
+    if(!q) return; const d=DATA.find(y=>y.code===q.code), id="a:"+(q.x.id||q.x.u);
+    if(e.target.closest(".adAdd")){ planToggle(q.code,{k:"act",id,t:q.x.t,p:q.x.p||0,u:q.x.u,img:q.x.img}); sl.innerHTML=slide(q,i); try{renderXP(d)}catch(er){} return }
+    const bk=e.target.closest(".adBook"); if(bk){ e.preventDefault(); try{trk("vx_click",{c:d.city,src:"detail_book"})}catch(er){} const w=window.open(q.x.u,"_blank"); if(w){ try{w.opener=null}catch(er){} } else location.href=q.x.u; } };
+  let t0=0,last=ix; tr.onscroll=()=>{ setCt(); clearTimeout(t0); t0=setTimeout(()=>{ const c=cur(); if(c!==last){ last=c; try{trk("act_detail",{c:(DATA.find(y=>y.code===L[c].code)||{}).city,src:"swipe"})}catch(er){} } },400) };
+  o.hidden=false; tr.style.scrollBehavior="auto"; tr.scrollLeft=ix*tr.clientWidth; tr.style.scrollBehavior=""; setCt();
+  try{trk("act_detail",{c:(DATA.find(y=>y.code===code)||{}).city,src:src||""})}catch(e){}
 }
-document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest(".xpIt a,.xcC[data-xck=act],a.planLk,.svAct .svLink"); if(!a||!a.getAttribute("href")) return;
-  if(a.closest(".xpIt")&&XPT!=="act") return; const u=a.getAttribute("href"), r=ACTREG[u];
-  let code=r&&r.code, x=r&&r.x;
+function adRes(a){ const u=a.getAttribute("href"), r=ACTREG[u]; let code=r&&r.code, x=r&&r.x;
   if(!code){ const P=a.closest("#wzPlan"); if(P){code=P.dataset.code; const q=planOf(code).find(y=>y.u===u); if(q) x={t:q.t,p:q.p,u:q.u,img:q.img,id:q.id.replace(/^a:/,"")}}
-    else if(a.dataset.svc){ const dd=DATA.find(y=>y.city===a.dataset.svc); if(dd){code=dd.code; const q=(S.saved||[]).length&&null; x=x||{t:(a.querySelector("b")||{}).textContent||"",u,img:(a.querySelector("img")||{}).src||""}} } }
-  if(!code||!x) return; if(r&&!x.id) x=Object.assign({},x); e.preventDefault(); e.stopPropagation(); actDetail(code,x,a.className.includes("planLk")?"plan":a.classList.contains("xcC")?"carousel":a.classList.contains("svLink")?"saved":"row_link"); },true);
+    else if(a.dataset.svc){ const dd=DATA.find(y=>y.city===a.dataset.svc); if(dd){code=dd.code; x=x||{t:(a.querySelector("b")||{}).textContent||"",u,img:(a.querySelector("img")||{}).src||""}} } }
+  return code&&x?{code,x}:null }
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest(".xpIt a,.xcC[data-xck=act],a.planLk,.svAct .svLink"); if(!a||!a.getAttribute("href")) return;
+  if(a.closest(".xpIt")&&XPT!=="act") return; const cur=adRes(a); if(!cur) return; e.preventDefault(); e.stopPropagation();
+  let sel,root; if(a.classList.contains("planLk")){ sel="a.planLk"; root=a.closest("#wzPlan") } else if(a.classList.contains("xcC")){ sel=".xcC[data-xck=act]"; root=a.parentElement } else if(a.classList.contains("svLink")){ sel=".svAct .svLink"; root=a.closest(".svRow") } else { sel=".xpIt a"; root=(a.closest(".xpIt")||a).parentElement }
+  let list=[]; try{ list=[...(root||document).querySelectorAll(sel)].filter(z=>z.getAttribute("href")&&!(z.closest(".xpIt")&&XPT!=="act")).map(adRes).filter(Boolean) }catch(er){}
+  actDetail(cur.code,cur.x,a.className.includes("planLk")?"plan":a.classList.contains("xcC")?"carousel":a.classList.contains("svLink")?"saved":"row_link",list); },true);
 /* review step: the plan, with Change / Remove and a booking link for each item */
 function planHTML(d,pr){const L=planOf(d.code), it=xpIt();
   if(!L.length) return `<button class="planEmpty" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}" data-ac="${d.code}">🎟️ ${it?"+ Aggiungi attività ed eventi al weekend":"+ Add activities and events to your weekend"}</button>`;
@@ -5023,7 +5038,7 @@ async function renderAllActs(cs){
   grid.innerHTML=`<div class="evCard acAll">${L.length?L.map(({d,x},i)=>{const id="a:"+(x.id||x.u), on=planOf(d.code).some(y=>y.id===id); return `<div class="xpIt xpOpen${on?" on":""}" data-ai="${i}"><span class="evImg"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><div class="xpMid"><a href="${esc_(x.u)}" target="_blank" rel="noopener sponsored"><b translate="no">${esc_(x.t)}</b><small>📍 ${esc_(d.city)}${x.r?` · ★ ${x.r.toFixed(1)}`:""}${x.p?` · ${it?"da":"from"} ${eur(x.p)}${ad>1?` · ${eur(x.p*ad)} ${it?"per":"for"} ${ad}`:""}`:""}</small></a></div><button class="xpAdd">${on?(it?"✓ Aggiunta":"✓ Added"):(it?"+ Aggiungi":"+ Add")}</button></div>`}).join(""):`<p class="xpNone">${XPQ?(it?"Nessun risultato in nessuna città.":"Nothing found in any city."):(it?"Nessuna attività per ora.":"No activities yet.")}</p>`}${tot>80?`<p class="xpNone">${it?`Mostro le prime 80 di ${tot}. Cerca per restringere.`:`Showing the first 80 of ${tot}. Search to narrow down.`}</p>`:""}</div>`;
   grid.querySelectorAll(".xpIt").forEach(r=>{ const {d,x}=L[+r.dataset.ai];
     r.querySelector(".xpAdd").onclick=e=>{ e.stopPropagation(); planToggle(d.code,{k:"act",id:"a:"+(x.id||x.u),t:x.t,p:x.p||0,u:x.u,img:x.img}); renderAllActs(cs); };
-    r.addEventListener("click",e=>{ if(e.target.closest("button,a")) return; actDetail(d.code,x,"all_row"); }); });
+    r.addEventListener("click",e=>{ if(e.target.closest("button,a")) return; actDetail(d.code,x,"all_row",L.map(q=>({code:q.d.code,x:q.x}))); }); });
   try{ trk("act_all",{n:tot}) }catch(e){}
 }
 /* Activities tab */
@@ -6112,6 +6127,15 @@ body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:calc(124px + env(safe
 .adAdd,.adBook{display:block;text-align:center;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;border:2px solid #6D5DE6;background:transparent;color:#6D5DE6}
 .adAdd.on{background:#6D5DE6;color:#fff}
 .adBook{border:0;background:linear-gradient(100deg,#FF5A7A,#FF9F45);color:#fff}
+.adOv{align-items:flex-end}
+.adTr{display:flex;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-end;max-height:100%}
+.adTr::-webkit-scrollbar{display:none}
+.adSl{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;justify-content:center;align-items:flex-end;max-height:100vh}
+.adCt{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:6px 14px;z-index:3;pointer-events:none}
+.adNv{display:none;position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#26233A;font-size:26px;line-height:1;cursor:pointer;z-index:3;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:0 0 3px}
+.adNv.l{left:14px}.adNv.r{right:14px}
+@media (min-width:700px){.adNv{display:grid;place-items:center}.adSl{align-items:center}.adTr{align-items:center}}
+
 .mapCard .mcSave{flex:none;align-self:center;width:44px;height:44px;padding:0;border-radius:50%;background:var(--gl-fill,rgba(0,0,0,.06));border:1px solid var(--gl-line,rgba(0,0,0,.08));display:grid;place-items:center;cursor:pointer}
 .mapCard .mcSave svg{width:22px;height:22px;fill:none;stroke:#FF5A7A;stroke-width:2;stroke-linejoin:round;transition:transform .15s}
 .mapCard .mcSave[aria-pressed="true"]{background:#FF5A7A;border-color:#FF5A7A}
@@ -6392,7 +6416,6 @@ main[data-s="profile"]>.sec{max-width:980px}
    {k:"x:surf",it:"Surf",en:"Surfing",es:"Surf",e:"🏄",rx:/\bsurf(ing|er|ers|board|s)?\b|\bkite ?surf|\bwind ?surf|paddle ?board|\bsup\b(?! ?(er|erb))/i,ex:/surf (and|&) turf/i,kw:"surf,surfare,onde,kite,kitesurf,windsurf,paddle"},
    {k:"x:dive",it:"Immersioni",en:"Diving",es:"Buceo",e:"🤿",rx:/\bdiving\b|\bdive\b|\bdives\b|snorkel|scuba|\bimmersion[ei]\b|\bbuceo\b/i,ex:/sky ?div|sky-div|skydiv|cliff div|bungee/i,kw:"immersioni,immersione,diving,snorkeling,snorkel,sub,scuba,buceo"},
    {k:"x:boat",it:"Barca & mare",en:"Boats & sea",es:"Barco y mar",e:"⛵",rx:/\b(boats?|sail|sailing|sailboat|cruises?|catamaran|yachts?|kayaks?|kayaking|canoe|canoeing|dolphins?|whales?|whale watching|barca|barche|crociera|vela|veliero|delfini|balene|barco|barcos|crucero)\b/i,kw:"barca,vela,sailing,boat,yacht,catamarano,crociera,veliero,kayak,delfini,balene,barco,mare,sea,mar"},
-   {k:"x:ski",it:"Sci & neve",en:"Ski & snow",es:"Esquí y nieve",e:"⛷️",rx:/\bski\b|\bskiing\b|\bskier\b|\bsnowboard|\bsnowmobil|\bhusky|\bhuskies\b|\bsci\b|\bneve\b|\bsnow\b|\bsnowshoe|esqu[ií]\b|\bnieve\b/i,ex:/cable car|cablecar|skip[- ]the|\bsci[- ]fi\b|funicular/i,kw:"sci,snowboard,neve,ski,snow,husky"},
    {k:"x:nature",it:"Natura & trekking",en:"Nature & hiking",es:"Naturaleza y senderismo",e:"🥾",rx:/\bhik(e|es|ing|er)\b|\btrek(king|s)?\b|\bvolcan|\bvulcan|\b(etna|vesuvi(o|us)|teide|stromboli|timanfaya)\b|national park|parco nazionale|parque nacional|\bcanyon|waterfall|\bcascat|geyser|northern lights|aurora boreal|glacier|ghiacciai|\bgolden circle|\bcaldera|\bgorge\b|\bgorges\b|nature (reserve|trail|walk)|\bsenderismo\b/i,kw:"trekking,hiking,escursioni,escursione,sentieri,vulcano,vulcani,geyser,aurora,natura,cascate,hike,volcano,senderismo"},
    {k:"x:spa",it:"Terme & spa",en:"Spas & baths",es:"Termas y spa",e:"♨️",rx:/\bspa\b|thermal|\bterme\b|hammam|\bbaths?\b|\bbagni\b|blue lagoon|sauna|\bmassage|\bmassagg|\btermas\b/i,ex:/francorchamps|\bspa,? belgium|roman baths? of|bath(room|tub)/i,kw:"terme,spa,benessere,thermal,sauna,hammam,massaggi,termas"},
    {k:"x:wine",it:"Vino",en:"Wine",es:"Vino",e:"🍷",rx:/\bwines?\b|\bwine ?tasting|\bvino\b|\bvini\b|\bwinery|\bwineries|\bvineyards?\b|\bcantine?\b|\bbodegas?\b|\bsherry\b/i,kw:"vino,wine,cantine,degustazione,vigneti,enoteca,bodega"},
