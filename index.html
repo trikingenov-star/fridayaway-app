@@ -2864,7 +2864,7 @@ const ORIGINS={"MIL": "Milan", "TRN": "Turin", "GOA": "Genoa", "VRN": "Verona", 
 const ORI=()=>S.trip.origin||"MIL"; const oriName=()=>ORIGINS[ORI()]||ORI();
 const nightsOf=()=>Math.round((new Date(S.trip.to)-new Date(S.trip.from))/864e5);
 const dfmt=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
-const wd=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short"}); const dayFrom=()=>wd(S.trip.from), dayTo=()=>wd(S.trip.to);
+const wd=iso=>{let l="en-GB";try{const b=bpL();l=b==="it"?"it-IT":b==="es"?"es-ES":"en-GB"}catch(e){}return new Date(iso+"T12:00:00").toLocaleDateString(l,{weekday:"short"}).replace(".","")}; const dayFrom=()=>wd(S.trip.from), dayTo=()=>wd(S.trip.to);
 function renderTrip(){ setTimeout(renderSum,0);
   $("tripTxt").innerHTML=`<b>From ${oriName()} · ${dfmt(S.trip.from)} → ${dfmt(S.trip.to)}</b><br>${S.trip.adults} adult${S.trip.adults>1?"s":""} · ${nightsOf()} night${nightsOf()>1?"s":""}`;
   $("bLabel").textContent=`Budget for ${S.trip.adults}`;
