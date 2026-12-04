@@ -26,6 +26,7 @@ h1{font-size:22px;font-weight:800}p,.mute{color:var(--mute);font-size:14px;line-
 .prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.prev img{width:100%;border-radius:12px;box-shadow:0 4px 18px rgba(38,35,58,.15)}
 textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:14px Inter,sans-serif}
 textarea{min-height:170px}
+.sch{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}.sch h2{font-size:16px;font-weight:800}.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px}.f input,#skey{border:1px solid var(--line);border-radius:12px;padding:12px;font:15px Inter,sans-serif}.q{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--ink)}.q small{color:var(--mute);display:block}.q button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:700 13px Inter,sans-serif;cursor:pointer}.ok{color:#0f766e;font-weight:700}.ko{color:#b91c1c;font-weight:700}
 </style>
 </head>
 <body>
@@ -40,6 +41,17 @@ textarea{min-height:170px}
   <div class="prev" id="prev"></div>
   <button class="btn alt" id="dl" hidden>Scarica tutte (PNG)</button>
   <textarea id="cap" hidden></textarea>
+  <section class="sch" id="sch" hidden>
+    <h2>Programma la pubblicazione</h2>
+    <label class="f">Giorno e ora<input type="datetime-local" id="when"></label>
+    <div class="chips"><label><input type="checkbox" id="tIg" checked>Instagram</label><label><input type="checkbox" id="tLi">LinkedIn</label></div>
+    <button class="btn" id="sched">Programma</button> <span class="mute" id="sst"></span>
+  </section>
+  <section class="sch" id="qsec">
+    <h2>Post programmati</h2>
+    <input type="password" id="skey" placeholder="Chiave (la stessa delle statistiche)" autocomplete="off">
+    <div id="qlist" class="mute">Inserisci la chiave per vedere l'elenco.</div>
+  </section>
 </div>
 <script src="/social-cover.js"></script>
 <script>
@@ -86,11 +98,34 @@ async function make(){
     cx.fillStyle="#FFE27A"; rr(cx,80,1130,520,130,65); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 70px Inter"; cx.fillText("€"+x.p,126,1222); cx.font="600 30px Inter"; const pw=cx.measureText("€"+x.p).width; cx.font="800 70px Inter"; const w2=cx.measureText("€"+x.p).width; cx.font="600 30px Inter"; cx.fillText("a persona",126+w2+18,1220);
     cx.fillStyle="#6D5DE6"; cx.font="700 28px Inter"; cx.fillText(`${i+1}/${items.length}`,960,1222); OUT.push(c) });
   OUT.push(await FASocial.last());
-  $("prev").innerHTML=""; OUT.forEach(c=>{const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}); $("dl").hidden=false; $("cap").hidden=false;
+  $("prev").innerHTML=""; OUT.forEach(c=>{const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}); $("dl").hidden=false; $("cap").hidden=false; $("sch").hidden=false;
   $("cap").value=`${$("head").value} ✨\n\n${items.map(x=>`📍 ${x.city} · da €${x.p} a persona`).join("\n")}\n\nTrovi tutte queste attività nell'app, insieme a volo + hotel per il weekend. Link in bio.\n\nFoto: Viator\n\n#weekend #viaggi #avventura #quad #fridayaway`;
 }
 $("make").onclick=async()=>{ $("make").disabled=true; $("make").textContent="Creo…"; try{await make()}catch(e){alert("Errore foto: "+e.message)} $("make").disabled=false; $("make").textContent="Crea slide" };
 $("dl").onclick=()=>OUT.forEach((c,i)=>{const a=document.createElement("a"); a.download=`attivita-${i+1}.png`; a.href=c.toDataURL("image/png"); setTimeout(()=>a.click(),i*400)});
+
+/* scheduling: save the slides + time on the site; an automation publishes at that time */
+const KEYS="fa_social_key"; try{ $("skey").value=localStorage.getItem(KEYS)||"" }catch(e){}
+const skey=()=>$("skey").value.trim();
+const api=(op,extra="",body)=>fetch(`/api/stats?social=${op}&key=${encodeURIComponent(skey())}${extra}`,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok) throw new Error(j.error||("errore "+r.status));return j});
+const fmt=t=>new Date(t).toLocaleString("it-IT",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const ST={uploading:"in caricamento",scheduled:"programmato",sending:"in uscita…",published:"pubblicato",failed:"errore"};
+async function qload(){ if(!skey()){ $("qlist").textContent="Inserisci la chiave per vedere l'elenco."; return }
+  try{ localStorage.setItem(KEYS,skey()) }catch(e){}
+  try{ const j=await api("list"); $("qlist").innerHTML=j.posts.length?j.posts.map(p=>`<div class="q"><div><b>${(p.title||"Post").replace(/</g,"&lt;")}</b><small>${fmt(p.when)} · ${p.n} slide · ${[p.ig&&"Instagram",p.li&&"LinkedIn"].filter(Boolean).join(" + ")}</small><small class="${p.status==="failed"?"ko":p.status==="published"?"ok":""}">${ST[p.status]||p.status}${p.error?": "+p.error.replace(/</g,"&lt;"):""}</small></div>${p.status==="scheduled"||p.status==="uploading"?`<button data-del="${p.id}">Cancella</button>`:""}</div>`).join(""):"Nessun post programmato.";
+    $("qlist").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ b.disabled=true; try{await api("del","&id="+b.dataset.del)}catch(e){alert(e.message)} qload() }) }
+  catch(e){ $("qlist").innerHTML=`<span class="ko">${e.message}</span>` } }
+$("skey").addEventListener("change",qload); qload();
+const d0=new Date(Date.now()+864e5); d0.setHours(12,30,0,0); const lt=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16); $("when").value=lt(d0);
+$("sched").onclick=async()=>{
+  if(!OUT.length) return; if(!skey()){ $("sst").textContent="Inserisci la chiave qui sotto."; return }
+  const when=new Date($("when").value).getTime(); if(!when||when<Date.now()+120000){ $("sst").textContent="Scegli un orario futuro."; return }
+  if(!$("tIg").checked&&!$("tLi").checked){ $("sst").textContent="Scegli almeno un social."; return }
+  $("sched").disabled=true;
+  try{ $("sst").textContent="Preparo…"; const j=await api("add","",{when,n:OUT.length,caption:$("cap").value,ig:$("tIg").checked,li:$("tLi").checked,title:$("head").value});
+    for(let i=0;i<OUT.length;i++){ $("sst").textContent=`Carico slide ${i+1}/${OUT.length}…`; await api("upload",`&id=${j.id}&n=${i+1}`,{data:OUT[i].toDataURL("image/jpeg",.92)}) }
+    await api("commit","&id="+j.id); $("sst").innerHTML=`<span class="ok">Programmato per ${fmt(when)} ✓</span>`; qload() }
+  catch(e){ $("sst").innerHTML=`<span class="ko">${e.message}</span>` } $("sched").disabled=false };
 </script>
 </body>
 </html>

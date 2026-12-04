@@ -2,6 +2,7 @@
 const { cmd, pipe } = require("./_kv");
 module.exports = async (req, res) => {
   res.setHeader("cache-control", "no-store");
+  if (req.query && req.query.social !== undefined) return require("./_social.js")(req, res);
   if (req.query && req.query.digest !== undefined) return require("./_digest.js")(req, res); // short summary for automations, own key (STATS_KEY_AUTO)
   const key = String((req.query && req.query.key) || "");
   if (!process.env.STATS_KEY || key !== process.env.STATS_KEY) return res.status(401).json({ error: "wrong key" });
