@@ -2840,8 +2840,6 @@ Object.assign(VLABEL,{sun:"sun",island:"islands",nature:"nature",romantic:"roman
   DATA.forEach(d=>{ for(const k in X) if(X[k].split(" ").includes(d.code)&&!d.tags.includes(k)) d.tags.push(k); if((d.temp||0)>=21&&!d.tags.includes("sun")) d.tags.push("sun"); }); }
 
 /* ===== state ===== */
-/* hotel photos go through our own domain (cached), so they still show when the photo host blocks direct loads */
-const hImg=u=>{u=u||"";return /^https:\/\/hotels\.staticroot\.com\//.test(u)?"/api/snapshot?kind=img&u="+encodeURIComponent(u):u};
 const S={budget:450,budgetOn:true,filterOn:false,vibes:new Set(),flex:false,direct:false,hotelPref:{stars4:true,central:true},
   taste:{v:{},stars:0,central:0,price:0},seen:new Set(),saved:[],choice:{},together:{on:false,who:0,names:["Player 1","Player 2"],likes:[new Set(),new Set()]},lastQ:"",lastTop:"",split:false};
 let deck=[], sample=null;
@@ -2970,7 +2968,7 @@ function liveBar(){loadUI();const b=$("liveBar"); if(!b) return;
   else b.hidden=true;}
 let rT=0; function renderSoon(){ if(rT) return; rT=setTimeout(()=>{rT=0; renderDeck();},350); }
 function setHotels(d,list){d.at=Date.now();
-  d.hotels=(list||[]).map((x,j)=>({j,name:x.name,stars:x.stars||0,rating:x.rating||0,reviews:x.reviews||0,km:x.distance_km,fac:x.facilities||[],price:x.price_total,flex:!!x.cancellable,hid:x.internal_id_hotel,img:hImg(x.image)}));
+  d.hotels=(list||[]).map((x,j)=>({j,name:x.name,stars:x.stars||0,rating:x.rating||0,reviews:x.reviews||0,km:x.distance_km,fac:x.facilities||[],price:x.price_total,flex:!!x.cancellable,hid:x.internal_id_hotel,img:x.image||""}));
   if(list&&list[0]){d.direct=!!list[0].flight_direct;d.carrier=list[0].carrier||d.carrier;d.fly=d.direct?"Direct":"1 stop"}
 }
 async function liveOne(d,from,to,ad){
@@ -2978,7 +2976,7 @@ async function liveOne(d,from,to,ad){
   try{
     const r=await mcp.callTool(LM,"search_flight_and_hotel_package",{origin:ORI(),destination:d.code,date_from:from,date_to:to,adults:String(ad),max_results:6,lang:"it",sort:"recommended"});
     const list=((r.payload||{}).products_summary)||[];
-    d.at=Date.now();d.hotels=list.map((x,j)=>({j,name:x.name,stars:x.stars||0,rating:x.rating||0,reviews:x.reviews||0,km:x.distance_km,fac:x.facilities||[],price:x.price_total,flex:!!x.cancellable,hid:x.internal_id_hotel,img:hImg(x.image)}));
+    d.at=Date.now();d.hotels=list.map((x,j)=>({j,name:x.name,stars:x.stars||0,rating:x.rating||0,reviews:x.reviews||0,km:x.distance_km,fac:x.facilities||[],price:x.price_total,flex:!!x.cancellable,hid:x.internal_id_hotel,img:x.image||""}));
     if(list[0]){d.direct=!!list[0].flight_direct;d.carrier=list[0].carrier||d.carrier;d.fly=d.direct?"Direct":"1 stop"}
   }catch(e){ if(e&&CONN_ERR.includes(e.code)) throw e; d.hotels=[]; }
   d.hrs=d.more?null:d.hrs;
@@ -3700,7 +3698,7 @@ function wzEvents(){
 /* step 1: hotel, with its photos one at a time at the top */
 function wzPhotos(d,h){
   const det=DET[detKey(d,h)], ok=det&&det!=="busy"&&det.hotel;
-  const ph=ok?(det.hotel.photos||[]).filter(Boolean).map(hImg):[]; const one=hImg(ok&&det.hotel.image)||h.img;
+  const ph=ok?(det.hotel.photos||[]).filter(Boolean):[]; const one=(ok&&det.hotel.image)||h.img;
   if(one&&!ph.includes(one)) ph.unshift(one);
   return ph;
 }
@@ -4259,7 +4257,7 @@ function renderPanels(){
   const evs=EVT[evKey(d)], evHTML=Array.isArray(evs)&&evs.length?`<div class="spEv"><div class="spHead"><b>🎫 What's on in ${esc_(d.city)}</b></div>${evRows(evs,3)}${evs.length>3?`<button class="linkbtn" style="align-self:flex-start" onclick="openEvents('${d.code}')">See all ${evs.length} events</button>`:""}</div>`:"";
   I.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} trip details">${evHTML}${left}</div>`;
   /* right: where you sleep */
-  const photos=ok?(det.hotel.photos||[]).slice(0,8).map(hImg):[];
+  const photos=ok?(det.hotel.photos||[]).slice(0,8):[];
   if(!photos.length){const one=(ok&&det.hotel.image)||h.img; if(one) photos.push(one);}
   const gal=photos.map((u,k)=>({img:u,name:""}));
   const others=(d.hotels||[]).slice().sort((a,b)=>a.price-b.price);
