@@ -33,8 +33,8 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap"></noscript>
 <style>
 /* Layout: phone-app shell (max 460px) centred on wider screens. Top bar, scrolling screen, fixed bottom tab bar.
    Discover screen = prompt + filters + swipeable card deck. */
@@ -46,8 +46,8 @@
   --mint:#DDF6E8; --mint-ink:#1D7A4C; --sky:#E1F0FF; --sky-ink:#2A5C93; --butter:#FFF4D6; --butter-ink:#7A5A10; --rose:#FFE4EA; --rose-ink:#A43A55; --lilac:#EFEAFF; --lilac-ink:#5A49C9;
   --good:#1D7A4C; --good-soft:#DDF6E8; --warn:#B4511C; --like:#2FA36B; --nope:#E3667E;
   --shadow:0 6px 20px rgba(38,35,58,.08);
-  --display:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Bricolage Grotesque","DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"DM Sans","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Inter",ui-sans-serif,system-ui,sans-serif;
   color-scheme:light;
 }
@@ -312,7 +312,7 @@ textarea{flex:1;min-width:0;resize:none;height:62px;font:inherit;font-size:15px;
 .step{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--primary-soft);border-top-color:var(--primary);animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.checkout{display:block;text-align:center;text-decoration:none;border-radius:12px;background:var(--primary);color:var(--primary-ink);font-weight:700;padding:12px 14px}
+.checkout{display:block;text-align:center;text-decoration:none;border-radius:12px;background:#F2007D;color:#fff;font-weight:700;padding:12px 14px}
 .errbox{background:var(--rose);color:var(--rose-ink);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .when{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .when label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
@@ -345,10 +345,12 @@ details.more[open] .when{margin-top:8px}
 /* phones: the card fits above the tab bar, so price, flights and hotel stay in view (the photo takes what is left) */
 @media (max-width:959px){.deckwrap{height:clamp(560px,calc(100vh - 300px),640px);height:clamp(560px,calc(100dvh - 300px),640px)}}
 .vibeBar{margin-top:10px}
-.budBar{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:center}.budBar::-webkit-scrollbar{display:none}
+.budBar{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px;align-items:center}.budBar::-webkit-scrollbar{display:none}
 .budBar .bl{flex:none;font-size:12px;font-weight:700;color:var(--muted)}
 .bchip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .bchip[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.budBar .bchip{flex:1 1 auto;text-align:center;padding:7px 8px}.budBar .bl{flex:none}
+@media(max-width:420px){.budBar{gap:6px}.budBar .bchip{font-size:12.5px;padding:7px 4px}.budBar .bl{display:none}}
 .totalbox{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:14px 16px;border-radius:14px;background:var(--primary);color:#fff}.totalbox span{font-size:13px;font-weight:600;opacity:.9}.totalbox b{grid-row:span 2;font-size:24px;letter-spacing:-.02em}.totalbox small{font-size:12px;opacity:.85}
 .bin{position:fixed;left:10px;top:46%;z-index:40;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--nope);box-shadow:var(--shadow);opacity:0;transform:translateX(-40px) scale(.7);transition:opacity .18s,transform .22s cubic-bezier(.3,1.4,.5,1),background .15s,color .15s;pointer-events:none}
 .bin.show{opacity:1;transform:none}
@@ -1817,7 +1819,7 @@ html body #mapView .mapFilt{background:color-mix(in srgb,var(--primary) 14%,var(
 
 /* card: a visible "Book ›" next to the price (tapping the card already opens the booking; this makes it obvious) */
 .card .prR{align-self:flex-start;margin-top:14px}
-.bookCta{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 16px;border-radius:999px;background:var(--primary);color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 16px color-mix(in srgb,var(--primary) 35%,transparent);cursor:pointer;white-space:nowrap}
+.bookCta{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 16px;border-radius:999px;background:#F2007D;color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 16px rgba(242,0,125,.3);cursor:pointer;white-space:nowrap}
 .bookCta svg{width:16px;height:16px}
 .card:hover .bookCta{filter:brightness(1.08)}
 
@@ -2115,7 +2117,7 @@ html body .actions .act.like{color:#fff}
     <div class="ask">
       <div class="askrow">
         <label for="q" class="eyebrow" style="position:absolute;left:-9999px">Describe your weekend</label>
-        <textarea id="q" placeholder="Describe your weekend…">Somewhere warm by the sea, great food, nice hotel near the centre, max €450</textarea>
+        <textarea id="q" placeholder="Describe your weekend…">Nice hotel near the centre, max €450</textarea>
         <button class="go" id="go">Go</button>
       </div>
       <div class="qRead" id="qRead" aria-live="polite"></div>
@@ -2838,7 +2840,7 @@ Object.assign(VLABEL,{sun:"sun",island:"islands",nature:"nature",romantic:"roman
   DATA.forEach(d=>{ for(const k in X) if(X[k].split(" ").includes(d.code)&&!d.tags.includes(k)) d.tags.push(k); if((d.temp||0)>=21&&!d.tags.includes("sun")) d.tags.push("sun"); }); }
 
 /* ===== state ===== */
-const S={budget:450,budgetOn:true,filterOn:false,vibes:new Set(["sea","food"]),flex:false,direct:false,hotelPref:{stars4:true,central:true},
+const S={budget:450,budgetOn:true,filterOn:false,vibes:new Set(),flex:false,direct:false,hotelPref:{stars4:true,central:true},
   taste:{v:{},stars:0,central:0,price:0},seen:new Set(),saved:[],choice:{},together:{on:false,who:0,names:["Player 1","Player 2"],likes:[new Set(),new Set()]},lastQ:"",lastTop:"",split:false};
 let deck=[], sample=null;
 const $=id=>document.getElementById(id);
@@ -3175,7 +3177,7 @@ function cardHTML(o,pos){
       ${fcLegs(d.code)?"":S.trip.live||!FL[d.code]?`<div class="leg exactNote" style="grid-template-columns:1fr"><span>Exact flights are shown when you open this weekend</span></div>`:timeIssue(d.code)?`<div class="leg" style="grid-template-columns:1fr"><span>Flights to match your times (${timeTxt()}) are picked when you book</span></div>`:FL[d.code]&&FL[d.code].note?`<div class="warnline">${FL[d.code].note}</div>`:earlyReturn(d.code)?`<div class="warnline">Early flight home on Sunday (${FL[d.code].i[2]})</div>`:""}
       ${pos<2?`<div class="cardFacts" data-cf="${d.code}">${cardFactsInner(d,h)}</div>`:""}
       ${up?`<div class="upg"><span><b>+${eur(up.price-h.price)}</b> for ${starStr(up.stars)} ${up.name.length>26?up.name.slice(0,25)+"…":up.name}${up.rating?` · ${(up.rating/10).toFixed(1)}`:""}</span><button data-up="${d.code}|${up.j}">Step up</button></div>`:""}
-      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price">${eur(h.price)}</div>${pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
+      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price">${eur(h.price)}</div>${pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")} ${eur(h.price/(S.split?S.trip.adults:1))}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
     </div></article>`;
 }
 /* Budget margin: what is left of the budget once flight + hotel are paid, and what that is per day there. */
@@ -4915,7 +4917,7 @@ function renderDrop(){
 $("dropSave").onclick=()=>toast("Saved. Top 3 every Thursday.");
 
 /* ===== ask / filters ===== */
-function budBarSync(){const el=document.getElementById("budBar"); if(!el) return; const _l=(()=>{try{return (typeof I18N!=="undefined"&&I18N.lang)||document.documentElement.lang}catch(e){return document.documentElement.lang}})(), L3=(en,it,es)=>_l==="it"?it:_l==="es"?(es||en):en; const V=[150,200,300,450,600]; el.innerHTML=`<span class="bl">${L3("Budget","Budget","Presupuesto")}</span>`+V.map(v=>`<button type="button" class="bchip" data-bv="${v}" aria-pressed="${S.budgetOn&&S.budget===v}">${L3("up to ","fino a ","hasta ")}${eur(v)}</button>`).join("")+`<button type="button" class="bchip" data-bv="0" aria-pressed="${!S.budgetOn}">${L3("No limit","Nessun limite","Sin límite")}</button>`;
+function budBarSync(){const el=document.getElementById("budBar"); if(!el) return; const _l=(()=>{try{return (typeof I18N!=="undefined"&&I18N.lang)||document.documentElement.lang}catch(e){return document.documentElement.lang}})(), L3=(en,it,es)=>_l==="it"?it:_l==="es"?(es||en):en; const V=[200,300,450,600]; el.innerHTML=`<span class="bl">${L3("Budget","Budget","Presupuesto")}</span>`+V.map(v=>`<button type="button" class="bchip" data-bv="${v}" aria-pressed="${S.budgetOn&&S.budget===v}">${eur(v)}</button>`).join("")+`<button type="button" class="bchip" data-bv="0" aria-pressed="${!S.budgetOn}">${L3("No limit","Nessun limite","Sin límite")}</button>`;
   el.querySelectorAll(".bchip").forEach(b=>b.onclick=()=>{const v=+b.dataset.bv; if(v){S.budget=v;S.budgetOn=true;S.budgetSet=true}else{S.budgetOn=false;S.budgetSet=true} try{trk("budget_chip",{v})}catch(e){} S.seen.clear(); syncChips(); renderDeck()})}
 addEventListener("fa-lang",()=>{try{budBarSync()}catch(e){}});
 function syncChips(){ try{budBarSync()}catch(e){} setTimeout(renderSum,0);document.querySelectorAll(".fchip").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.fly===(S.maxFly||0))));document.querySelectorAll(".chip:not(.fchip)").forEach(c=>{const on=c.dataset.v?S.vibes.has(c.dataset.v):c.dataset.f==="flex"?S.flex:S.direct;c.setAttribute("aria-pressed",String(on))});$("b").value=S.budget;$("bv").textContent=S.budgetOn?eur(S.budget):"No limit";$("b").style.opacity=S.budgetOn?1:.4;$("bClear").textContent=S.budgetOn?"✕":"Set";}
@@ -6124,9 +6126,9 @@ body.mapOn #mapView:is(.ms-atlas,.ms-soft) .mapCard{bottom:calc(124px + env(safe
 .adPrice{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}.adPrice b{font-size:24px}.adPrice span{color:var(--muted,#6b6f8f);font-size:13px}.adPrice em{font-style:normal;font-weight:700;font-size:13px;background:#FFE27A;color:#26233A;border-radius:999px;padding:3px 10px}
 .adNote{margin:2px 0 0;color:var(--muted,#6b6f8f);font-size:12.5px}
 .adBtns{display:flex;flex-direction:column;gap:8px;padding:10px 18px 0}
-.adAdd,.adBook{display:block;text-align:center;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;border:2px solid #6D5DE6;background:transparent;color:#6D5DE6}
+.adAdd,.adBook{display:block;text-align:center;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;border:2px solid #F2007D;background:transparent;color:#F2007D}
 .adAdd.on{background:#6D5DE6;color:#fff}
-.adBook{border:0;background:linear-gradient(100deg,#FF5A7A,#FF9F45);color:#fff}
+.adBook{border:0;background:#F2007D;color:#fff}
 .adOv{align-items:flex-end}
 .adTr{display:flex;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-end;max-height:100%}
 .adTr::-webkit-scrollbar{display:none}
