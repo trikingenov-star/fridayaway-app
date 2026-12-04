@@ -59,7 +59,7 @@ const CITIES=[["LIS","Lisbon","Lisbona"],["OPO","Porto","Porto"],["BCN","Barcelo
 const CATS=[{k:"quad",l:"Quad & buggy",rx:/quad|\batv\b|buggy/i,on:1,h:"Quad & avventura"},{k:"bike",l:"Bici & e-bike",rx:/\bbike|biking|cycling|e-?bike|bicicl|\bbici\b/i,on:1,h:"Bici & avventura"},{k:"surf",l:"Surf",rx:/surf|kite|nazar/i,h:"Surf"},{k:"sky",l:"Paracadutismo",rx:/skydiv|paraglid|paramotor|parachut/i,h:"Brividi in quota"},{k:"jet",l:"Jet ski",rx:/jet ?ski/i,h:"Jet ski"},{k:"boat",l:"Barca & delfini",rx:/dolphin|whale|catamaran|sail/i,h:"In barca"},{k:"balloon",l:"Mongolfiera",rx:/balloon/i,h:"In mongolfiera"}];
 const GEO={LIS:[38.72,-9.14],OPO:[41.15,-8.61],BCN:[41.39,2.17],MAD:[40.42,-3.7],VLC:[39.47,-0.38],AGP:[36.72,-4.42],PMI:[39.57,2.65],IBZ:[38.91,1.43],TFS:[28.05,-16.73],LPA:[28.1,-15.41],ACE:[29.04,-13.63],FAO:[37.02,-7.93],ATH:[37.98,23.73],SKG:[40.64,22.94],HER:[35.34,25.14],RHO:[36.43,28.22],CFU:[39.62,19.92],JTR:[36.39,25.46],DBV:[42.65,18.09],SPU:[43.51,16.44],MLA:[35.9,14.51],NAP:[40.85,14.27],PMO:[38.12,13.36],CTA:[37.5,15.09],CAG:[39.22,9.12],BRI:[41.12,16.87],AYT:[36.9,30.7],ADB:[38.42,27.14],IST:[41.01,28.98],OTP:[44.43,26.1],SOF:[42.7,23.32],BUD:[47.5,19.04],PRG:[50.08,14.44],VIE:[48.21,16.37],KRK:[50.06,19.94],TIA:[41.33,19.82],MRS:[43.3,5.37],NCE:[43.7,7.26],ALC:[38.35,-0.48],SVQ:[37.39,-5.98],RAK:[31.63,-8.0],CMN:[33.57,-7.59],TUN:[36.81,10.18],SSH:[27.91,34.33],DXB:[25.2,55.27],FUE:[28.36,-14.05]};
 const $=id=>document.getElementById(id), px=u=>"/api/snapshot?kind=img&u="+encodeURIComponent(u);
-let POOL=[], PICK=[], OUT=[];
+let POOL=[], PICK=[], OUT=[], LI=null;
 $("cats").innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${c.k}" ${c.on?"checked":""}>${c.l}</label>`).join("");
 const sel=()=>CATS.filter(c=>document.querySelector(`#cats input[value=${c.k}]`).checked);
 document.getElementById("cats").onchange=()=>{const s=sel(); if(s.length) $("head").value=s.length>1?s.map(c=>c.l.split(" ")[0]).join(" & ")+" & avventura":s[0].h};
@@ -98,7 +98,9 @@ async function make(){
     cx.fillStyle="#FFE27A"; rr(cx,80,1130,520,130,65); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 70px Inter"; cx.fillText("€"+x.p,126,1222); cx.font="600 30px Inter"; const pw=cx.measureText("€"+x.p).width; cx.font="800 70px Inter"; const w2=cx.measureText("€"+x.p).width; cx.font="600 30px Inter"; cx.fillText("a persona",126+w2+18,1220);
     cx.fillStyle="#6D5DE6"; cx.font="700 28px Inter"; cx.fillText(`${i+1}/${items.length}`,960,1222); OUT.push(c) });
   OUT.push(await FASocial.last());
-  $("prev").innerHTML=""; OUT.forEach(c=>{const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}); $("dl").hidden=false; $("cap").hidden=false; $("sch").hidden=false;
+  { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); LI=await FASocial.cover(ci,$("head").value,"Scopri tutto su fridayaway.vercel.app",""); }
+  $("prev").innerHTML=""; OUT.forEach(c=>{const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}); {const t=document.createElement("div"); t.textContent="Copertina LinkedIn (solo questa immagine):"; t.style.cssText="margin:14px 0 6px;font-weight:700"; $("prev").appendChild(t); const i=new Image(); i.src=LI.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}
+  $("dl").hidden=false; $("cap").hidden=false; $("sch").hidden=false;
   $("cap").value=`${$("head").value} ✨\n\n${items.map(x=>`📍 ${x.city} · da €${x.p} a persona`).join("\n")}\n\nTrovi tutte queste attività nell'app, insieme a volo + hotel per il weekend. Link in bio.\n\nFoto: Viator\n\n#weekend #viaggi #avventura #quad #fridayaway`;
 }
 $("make").onclick=async()=>{ $("make").disabled=true; $("make").textContent="Creo…"; try{await make()}catch(e){alert("Errore foto: "+e.message)} $("make").disabled=false; $("make").textContent="Crea slide" };
@@ -122,9 +124,13 @@ $("sched").onclick=async()=>{
   const when=new Date($("when").value).getTime(); if(!when||when<Date.now()+120000){ $("sst").textContent="Scegli un orario futuro."; return }
   if(!$("tIg").checked&&!$("tLi").checked){ $("sst").textContent="Scegli almeno un social."; return }
   $("sched").disabled=true;
-  try{ $("sst").textContent="Preparo…"; const j=await api("add","",{when,n:OUT.length,caption:$("cap").value,ig:$("tIg").checked,li:$("tLi").checked,title:$("head").value});
-    for(let i=0;i<OUT.length;i++){ $("sst").textContent=`Carico slide ${i+1}/${OUT.length}…`; await api("upload",`&id=${j.id}&n=${i+1}`,{data:OUT[i].toDataURL("image/jpeg",.92)}) }
-    await api("commit","&id="+j.id); $("sst").innerHTML=`<span class="ok">Programmato per ${fmt(when)} ✓</span>`; qload() }
+  try{ const jobs=[]; // Instagram: whole carousel. LinkedIn: only the cover (with the app link), caption with the link
+    if($("tIg").checked) jobs.push({imgs:OUT,caption:$("cap").value,ig:true,li:false,title:$("head").value});
+    if($("tLi").checked) jobs.push({imgs:[LI],caption:$("cap").value.replace(/Link in bio\.?/i,"Scopri l'app: https://fridayaway.vercel.app"),ig:false,li:true,title:$("head").value+" (LinkedIn)"});
+    for(const jb of jobs){ $("sst").textContent="Preparo…"; const j=await api("add","",{when,n:jb.imgs.length,caption:jb.caption,ig:jb.ig,li:jb.li,title:jb.title});
+      for(let i=0;i<jb.imgs.length;i++){ $("sst").textContent=`Carico slide ${i+1}/${jb.imgs.length}…`; await api("upload",`&id=${j.id}&n=${i+1}`,{data:jb.imgs[i].toDataURL("image/jpeg",.92)}) }
+      await api("commit","&id="+j.id) }
+    $("sst").innerHTML=`<span class="ok">Programmato per ${fmt(when)} ✓</span>`; qload() }
   catch(e){ $("sst").innerHTML=`<span class="ko">${e.message}</span>` } $("sched").disabled=false };
 </script>
 </body>

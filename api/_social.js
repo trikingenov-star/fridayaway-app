@@ -21,7 +21,7 @@ module.exports = async function social(req, res) {
     const put = (p) => kv.cmd(["SET", `sq:post:${p.id}`, JSON.stringify(p), "EX", 60 * 86400]);
     if (op === "add" && owner) {
       const when = +body.when; if (!when || when < Date.now() - 60000) return J(res, 400, { error: "orario non valido" });
-      const n = Math.min(10, Math.max(2, +body.n || 0)); const id = crypto.randomBytes(8).toString("hex");
+      const n = Math.min(10, Math.max(1, +body.n || 0)); const id = crypto.randomBytes(8).toString("hex");
       const p = { id, when, n, caption: String(body.caption || "").slice(0, 2200), ig: body.ig !== false, li: !!body.li, liAs: String(body.liAs || ""), title: String(body.title || "").slice(0, 80), status: "uploading", created: Date.now() };
       await put(p); return J(res, 200, { id });
     }

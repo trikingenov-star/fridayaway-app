@@ -8,7 +8,7 @@ let GEO=null; async function geo(){ if(!GEO){ const [l,b]=await Promise.all([fet
 function brand(c,col){c.font="800 40px Inter";c.fillStyle=col;c.fillText("Friday",80,110);const w=c.measureText("Friday").width;c.fillStyle="#2FD3C6";c.fillText("away",80+w,110)}
 function wrap(c,t,x,y,w,lh){const ws=t.split(" ");let l="";for(const wd of ws){const tt=l?l+" "+wd:wd;if(c.measureText(tt).width>w&&l){c.fillText(l,x,y);y+=lh;l=wd}else l=tt}c.fillText(l,x,y)}
 /* items: [{city, lat, lon, im: Image, crop?: {sx,sy,sw,sh}}]; the first one is the hero photo */
-async function cover(items,head,sub){
+async function cover(items,head,sub,cta){
   await document.fonts.load("800 40px Inter"); const {l:land,b:bord}=await geo();
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
   const los=items.map(i=>i.lon),las=items.map(i=>i.lat),loMin=Math.min(...los),loMax=Math.max(...los),laMin=Math.min(...las),laMax=Math.max(...las);
@@ -30,7 +30,7 @@ async function cover(items,head,sub){
   c.save();rr(c,hx,hy,hw,hh,36);c.clip();draw(c,items[0].im,items[0].crop,hx,hy,hw,hh);c.restore();
   c.font="800 30px Inter";const tg="DA PROVARE NEL WEEKEND",tgw=c.measureText(tg).width+48;c.fillStyle="#FF4F8B";rr(c,hx+28,hy+28,tgw,62,18);c.fill();c.fillStyle="#fff";c.fillText(tg,hx+52,hy+70);
   c.fillStyle="#fff";let fs=118;do{c.font=`800 ${fs}px Inter`;fs-=6}while(c.measureText(head).width>940&&fs>56);c.fillText(head,80,1228);
-  c.font="500 36px Inter";c.fillStyle="#EDEBFF";c.fillText(sub,80,1295);c.font="600 28px Inter";c.fillStyle="#D9D5FF";c.fillText("Scorri →",900,1295);
+  c.font="500 36px Inter";c.fillStyle="#EDEBFF";c.fillText(sub,80,1295);if(cta!==""){c.font="600 28px Inter";c.fillStyle="#D9D5FF";c.fillText(cta||"Scorri →",900,1295)}
   return cv }
 async function last(){
   await document.fonts.load("800 40px Inter"); const {l:land}=await geo();
