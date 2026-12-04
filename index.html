@@ -353,6 +353,7 @@ details.more[open] .when{margin-top:8px}
 @media(max-width:420px){.budBar{gap:6px}.budBar .bchip{font-size:12.5px;padding:7px 4px}.budBar .bl{display:none}}
 #gBar{position:sticky;top:var(--hdrH,60px);z-index:38;padding-top:6px;padding-bottom:6px;background:var(--app)}
 html body #gBar .pillBar{display:flex!important;position:static!important;left:auto;right:auto;bottom:auto;margin:0!important;max-width:none;box-shadow:0 2px 10px rgba(20,20,60,.08)}
+.wzBackA{font-size:24px;line-height:1;padding:4px 10px}.wzSteps .done{cursor:pointer}
 .tmTog{display:none;border:0;background:var(--c-grey,#eceaf6);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;justify-self:start}
 .setup[data-m="date"] .tmTog{display:inline-block!important;grid-column:1/-1}
 .setup[data-m="date"]:not(.tmOpen) .when label:nth-child(4),.setup[data-m="date"]:not(.tmOpen) .when label:nth-child(5){display:none!important}
@@ -3668,7 +3669,7 @@ function openSheet(code){
   bookCtl.n++;
   WZ={code,d,step:0,ph:0,run:bookCtl.n,p:null,sid:null,rate:null,cur:null,pkgPrice:null,flSel:"pkg",alts:null,err:"",ref:(()=>{try{return hotelFor(d).price}catch(e){return null}})()};
   $("layer").innerHTML=`<div class="scrim" id="scrim"></div><div class="sheet wz" role="dialog" aria-label="Book ${esc_(d.city)}">
-    <div class="wzTop"><button class="linkbtn" id="wzBack">‹ Back</button><b class="wzCity">${esc_(d.city)}</b><button class="linkbtn" id="sheetClose">Close ✕</button></div>
+    <div class="wzTop"><button class="linkbtn wzBackA" id="wzBack" aria-label="Back">←</button><b class="wzCity">${esc_(d.city)}</b><button class="linkbtn" id="sheetClose">Close ✕</button></div>
     <div class="wzSteps" id="wzSteps"></div>
     <div class="wzBody" id="wzBody"></div>
     <div class="wzFoot" id="wzFoot"></div></div>`;
@@ -3680,7 +3681,8 @@ function openSheet(code){
 function wzGo(n){
   if(!WZ) return; WZ.step=n;
   const vn=n===4?0:n===0?1:2;
-  $("wzSteps").innerHTML=WZ_STEPS.map((s,i)=>`<span class="${i<vn?"done":i===vn?"on":""}"><i>${i<vn?"✓":i+1}</i><em>${s}</em></span>`).join("");
+  $("wzSteps").innerHTML=WZ_STEPS.map((s,i)=>`<span class="${i<vn?"done":i===vn?"on":""}"${i<vn?` role="button" tabindex="0" data-sg="${[4,0,3][i]}"`:""}><i>${i<vn?"✓":i+1}</i><em>${s}</em></span>`).join("");
+  $("wzSteps").querySelectorAll("[data-sg]").forEach(e=>e.onclick=()=>wzGo(+e.dataset.sg));
   $("wzBack").style.visibility=n!==4?"visible":"hidden";
   const sh=document.querySelector(".sheet.wz"); if(sh) sh.scrollTop=0;
   if(n>0&&n!==4) try{trk("book_step",{c:WZ.d.city,s:n+1})}catch(e){}
@@ -3693,7 +3695,6 @@ function wzNoMcp(){ $("wzBody").innerHTML+=`<div class="errbox">${mcpMsg({code:"
 /* events of the weekend, right under the hotel: names first, tap for the full list */
 function wzEvents(){
   if(WZ&&WZ.step===4){wzFlX();return}
-  { const b=$("wzEv"); if(b) b.innerHTML=""; return; } /* hotel step: no activities (step 1 + summary have them) */
   const box=$("wzEv"); if(!box||!WZ) return; const d=WZ.d;
   if(EVT[evKey(d)]===undefined&&mcp&&mcp.events) loadEvents(d);
   if(!vxNow(d)){vxGet(d).then(()=>{try{if(WZ&&WZ.code===d.code&&(WZ.step===0||WZ.step===4)) wzEvents()}catch(e){}}); }
@@ -3733,13 +3734,13 @@ function wzHotelHead(){
 function wzHotel(){
   const w=WZ, d=w.d, code=w.code, cur=hotelFor(d);
   const rows=d.hotels.slice().sort((a,b)=>a.price-b.price).map(h=>`<div class="hrow" role="button" tabindex="0" data-j="${h.j}" aria-pressed="${h===cur}"><div><div class="n">${esc_(h.name)}</div><div class="d">${starStr(h.stars)} · ${h.rating?(h.rating/10).toFixed(1)+" "+ratingWord(h.rating):"New"} · ${h.km} km</div></div>${wzPrice(h.price)}</div>`).join("");
-  $("wzBody").innerHTML=`<div id="wzEv"></div><div class="wzGal" id="wzGal"></div>
+  $("wzBody").innerHTML=`<div class="wzGal" id="wzGal"></div>
     <div class="wzHd" id="wzHd"></div>
     <p class="muted wzMeta">${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${wzPeople()}${hrsOf(d)>0?` · <span class="hours">${hrsOf(d)} hours there</span>`:""}</p>
 
     ${w.err?`<div class="errbox">${w.err}</div>`:""}
     <span class="eyebrow">${L3("Choose your hotel · total price of your trip (flights + hotel), change vs your first price","Scegli l'hotel · prezzo totale del viaggio (voli + hotel), differenza rispetto al prezzo iniziale","Elige tu hotel · precio total del viaje (vuelos + hotel), diferencia con tu precio inicial")}</span>${rows}
-    <div id="sheetSplit">${splitHTML(code,cur.price,true)}</div>${S.budgetOn?`<div id="sheetMargin">${marginHTML(cur.price)}</div>`:""}`;
+    <div id="sheetSplit">${splitHTML(code,cur.price,true)}</div>${S.budgetOn?`<div id="sheetMargin">${marginHTML(cur.price)}</div>`:""}<div id="wzEv"></div>`;
   w.err="";
   wzGalWire(); wzGal(); wzHotelHead(); wzEvents();
   const photos=h=>{const p=loadDetail(d,h); if(p&&p.then) p.then(()=>{if(wzLive(w)&&w.step===0&&hotelFor(d)===h) wzGal()});};
@@ -3875,9 +3876,9 @@ async function wzReview(){
   const alt=w.flSel!=="pkg"&&(w.alts||[]).find(x=>String(x.transport_id)===w.flSel);
   const legs=alt?wzAltLegs(alt):wzPkgLegs(w.p).html;
   $("wzBody").innerHTML=`<div class="wzSum">
-      <div class="wzRow wzRc"><span>🏨</span><div><b>${esc_(w.p.hotel&&w.p.hotel.name||h.name)}</b><small>${starStr(h.stars)} · ${nightsOf()} night${nightsOf()>1?"s":""} · ${dfmt(S.trip.from)} → ${dfmt(S.trip.to)}</small></div><button class="wzChg" data-chg="0">Change</button></div>
-      <div class="wzRow wzRc"><span>🛏️</span><div><b>${esc_(String(room.room_name||"").trim())}</b><small>${MEAL[room.meal_plan]||esc_(room.meal_plan||"")} · ${esc_(wzCanc(room.cancellation))}</small></div><button class="wzChg" data-chg="1">Change</button></div>
-      <div class="wzRow wzRc wzFlRow"><span>✈️</span><div class="legs"><b class="wzRt">${L3("Flights","Voli","Vuelos")}</b>${legs}${!alt&&hasTimes()&&!wzPkgLegs(w.p).fits?`<small class="warn">Doesn't match your times (${timeTxt()}): tap Change for other flights</small>`:""}</div><button class="wzChg" data-chg="2">Change</button></div>
+      <div class="wzRow wzRc"><span>🏨</span><div><b>${esc_(w.p.hotel&&w.p.hotel.name||h.name)}</b><small>${starStr(h.stars)} · ${nightsOf()} night${nightsOf()>1?"s":""} · ${dfmt(S.trip.from)} → ${dfmt(S.trip.to)}</small></div></div>
+      <div class="wzRow wzRc"><span>🛏️</span><div><b>${esc_(String(room.room_name||"").trim())}</b><small>${MEAL[room.meal_plan]||esc_(room.meal_plan||"")} · ${esc_(wzCanc(room.cancellation))}</small></div></div>
+      <div class="wzRow wzRc wzFlRow"><span>✈️</span><div class="legs"><b class="wzRt">${L3("Flights","Voli","Vuelos")}</b>${legs}${!alt&&hasTimes()&&!wzPkgLegs(w.p).fits?`<small class="warn">Doesn't match your times (${timeTxt()}) </small>`:""}</div></div>
     </div><div id="wzTotal"></div>`;
   $("wzBody").querySelectorAll("[data-chg]").forEach(b=>b.onclick=()=>wzGo(+b.dataset.chg));
   $("wzFoot").innerHTML=`<div class="step" id="wzPrep"><span class="spin"></span>Preparing your checkout…</div>`;
@@ -5821,7 +5822,7 @@ const airLogo=c=>{c=String(c||"").toUpperCase(); return /^[A-Z0-9]{2}$/.test(c)?
 /* one flight option = a slim card: two leg rows like on the main card, price + difference on the right, tiny airline logo(s) bottom-right */
 async function wzFlP(w){
   if(w.flP) return w.flP; w.flP={};
-  try{ const r=await mcp.callTool(LM,"search_flights",{departure:ORI(),arrival:w.d.code,start_date:S.trip.from,end_date:S.trip.to,adults:Math.max(1,+S.trip.adults||1),max_results:40});
+  try{ const r=await mcp.callTool(LM,"search_flights",{departure:ORI(),arrival:w.d.code,start_date:S.trip.from,end_date:S.trip.to,adults:Math.max(1,+S.trip.adults||1),max_results:30});
     (((r&&r.payload)||r||{}).flights||[]).forEach(f=>{const m=/SCHv01(.+?)&/.exec(f.deeplink||""), o=/(\d\d:\d\d)/.exec(f.outbound||""), b=/(\d\d:\d\d)/.exec(f.return||""), v=(+f.price_amount||0)/100; if(!v) return; if(m) w.flP["k"+m[1]]=v; if(o&&b){const k="t"+o[1]+"-"+b[1]; w.flP[k]=Math.min(w.flP[k]==null?1e9:w.flP[k],v)}});
   }catch(e){}
   return w.flP }
