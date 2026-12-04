@@ -44,6 +44,11 @@ module.exports = async function social(req, res) {
       const id = String(q.id || ""), p = await get(id); if (!p) return J(res, 404, { error: "not found" }); if (p.status === "sending") return J(res, 409, { error: "sta uscendo" });
       await kv.cmd(["ZREM", "sq:idx", id]); await kv.cmd(["ZREM", "sq:pend", id]); await kv.cmd(["DEL", `sq:post:${id}`]); for (let i = 1; i <= p.n; i++) await kv.cmd(["DEL", `sq:img:${id}:${i}`]); return J(res, 200, { ok: 1 });
     }
+    if (op === "retry" && owner) { // put a failed (or stuck "sending") post back in the queue
+      const id = String(q.id || ""), p = await get(id); if (!p) return J(res, 404, { error: "not found" });
+      if (p.status !== "failed" && p.status !== "sending") return J(res, 409, { error: "non serve" });
+      p.status = "scheduled"; p.error = ""; await put(p); await kv.cmd(["ZADD", "sq:pend", p.when, id]); return J(res, 200, { ok: 1 });
+    }
     if (op === "due") { // the automation: the earliest post whose time has come; it is marked "sending" at once so it can never go out twice
       const ids = await kv.cmd(["ZRANGEBYSCORE", "sq:pend", "-inf", Date.now(), "LIMIT", 0, 5]) || [];
       for (const id of ids) { const p = await get(id); if (!p || p.status !== "scheduled") { await kv.cmd(["ZREM", "sq:pend", id]); continue; }
