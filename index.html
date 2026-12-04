@@ -353,7 +353,7 @@ details.more[open] .when{margin-top:8px}
 @media(max-width:420px){.budBar{gap:6px}.budBar .bchip{font-size:12.5px;padding:7px 4px}.budBar .bl{display:none}}
 #gBar{position:sticky;top:var(--hdrH,60px);z-index:38;padding-top:6px;padding-bottom:6px;background:var(--app)}
 html body #gBar .pillBar{display:flex!important;position:static!important;left:auto;right:auto;bottom:auto;margin:0!important;max-width:none;box-shadow:0 2px 10px rgba(20,20,60,.08)}
-.wzBackA{font-size:24px;line-height:1;padding:4px 10px}.wzSteps .done{cursor:pointer}
+.pother .okT{color:#fff;background:#1FA463;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:15px;flex:none}.wzBackA{font-size:24px;line-height:1;padding:4px 10px}.wzSteps .done{cursor:pointer}
 .tmTog{display:none;border:0;background:var(--c-grey,#eceaf6);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;justify-self:start}
 .setup[data-m="date"] .tmTog{display:inline-block!important;grid-column:1/-1}
 .setup[data-m="date"]:not(.tmOpen) .when label:nth-child(4),.setup[data-m="date"]:not(.tmOpen) .when label:nth-child(5){display:none!important}
@@ -2217,9 +2217,10 @@ html body .actions .act.like{color:#fff}
       <div id="svTop3"></div>
       <div id="alertBtnWrap"></div>
       
+      <div id="svMapSlot"></div>
+      <div class="cmp" id="cmpWrap" hidden><table id="cmp"></table></div>
       <div id="savedList" class="sec" style="margin-top:0"></div>
       <section id="savedEv" class="svEv" hidden aria-label="What to do this weekend"></section>
-      <div class="cmp" id="cmpWrap" hidden><table id="cmp"></table></div>
       <div class="toggle box"><label for="split">Show price per person</label><input id="split" type="checkbox"></div>
     </div>
   </main>
@@ -3651,9 +3652,9 @@ let WZ=null;
 const uiLang=()=>document.documentElement.lang==="it"?"it":"en";
 const wzCanc=c=>{const m=/^(.*?)(?:until|fino al?|entro il)\s*(\d{4}-\d{2}-\d{2})\s*$/i.exec(String(c||"").trim()); return m?`${/gratu|free/i.test(m[1])?"Free cancellation":m[1].trim()} until ${dfmt(m[2])}`:String(c||"");};
 const wzFl=()=>{const v=WZ&&SPLIT[splitKey(WZ.code)];return v&&v!=="busy"?v.fl:null};
-function wzPriceInner(total){const r=WZ&&WZ.ref; let dl="",cl="";
-  if(r!=null){const x=Math.round(total-r); if(Math.abs(x)<1){dl=L3("Your price","Il tuo prezzo","Tu precio")}else{dl=(x>0?"+":"−")+eur(Math.abs(x)); cl=x>0?" up":" dn"}}
-  else dl=L3("incl. flights","voli inclusi","vuelos incl.");
+function wzPriceInner(total){const r=WZ&&WZ.ref; let dl="",cl=""; const _f=wzFl(), tot0=total; if(_f&&total-_f>=total*0.12) total=total-_f;
+  if(r!=null){const x=Math.round(tot0-r); if(Math.abs(x)<1){dl=L3("Your price","Il tuo prezzo","Tu precio")}else{dl=(x>0?"+":"−")+eur(Math.abs(x)); cl=x>0?" up":" dn"}}
+  else dl=(tot0!==total)?L3("hotel only","solo hotel","solo hotel"):L3("incl. flights","voli inclusi","vuelos incl.");
   return `${eur(total)}<small class="wzd${cl}">${dl}</small>`;}
 const wzPrice=total=>`<div class="pr wzp" data-wzp="${total}">${wzPriceInner(total)}</div>`;
 function wzPrices(){if(!WZ) return; document.querySelectorAll("[data-wzp]").forEach(el=>el.innerHTML=wzPriceInner(+el.dataset.wzp));}
@@ -3694,7 +3695,7 @@ function wzNoMcp(){ $("wzBody").innerHTML+=`<div class="errbox">${mcpMsg({code:"
 
 /* events of the weekend, right under the hotel: names first, tap for the full list */
 function wzEvents(){
-  if(WZ&&WZ.step===4){wzFlX();return}
+  if(WZ&&(WZ.step===4||WZ.step===0)){wzFlX();return}
   const box=$("wzEv"); if(!box||!WZ) return; const d=WZ.d;
   if(EVT[evKey(d)]===undefined&&mcp&&mcp.events) loadEvents(d);
   if(!vxNow(d)){vxGet(d).then(()=>{try{if(WZ&&WZ.code===d.code&&(WZ.step===0||WZ.step===4)) wzEvents()}catch(e){}}); }
@@ -3739,8 +3740,8 @@ function wzHotel(){
     <p class="muted wzMeta">${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${wzPeople()}${hrsOf(d)>0?` · <span class="hours">${hrsOf(d)} hours there</span>`:""}</p>
 
     ${w.err?`<div class="errbox">${w.err}</div>`:""}
-    <span class="eyebrow">${L3("Choose your hotel · total price of your trip (flights + hotel), change vs your first price","Scegli l'hotel · prezzo totale del viaggio (voli + hotel), differenza rispetto al prezzo iniziale","Elige tu hotel · precio total del viaje (vuelos + hotel), diferencia con tu precio inicial")}</span>${rows}
-    <div id="sheetSplit">${splitHTML(code,cur.price,true)}</div>${S.budgetOn?`<div id="sheetMargin">${marginHTML(cur.price)}</div>`:""}<div id="wzEv"></div>`;
+    <span class="eyebrow">${L3("Choose your hotel · hotel price only (flights excluded), change vs your current choice","Scegli l'hotel · solo prezzo hotel (voli esclusi), differenza rispetto alla scelta attuale","Elige tu hotel · solo precio del hotel (sin vuelos), diferencia con tu elección actual")}</span>${rows}
+    <div id="sheetSplit">${splitHTML(code,cur.price,true)}</div>${S.budgetOn?`<div id="sheetMargin">${marginHTML(cur.price)}</div>`:""}<div id="wzFlX"></div>`;
   w.err="";
   wzGalWire(); wzGal(); wzHotelHead(); wzEvents();
   const photos=h=>{const p=loadDetail(d,h); if(p&&p.then) p.then(()=>{if(wzLive(w)&&w.step===0&&hotelFor(d)===h) wzGal()});};
@@ -4283,7 +4284,7 @@ function renderPanels(){
     </div>
     ${gal.length>1?bentoHTML(gal,"data-ph"):gal.length?`<div class="pgal"><img src="${esc_(gal[0].img)}" alt="${esc_(h.name)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;pgal-ph&quot;>🏨</div>'"></div>`:wait?bentoSkel(4):`<div class="pgal"><div class="pgal-ph">🏨</div></div>`}
     ${det===null?`<p class="pnote">Rooms and photos for this hotel are not available right now. Pick another hotel below.</p>`:""}
-    ${others.length>1?`<span class="eyebrow">Other hotels in ${esc_(d.city)} · tap to switch</span>${others.map(x=>`<button class="pother${x.hid===h.hid?" on":""}" data-j="${x.j}" aria-pressed="${x.hid===h.hid}"><span class="po-img">${x.img?`<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:"🏨"}</span><span class="po-t"><b>${esc_(x.name)}</b><small>${starStr(x.stars)}${x.km!=null?` · ${x.km} km`:""}</small></span><b>${x.hid===h.hid?eur(x.price):(x.price>=h.price?"+":"−")+eur(Math.abs(x.price-h.price))}</b></button>`).join("")}`:""}
+    ${others.length>1?`<span class="eyebrow">Other hotels in ${esc_(d.city)} · tap to switch</span>${others.map(x=>`<button class="pother${x.hid===h.hid?" on":""}" data-j="${x.j}" aria-pressed="${x.hid===h.hid}"><span class="po-img">${x.img?`<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:"🏨"}</span><span class="po-t"><b>${esc_(x.name)}</b><small>${starStr(x.stars)}${x.km!=null?` · ${x.km} km`:""}</small></span>${x.hid===h.hid?`<b class="okT" aria-label="Selected">✓</b>`:`<b>${(x.price>=h.price?"+":"−")+eur(Math.abs(x.price-h.price))}</b>`}</button>`).join("")}`:""}
     <p class="pupd">${at?`Prices checked at ${new Date(at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}`:"Saved sample prices"} · final price confirmed by lastminute.com at checkout</p>
   </div>`;
   I.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>openSight(d,+b.dataset.sg));
@@ -4662,9 +4663,10 @@ function renderSaved(){
   try{renderAlertBtn()}catch(e){}
   try{renderSavedEvents()}catch(e){}
   const L=$("savedList");
-  if(!S.saved.length){L.innerHTML=`<div class="box"><p>Nothing saved yet. Swipe right on a weekend you like.</p></div>`;$("cmpWrap").hidden=true;return}
+  if(!S.saved.length){{const ms=$("svMapSlot"); if(ms) ms.innerHTML=""} L.innerHTML=`<div class="box"><p>Nothing saved yet. Swipe right on a weekend you like.</p></div>`;$("cmpWrap").hidden=true;return}
   const items=S.saved.map(s=>{const d=DATA.find(x=>x.code===s.code);const h=d.hotels[s.j];return {d,h}});
-  L.innerHTML=(window.faMapOk&&window.faMapOk()?`<button type="button" class="svMap" id="svMap">🗺️ ${bpT("See them on the map","Vedile sulla mappa","Verlos en el mapa")}</button>`:"")+items.map(({d,h})=>`<div class="item open" role="button" tabindex="0" data-open="${d.code}" aria-label="Open ${d.city}"><div class="thumb">${art(d,true)}</div><div><h3>${d.city}</h3><div class="sub">${starStr(h.stars)} ${h.name}</div>${planBadge(d,h)}${leftBadge(d,h)}<div class="vlink">View & book ›</div></div><div><div class="p">${S.split?eur(h.price/2)+" pp":eur(h.price)}</div><button class="rm" data-rm="${d.code}">Remove</button></div></div>`).join("");
+  {const ms=$("svMapSlot"); if(ms) ms.innerHTML=(window.faMapOk&&window.faMapOk()?`<button type="button" class="svMap" id="svMap">🗺️ ${bpT("See them on the map","Vedile sulla mappa","Verlos en el mapa")}</button>`:"")}
+  L.innerHTML=items.map(({d,h})=>`<div class="item open" role="button" tabindex="0" data-open="${d.code}" aria-label="Open ${d.city}"><div class="thumb">${art(d,true)}</div><div><h3>${d.city}</h3><div class="sub">${starStr(h.stars)} ${h.name}</div>${planBadge(d,h)}${leftBadge(d,h)}<div class="vlink">View & book ›</div></div><div><div class="p">${S.split?eur(h.price/2)+" pp":eur(h.price)}</div><button class="rm" data-rm="${d.code}">Remove</button></div></div>`).join("");
   const sm=$("svMap"); if(sm) sm.onclick=()=>{const m={}; S.saved.forEach(x=>m[x.code]=bpT("Saved","Salvata","Guardada")); window.faMapShow({marks:m,e:"❤️",label:bpT("Your saved places","Le tue mete salvate","Tus destinos guardados")+" · "+S.saved.length,from:"saved"})};
   L.querySelectorAll("[data-rm]").forEach(b=>b.onclick=e=>{e.stopPropagation();S.saved=S.saved.filter(s=>s.code!==b.dataset.rm);updateCount();renderSaved()});
   L.querySelectorAll("[data-open]").forEach(el=>{const go=()=>{const c=el.dataset.open,s=S.saved.find(x=>x.code===c);if(s)S.choice[c]=s.j;openSheet(c)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
@@ -5780,7 +5782,7 @@ const fxBadge=on=>`<i class="fxPlus" aria-hidden="true">${on?"✓":"+"}</i>`;
 function wzFlX(){
   const box=$("wzFlX"); if(!box||!WZ) return; const d=WZ.d, it=xpIt();
   if(EVT[evKey(d)]===undefined&&mcp&&mcp.events) loadEvents(d);
-  if(!vxNow(d)){vxGet(d).then(()=>{try{if(WZ&&WZ.code===d.code&&WZ.step===4) wzFlX()}catch(e){}})}
+  if(!vxNow(d)){vxGet(d).then(()=>{try{if(WZ&&WZ.code===d.code&&(WZ.step===4||WZ.step===0)) wzFlX()}catch(e){}})}
   const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
   const loading=!acts.length&&!ev.length&&(!vxNow(d)||EVT[evKey(d)]==="busy");
   if(loading){box.innerHTML=`<div class="fxRow">${'<div class="fxC pskel" style="height:170px"></div>'.repeat(3)}</div>`;return}
