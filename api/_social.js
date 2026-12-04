@@ -50,8 +50,8 @@ module.exports = async function social(req, res) {
       p.status = "scheduled"; p.error = ""; await put(p); await kv.cmd(["ZADD", "sq:pend", p.when, id]); return J(res, 200, { ok: 1 });
     }
     if (op === "due") { // the automation: the earliest post whose time has come; it is marked "sending" at once so it can never go out twice
-      const ids = await kv.cmd(["ZRANGEBYSCORE", "sq:pend", "-inf", Date.now(), "LIMIT", 0, 5]) || [];
-      for (const id of ids) { const p = await get(id); if (!p || p.status !== "scheduled") { await kv.cmd(["ZREM", "sq:pend", id]); continue; }
+      const ids = await kv.cmd(["ZRANGEBYSCORE", "sq:pend", "-inf", Date.now(), "LIMIT", 0, 30]) || []; const net = q.net === "ig" || q.net === "li" ? q.net : ""; // each network has its own automation
+      for (const id of ids) { const p = await get(id); if (!p || p.status !== "scheduled") { await kv.cmd(["ZREM", "sq:pend", id]); continue; } if (net && !p[net]) continue;
         p.status = "sending"; await put(p); await kv.cmd(["ZREM", "sq:pend", id]);
         const base = "https://" + (req.headers["x-forwarded-host"] || req.headers.host);
         const o = { found: true, id, caption: p.caption, ig: p.ig, li: p.li, liAs: p.liAs, n: p.n }; for (let i = 1; i <= 10; i++) o["img" + i] = i <= p.n ? `${base}/api/stats?social=img&id=${id}&n=${i}` : "";
