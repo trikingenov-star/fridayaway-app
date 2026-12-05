@@ -353,7 +353,7 @@ details.more[open] .when{margin-top:8px}
 @media(max-width:420px){.budBar{gap:6px}.budBar .bchip{font-size:12.5px;padding:7px 4px}.budBar .bl{display:none}}
 #gBar{position:sticky;top:var(--hdrH,60px);z-index:38;padding-top:6px;padding-bottom:6px;background:var(--app)}
 html body #gBar .pillBar{display:flex!important;position:static!important;left:auto;right:auto;bottom:auto;margin:0!important;max-width:none;box-shadow:0 2px 10px rgba(20,20,60,.08)}
-.pother .okT{color:#fff;background:#1FA463;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:15px;flex:none}.wzBackA{font-size:24px;line-height:1;padding:4px 10px}.wzSteps .done{cursor:pointer}
+.pother .okT{color:#fff;background:#F2007D;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:15px;flex:none}.wzBackA{font-size:24px;line-height:1;padding:4px 10px}.wzSteps .done{cursor:pointer}
 .tmTog{display:none;border:0;background:var(--c-grey,#eceaf6);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;justify-self:start}
 .setup[data-m="date"] .tmTog{display:inline-block!important;grid-column:1/-1}
 .setup[data-m="date"]:not(.tmOpen) .when label:nth-child(4),.setup[data-m="date"]:not(.tmOpen) .when label:nth-child(5){display:none!important}
@@ -2108,6 +2108,15 @@ html body .actions .act.like{color:#fff}
 @media (prefers-reduced-motion:reduce){.bp .bpSl{animation:none}}
 .vxC .vxNo{display:flex;align-items:center;justify-content:center;font-size:34px;width:100%;aspect-ratio:3/2;background:rgba(127,127,127,.15);border-radius:10px}
 .tqPromo{display:block;font-style:normal;margin-top:4px;font-size:12px;font-weight:600;color:#C4005F}.tqPromo b{background:#FFE27A;color:#26233A;padding:1px 6px;border-radius:6px;letter-spacing:.3px}
+/* wizard activity cards: big photo cards like the "What to do" sheet */
+#wzFlX .fxRow{gap:12px;padding:4px 16px 12px;margin:6px -16px 14px}
+#wzFlX .fxC{flex:0 0 78%;max-width:300px;border-radius:20px;background:var(--surface);border:0;box-shadow:0 8px 24px rgba(38,35,58,.16);text-align:left;font:inherit;cursor:pointer}
+#wzFlX .fxC.on{box-shadow:0 0 0 2px #F2007D,0 8px 24px rgba(38,35,58,.16)}
+#wzFlX .fxI{height:190px;font-size:40px}
+#wzFlX .fxI em{left:10px;right:auto;bottom:10px;background:#fff;color:#111;font-size:13px;padding:5px 10px}
+#wzFlX .fxC b{font-size:15px;line-height:1.3;padding:12px 14px 0;min-height:2.6em}
+#wzFlX .fxC small{font-size:12.5px;padding:2px 14px 14px;white-space:normal}
+#wzFlX .fxC.on .fxPlus{background:#F2007D}
 </style>
 </head>
 <body>
@@ -5792,7 +5801,7 @@ function wzFlX(){
   const loading=!acts.length&&!ev.length&&(!vxNow(d)||EVT[evKey(d)]==="busy");
   if(loading){box.innerHTML=`<div class="fxRow">${'<div class="fxC pskel" style="height:170px"></div>'.repeat(3)}</div>`;return}
   const inP=id=>planOf(d.code).some(y=>y.id===id);
-  const aC=acts.slice(0,10).map((x,i)=>`<button type="button" class="fxC fxAdd${inP("a:"+(x.id||x.u))?" on":""}" data-fxk="act" data-fi="${i}"><span class="fxI">${fxBadge(inP("a:"+(x.id||x.u)))}🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<em>★ ${x.r.toFixed(1)}</em>`:""}</span><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)}`:""}</small></button>`).join("");
+  const aC=acts.slice(0,10).map((x,i)=>`<button type="button" class="fxC fxAdd${inP("a:"+(x.id||x.u))?" on":""}" data-fxk="act" data-fi="${i}"><span class="fxI">${fxBadge(inP("a:"+(x.id||x.u)))}🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<em>★ ${x.r.toFixed(1)}</em>`:""}</span><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"per person"}`:""}${x.n?` · ${(+x.n).toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"}`:""}</small></button>`).join("");
   const eC=ev.slice(0,10).map((e,i)=>`<button type="button" class="fxC fxAdd${inP("e:"+(e.url||e.name))?" on":""}" data-fxk="ev" data-fi="${i}"><span class="fxI">${fxBadge(inP("e:"+(e.url||e.name)))}${EV_ICON[e.seg]||"🎫"}${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<em>${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}</em></span><b translate="no">${esc_(e.name)}</b><small translate="no">${esc_(e.venue||e.genre||"")}</small></button>`).join("");
   box.innerHTML=(aC?`<span class="eyebrow">🎟️ ${it?"Attività a":"Things to do in"} ${esc_(d.city)}</span><div class="fxRow">${aC}</div>${mapRow(acts.slice(0,10),"flight_step")}`:"")+(eC?`<span class="eyebrow">🎫 ${it?"Eventi durante il viaggio":"Events during your trip"}</span><div class="fxRow">${eC}</div>`:"");
   box.querySelectorAll(".fxAdd").forEach(b=>b.addEventListener("click",ev2=>{ev2.preventDefault(); const i=+b.dataset.fi;
