@@ -3518,10 +3518,11 @@ function bpSlide(el,i){
         <li><span>❤️</span><div><b>${bpT("Keep your favourites","Tieni i preferiti","Guarda tus favoritas")}</b><small>${bpT("They wait for you in Saved","Ti aspettano in Salvati","Te esperan en Guardados")}</small></div></li>
         <li><span>🎟️</span><div><b>${bpT("Book in 3 steps","Prenota in 3 passi","Reserva en 3 pasos")}</b><small>${bpT("Flight, hotel, done","Volo, hotel, fatto","Vuelo, hotel, listo")}</small></div></li>
       </ol></div>${bpDots(1)}${nx}`;
-  else { if(el.dataset.tut||el.dataset.intro) return tutEnd(el); el.dataset.slides="1"; return bpGo(el); }
+  else { if(el.dataset.tut||el.dataset.intro) return tutEnd(el); el.dataset.slides="1"; bpGo(el); const g=el.querySelector("[data-go]"); if(g) g.click(); return; }
   if(el.dataset.tut||el.dataset.intro){ el.querySelectorAll(".bpDots").forEach(d=>d.outerHTML=bpDots(i,2)); if(i===1) el.querySelector("[data-next]").textContent=bpT("Got it","Ho capito","Entendido"); }
   el.querySelector("[data-skip]").onclick=()=>{try{trk("intro_skip",{at:i})}catch(e){} if(el.dataset.tut||el.dataset.intro) tutEnd(el); else bpDone(el,null)};
   el.querySelector("[data-next]").onclick=()=>bpSlide(el,i+1);
+  if(i===1&&!el.dataset.tut&&!el.dataset.intro) el.querySelector("[data-next]").textContent=bpT("Find my weekend","Trova il mio weekend","Encuentra mi fin de semana");
   try{trk("intro_slide",{i})}catch(e){}
 }
 function tutStart(){ if(document.querySelector(".bpTut")) return; const el=document.createElement("div"); el.className="bp bpTut notr"; el.setAttribute("translate","no"); el.dataset.tut="1";
@@ -3539,7 +3540,9 @@ function bpStart(){
   document.body.appendChild(el); el.dataset.sl="1";
   let x0=null; el.addEventListener("pointerdown",e=>{x0=el.querySelector("[data-next]")?e.clientX:null},{passive:true});
   el.addEventListener("pointerup",e=>{if(x0==null)return; const dx=e.clientX-x0; x0=null; const n=el.querySelector("[data-next]"); if(n&&dx<-60) n.click()},{passive:true});
-  bpGo(el); /* first visit without a profile: 2 short screens, then the boarding pass */
+  /* first visit: Hi + How it works; the last button starts the search directly (no separate 🥂 page) */
+  let seen=0; try{seen=localStorage.getItem("fa_slides")}catch(e){}
+  if(seen){ bpGo(el); return; } try{localStorage.setItem("fa_slides","1")}catch(e){} el.dataset.slides="1"; bpSlide(el,0);
 }
 function bpGo(el){
   el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl"><div class="bpArt"><span class="bpTile">🥂</span></div><h1>${bpT("Your next weekend starts here","Il tuo prossimo weekend parte da qui","Tu próximo fin de semana empieza aquí")}</h1><p>${bpT("I look for the best flight + hotel deal from near you. Enjoy!","Cerco il volo + hotel più conveniente da vicino a te. Buon divertimento!","Busco el vuelo + hotel más barato cerca de ti. ¡Disfruta!")}</p></div>${bpMember()||!el.dataset.slides?"":bpDots(2)}<button class="bpBtn" data-go>${bpT("Find my weekend","Trova il mio weekend","Encuentra mi fin de semana")}</button><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
@@ -5335,7 +5338,9 @@ function introAfter(n){ try{ if(localStorage.getItem("fa_slides")) return }catch
   document.body.appendChild(el); try{trk("intro_open",{})}catch(e){} bpSlide(el,0); }
 { const ot=tutEnd; tutEnd=function(el){ const intro=el&&el.classList&&el.classList.contains("bpIntro"); ot.apply(this,arguments);
     if(intro) setTimeout(()=>tipOnce("tour",T3("New here? A 5-step tour shows the main buttons.","Nuovo qui? Un tour di 5 passi ti mostra i pulsanti principali.","¿Nuevo aquí? Un tour de 5 pasos te muestra los botones principales."),T3("Watch the tour","Guarda il tour","Ver el tour"),coachStart),400); };
-  const od=bpDone; bpDone=function(el,openCode){ od.apply(this,arguments); setTimeout(introAfter,openCode?1500:450); }; }
+  const od=bpDone; bpDone=function(el,openCode){ const viaSl=el&&el.dataset&&el.dataset.slides; od.apply(this,arguments); setTimeout(viaSl?tourTip:introAfter,openCode?1500:450); }; }
+function tourTip(n){ if(($("layer")&&$("layer").innerHTML.trim())||document.querySelector(".bp")){ if((n||0)<60) setTimeout(()=>tourTip((n||0)+1),2000); return; }
+  tipOnce("tour",T3("New here? A 5-step tour shows the main buttons.","Nuovo qui? Un tour di 5 passi ti mostra i pulsanti principali.","¿Nuevo aquí? Un tour de 5 pasos te muestra los botones principales."),T3("Watch the tour","Guarda il tour","Ver el tour"),coachStart); }
 /* one-time tips for the screens the short tour no longer covers */
 { const os=showTab; showTab=function(t){ const r=os.apply(this,arguments);
     try{ if(t==="acts") setTimeout(()=>tipOnce("acts",T3("Tap + to add tours, tickets and concerts to your weekend. You book them after the trip.","Tocca + per aggiungere tour, biglietti e concerti al weekend. Li prenoti dopo il viaggio.","Toca + para añadir tours, entradas y conciertos. Los reservas después del viaje.")),600);
@@ -5370,7 +5375,7 @@ function coachStart(){
   try{ if(window.faMapIsOpen&&window.faMapIsOpen()) window.faMapToggle(); showTab("discover"); }catch(e){}
   const front=()=>[...document.querySelectorAll(".card")].filter(c=>c.offsetParent).pop(); const vis=sel=>{const e=sel==="@card"?front():sel==="@book"?(front()||document).querySelector(".bookCta"):document.querySelector(sel); return e&&e.offsetParent&&e.getBoundingClientRect().width>0?e:null};
   const steps=[
-    ["@card",T3("A weekend","Un weekend","Un fin de semana"),T3("Swipe right to save, left to skip. Flight + hotel price per person.","Scorri a destra per salvare, a sinistra per saltare. Prezzo volo + hotel a persona.","Desliza a la derecha para guardar, a la izquierda para saltar.")],
+    ["@card",T3("A weekend","Un weekend","Un fin de semana"),T3("The price is flight + hotel per person. Tap the hotel row to pick another hotel.","Il prezzo è volo + hotel a persona. Tocca la riga dell'hotel per cambiarlo.","El precio es vuelo + hotel por persona. Toca la fila del hotel para cambiarlo.")],
     ["@book",T3("Book","Prenota","Reservar"),T3("Opens flights, hotel and the total. You pay on lastminute.com.","Apre voli, hotel e totale. Paghi su lastminute.com.","Abre vuelos, hotel y total. Pagas en lastminute.com.")],
     ['.tabbar button[data-tab="discover"]',T3("Discover · Map","Scopri · Mappa","Descubrir · Mapa"),T3("Tap it again to switch between cards and the map.","Toccalo di nuovo per passare tra carte e mappa.","Tócalo otra vez para cambiar entre cartas y mapa.")],
     ["#svBtn",T3("Saved & Top 3","Salvati e Top 3","Guardados y Top 3"),T3("Your saved weekends and your Top 3, ranked for you.","I tuoi weekend salvati e la tua Top 3.","Tus guardados y tu Top 3.")],
