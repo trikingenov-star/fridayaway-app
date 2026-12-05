@@ -40,6 +40,7 @@ textarea{min-height:170px}
   <div class="row"><button class="btn" id="make" disabled>Crea slide</button></div>
   <div class="prev" id="prev"></div>
   <button class="btn alt" id="dl" hidden>Scarica tutte (PNG)</button>
+  <button class="btn alt" id="vid" hidden>Crea video TikTok (verticale)</button> <span class="mute" id="vst"></span>
   <textarea id="cap" hidden></textarea>
   <section class="sch" id="sch" hidden>
     <h2>Programma la pubblicazione</h2>
@@ -106,10 +107,28 @@ async function make(){
   OUT.push(await FASocial.last());
   { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); LI=await FASocial.cover(ci,$("head").value,"Scopri tutto su fridayaway.vercel.app",""); }
   $("prev").innerHTML=""; OUT.forEach(c=>{const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}); {const t=document.createElement("div"); t.textContent="Copertina LinkedIn (solo questa immagine):"; t.style.cssText="margin:14px 0 6px;font-weight:700"; $("prev").appendChild(t); const i=new Image(); i.src=LI.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}
-  $("dl").hidden=false; $("cap").hidden=false; $("sch").hidden=false;
+  $("dl").hidden=false; $("vid").hidden=false; $("cap").hidden=false; $("sch").hidden=false;
   $("cap").value=`${$("head").value} ✨\n\n${items.map(x=>`📍 ${x.city} · da €${x.p} a persona`).join("\n")}\n\nTrovi tutte queste attività nell'app, insieme a volo + hotel per il weekend. Link in bio.\n\nFoto: Viator\n\n#weekend #viaggi #avventura #${sel().map(c=>c.tag||c.k).join(" #")} #fridayaway`;
 }
 $("make").onclick=async()=>{ $("make").disabled=true; $("make").textContent="Creo…"; try{await make()}catch(e){alert("Errore foto: "+e.message)} $("make").disabled=false; $("make").textContent="Crea slide" };
+
+/* TikTok: the slides as one vertical video (1080x1920), ~3 s per slide, recorded in the browser */
+$("vid").onclick=async()=>{
+  const b=$("vid"); b.disabled=true; const st=$("vst");
+  try{
+    if(!window.MediaRecorder) throw new Error("Questo browser non sa registrare video: usa Chrome.");
+    const W=1080,H=1920,per=3000,fade=500, cvs=document.createElement("canvas"); cvs.width=W; cvs.height=H; const x=cvs.getContext("2d");
+    const slides=OUT.slice(); const total=slides.length*per;
+    const draw=(i,a)=>{ const c=slides[i]; x.save(); x.globalAlpha=a; x.fillStyle="#1A1550"; x.fillRect(0,0,W,H); x.globalAlpha=a*.35; x.drawImage(c,-420,0,H*c.width/c.height,H); x.globalAlpha=a; const h=W*c.height/c.width, y=(H-h)/2; x.shadowColor="rgba(0,0,0,.4)"; x.shadowBlur=40; x.drawImage(c,0,y,W,h); x.restore() };
+    const types=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm"]; const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
+    const rec=new MediaRecorder(cvs.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:6e6}:{videoBitsPerSecond:6e6}); const parts=[]; rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    const done=new Promise(r=>rec.onstop=r); rec.start(); const t0=performance.now();
+    await new Promise(res=>{ const f=()=>{ const t=performance.now()-t0; if(t>=total){res();return} const i=Math.min(slides.length-1,Math.floor(t/per)), p=t-i*per; x.clearRect(0,0,W,H); draw(i,1); if(p>per-fade&&i<slides.length-1){ draw(i+1,(p-(per-fade))/fade) } st.textContent=`Registro… ${Math.round(t/total*100)}%`; requestAnimationFrame(f) }; f() });
+    rec.stop(); await done;
+    const ext=/mp4/.test(rec.mimeType)?"mp4":"webm", blob=new Blob(parts,{type:rec.mimeType||"video/webm"}), a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`tiktok-${Date.now()}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
+    st.textContent=`Video pronto (${(blob.size/1e6).toFixed(1)} MB, ${Math.round(total/1000)} s, .${ext}). Caricalo su TikTok con la didascalia qui sopra.`;
+  }catch(e){ st.textContent="Errore video: "+e.message }
+  b.disabled=false };
 $("dl").onclick=()=>OUT.forEach((c,i)=>{const a=document.createElement("a"); a.download=`attivita-${i+1}.png`; a.href=c.toDataURL("image/png"); setTimeout(()=>a.click(),i*400)});
 
 /* scheduling: save the slides + time on the site; an automation publishes at that time */
