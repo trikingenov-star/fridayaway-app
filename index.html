@@ -2300,7 +2300,7 @@ html body .setup.pop[data-m]:not([data-m="full"]) .setupIn #setupGo{padding:13px
       <div class="flyrow" role="group" aria-label="Maximum flight time"><span class="chipLbl">Max flight time</span><button class="chip fchip" data-fly="0">Any</button><button class="chip fchip" data-fly="120">2h</button><button class="chip fchip" data-fly="180">3h</button><button class="chip fchip" data-fly="240">4h</button></div>
       <details class="more" id="more"><summary id="moreSum">From, dates &amp; travellers</summary>
       <div class="when" role="group" aria-label="Dates and times">
-        <label>From<select id="orig"><option value="MIL" selected>Milan</option><option value="TRN">Turin</option><option value="GOA">Genoa</option><option value="VRN">Verona</option><option value="VCE">Venice</option><option value="BLQ">Bologna</option><option value="PSA">Pisa</option><option value="FLR">Florence</option><option value="ROM">Rome</option><option value="NAP">Naples</option><option value="BRI">Bari</option><option value="CTA">Catania</option><option value="PMO">Palermo</option><option value="CAG">Cagliari</option><option value="ZRH">Zurich</option><option value="GVA">Geneva</option></select></label>
+        <label>From<select id="orig"><option value="MIL" selected>Milan</option><option value="TRN">Turin</option><option value="GOA">Genoa</option><option value="VRN">Verona</option><option value="VCE">Venice</option><option value="BLQ">Bologna</option><option value="PSA">Pisa</option><option value="FLR">Florence</option><option value="ROM">Rome</option><option value="NAP">Naples</option><option value="BRI">Bari</option><option value="CTA">Catania</option><option value="PMO">Palermo</option><option value="CAG">Cagliari</option><option value="ATH">Athens</option><option value="SKG">Thessaloniki</option></select></label>
         <label>Depart<input id="dFrom" type="date"></label>
         <label>Return<input id="dTo" type="date"></label>
         <label>Leave after<input id="tOut" type="time"></label>
@@ -3017,7 +3017,7 @@ const eur=(n,dec)=>"€"+(dec?n.toFixed(2):Math.round(n).toLocaleString("en-GB")
 const BASE={from:"2026-10-23",to:"2026-10-25",adults:2};
 const ORIG=DATA.map(d=>({code:d.code,hotels:d.hotels.slice()}));
 S.trip={from:BASE.from,to:BASE.to,tOut:"",tIn:"",adults:1,live:false,origin:"MIL"};
-const ORIGINS={"MIL": "Milan", "TRN": "Turin", "GOA": "Genoa", "VRN": "Verona", "VCE": "Venice", "BLQ": "Bologna", "PSA": "Pisa", "FLR": "Florence", "ROM": "Rome", "NAP": "Naples", "BRI": "Bari", "CTA": "Catania", "PMO": "Palermo", "CAG": "Cagliari", "ZRH": "Zurich", "GVA": "Geneva"};
+const ORIGINS={"MIL": "Milan", "TRN": "Turin", "GOA": "Genoa", "VRN": "Verona", "VCE": "Venice", "BLQ": "Bologna", "PSA": "Pisa", "FLR": "Florence", "ROM": "Rome", "NAP": "Naples", "BRI": "Bari", "CTA": "Catania", "PMO": "Palermo", "CAG": "Cagliari", "ATH": "Athens", "SKG": "Thessaloniki"};
 const ORI=()=>S.trip.origin||"MIL"; const oriName=()=>ORIGINS[ORI()]||ORI();
 const nightsOf=()=>Math.round((new Date(S.trip.to)-new Date(S.trip.from))/864e5);
 const dfmt=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
@@ -3261,7 +3261,7 @@ function scoreDest(d){
    (falls back to any mood if none has them all), at least one hotel in budget, and the flight/cancel filters. */
 
 /* ===== max flight time: estimated direct-flight time from the departure airport (great-circle distance at ~750 km/h + 35 min for taxi, climb and descent) ===== */
-const GEO={MIL:[45.46,9.19],TRN:[45.07,7.69],GOA:[44.41,8.93],VRN:[45.44,10.99],VCE:[45.44,12.32],BLQ:[44.49,11.34],PSA:[43.72,10.4],FLR:[43.77,11.25],ROM:[41.9,12.5],NAP:[40.85,14.27],BRI:[41.12,16.87],CTA:[37.5,15.09],PMO:[38.12,13.36],CAG:[39.22,9.12],ZRH:[47.37,8.54],GVA:[46.2,6.14],
+const GEO={MIL:[45.46,9.19],TRN:[45.07,7.69],GOA:[44.41,8.93],VRN:[45.44,10.99],VCE:[45.44,12.32],BLQ:[44.49,11.34],PSA:[43.72,10.4],FLR:[43.77,11.25],ROM:[41.9,12.5],NAP:[40.85,14.27],BRI:[41.12,16.87],CTA:[37.5,15.09],PMO:[38.12,13.36],CAG:[39.22,9.12],ATH:[37.98,23.73],SKG:[40.64,22.94],
  BCN:[41.39,2.17],LIS:[38.72,-9.14],VLC:[39.47,-0.38],AGP:[36.72,-4.42],ATH:[37.98,23.73],OPO:[41.15,-8.61],TFS:[28.29,-16.63],PRG:[50.08,14.44],BUD:[47.5,19.04],VIE:[48.21,16.37],PAR:[48.86,2.35],SPU:[43.51,16.44],AMS:[52.37,4.9],CPH:[55.68,12.57],MAD:[40.42,-3.7],SVQ:[37.39,-5.98],PMI:[39.57,2.65],IBZ:[38.91,1.43],MAH:[39.89,4.26],ALC:[38.35,-0.48],BIO:[43.26,-2.93],GRX:[37.18,-3.6],LPA:[28.12,-15.43],ACE:[29.05,-13.59],FUE:[28.45,-13.86],FAO:[37.02,-7.93],FNC:[32.65,-16.91],LYS:[45.76,4.84],MRS:[43.3,5.37],NCE:[43.7,7.27],BOD:[44.84,-0.58],LON:[51.51,-0.13],EDI:[55.95,-3.19],DUB:[53.35,-6.26],BRU:[50.85,4.35],BER:[52.52,13.4],MUC:[48.14,11.58],HAM:[53.55,9.99],STO:[59.33,18.07],OSL:[59.91,10.75],HEL:[60.17,24.94],REK:[64.15,-21.94],RIX:[56.95,24.11],TLL:[59.44,24.75],WAW:[52.23,21.01],KRK:[50.06,19.94],GDN:[54.35,18.65],DBV:[42.65,18.09],ZAD:[44.12,15.23],ZAG:[45.81,15.98],TIA:[41.33,19.82],BEG:[44.79,20.45],SOF:[42.7,23.32],OTP:[44.43,26.1],JTR:[36.39,25.46],JMK:[37.45,25.33],HER:[35.34,25.14],RHO:[36.43,28.22],CFU:[39.62,19.92],SKG:[40.64,22.94],MLA:[35.9,14.51],LCA:[34.92,33.62],IST:[41.01,28.98],ADB:[38.42,27.14],RAK:[31.63,-8.01],BDS:[40.63,17.94],OLB:[40.92,9.5],AHO:[40.56,8.32],SUF:[38.91,16.24]};
 function flyMin(code){
   const a=GEO[ORI()], b=GEO[code]; if(!a||!b) return null;
@@ -6130,7 +6130,7 @@ function qReadRender(){
 $("q").addEventListener("input",qReadRender); window.addEventListener("fa-lang",qReadRender); qReadRender();
 
 /* ===== wow on first open: departure airport from the phone's position ===== */
-const AIRP={MIL:[45.46,9.19,"Milano","Milan"],TRN:[45.07,7.69,"Torino","Turin"],GOA:[44.41,8.93,"Genova","Genoa"],VRN:[45.44,10.99,"Verona","Verona"],VCE:[45.44,12.32,"Venezia","Venice"],BLQ:[44.49,11.34,"Bologna","Bologna"],PSA:[43.72,10.4,"Pisa","Pisa"],FLR:[43.77,11.26,"Firenze","Florence"],ROM:[41.9,12.5,"Roma","Rome"],NAP:[40.85,14.27,"Napoli","Naples"],BRI:[41.12,16.87,"Bari","Bari"],CTA:[37.5,15.09,"Catania","Catania"],PMO:[38.12,13.36,"Palermo","Palermo"],CAG:[39.22,9.12,"Cagliari","Cagliari"],ZRH:[47.37,8.54,"Zurigo","Zurich"],GVA:[46.2,6.14,"Ginevra","Geneva"]};
+const AIRP={MIL:[45.46,9.19,"Milano","Milan"],TRN:[45.07,7.69,"Torino","Turin"],GOA:[44.41,8.93,"Genova","Genoa"],VRN:[45.44,10.99,"Verona","Verona"],VCE:[45.44,12.32,"Venezia","Venice"],BLQ:[44.49,11.34,"Bologna","Bologna"],PSA:[43.72,10.4,"Pisa","Pisa"],FLR:[43.77,11.26,"Firenze","Florence"],ROM:[41.9,12.5,"Roma","Rome"],NAP:[40.85,14.27,"Napoli","Naples"],BRI:[41.12,16.87,"Bari","Bari"],CTA:[37.5,15.09,"Catania","Catania"],PMO:[38.12,13.36,"Palermo","Palermo"],CAG:[39.22,9.12,"Cagliari","Cagliari"],ATH:[37.98,23.73,"Atene","Athens"],SKG:[40.64,22.94,"Salonicco","Thessaloniki"]};
 function nearestAirport(lat,lon){let best=null,bd=1e9;for(const c in AIRP){const a=AIRP[c],dx=(a[0]-lat)*Math.PI/180,dy=(a[1]-lon)*Math.PI/180*Math.cos(lat*Math.PI/180),d=Math.sqrt(dx*dx+dy*dy)*6371;if(d<bd){bd=d;best=c}}return bd<250?best:null}
 function geoNote(code,auto){
   const old=$("geoNote"); if(old) old.remove(); const vb=$("vibeBar"); if(!vb) return;
@@ -6158,7 +6158,7 @@ async function setOriginAuto(code,announce){
   const go=async()=>{
     const done=code=>{ if(!code) return; try{localStorage.setItem("fa_orig",code)}catch(e){} setOriginAuto(code,true); };
     if(navigator.geolocation){
-      navigator.geolocation.getCurrentPosition(p=>done(nearestAirport(p.coords.latitude,p.coords.longitude)),()=>{ let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){} done(tz==="Europe/Zurich"?"ZRH":null)},{timeout:8000,maximumAge:6e5});
+      navigator.geolocation.getCurrentPosition(p=>done(nearestAirport(p.coords.latitude,p.coords.longitude)),()=>{ let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){} done(tz==="Europe/Athens"?"ATH":null)},{timeout:8000,maximumAge:6e5});
     }
   };
   let tries=0; const wait=()=>{ if(S.cover==="on"&&tries++<40) return setTimeout(wait,700); go(); }; setTimeout(wait,1200);
