@@ -2091,6 +2091,32 @@ html body #gBar .pillBar{pointer-events:auto}
 .wkTot .wkSum{border-top:1px dashed var(--line);padding-top:7px;font-size:15px}.wkTot .wkSum b{font-size:18px;color:var(--primary)}
 #wzTotal .plan,#wzTotal .planEmpty{margin:0 0 12px}
 @media (min-width:1024px){ html body .sheet.wz .wzGal{height:120px} html body .sheet.wz .wzFlArt{height:96px} html body .sheet.wz .wzFlArt .city h2{font-size:22px} }
+/* moods: same emoji everywhere, 6 + "+5 more" in the mood bar */
+#vibeBar .chip[data-v]::before{margin-right:5px}
+#vibeBar .chip[data-v="sea"]::before,.suCh [data-sm="sea"]::before{content:"🏖️"}#vibeBar .chip[data-v="food"]::before{content:"🍝"}#vibeBar .chip[data-v="culture"]::before{content:"🏛️"}#vibeBar .chip[data-v="city"]::before{content:"🏙️"}#vibeBar .chip[data-v="nightlife"]::before{content:"🍸"}#vibeBar .chip[data-v="relax"]::before{content:"🧖"}#vibeBar .chip[data-v="sun"]::before{content:"☀️"}#vibeBar .chip[data-v="island"]::before{content:"🏝️"}#vibeBar .chip[data-v="nature"]::before{content:"🌿"}#vibeBar .chip[data-v="romantic"]::before{content:"💕"}#vibeBar .chip[data-v="shopping"]::before{content:"🛍️"}
+.suCh [data-sm="sea"]::before{content:none}
+#vibeBar .vMore{display:none}#vibeBar.vOpen .vMore{display:inline-flex}
+.vMoreBtn{border:1.5px dashed var(--primary);background:transparent;color:var(--primary);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+/* budget presets */
+.bPre{display:none;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+html body .setup[data-m="budget"] .setupIn .ask>.bPre,html body .setup[data-m="budget"] .bPre{display:flex!important}
+html body .setup:not([data-m="budget"]) .bPre{display:none!important}
+.bPre button{flex:1 1 0;min-width:56px;border:0;border-radius:999px;padding:9px 6px;font:inherit;font-weight:800;font-size:13.5px;background:var(--c-grey,#eceaf6);color:var(--ink);cursor:pointer}
+.bPre button[aria-pressed="true"]{background:var(--c-dark,var(--primary));color:#fff}
+/* Activities page: square photo cards (phone 2 columns, desktop 3 / 4) */
+main[data-s="acts"] .xpGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (min-width:1024px){ main[data-s="acts"] .xpGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px} }
+@media (min-width:1280px){ main[data-s="acts"] .xpGrid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+html body main[data-s="acts"] .xpGrid .xpIt{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;margin:0;border-radius:16px;overflow:hidden;position:relative;min-width:0}
+html body main[data-s="acts"] .xpGrid .xpIt .evImg{width:100%;height:auto;aspect-ratio:1/1;border-radius:0;flex:none;display:grid;place-items:center;font-size:38px;background:var(--c-soft,#f2f1fa)}
+html body main[data-s="acts"] .xpGrid .xpIt .evImg img{width:100%;height:100%;object-fit:cover}
+html body main[data-s="acts"] .xpGrid .xpIt .xpMid,html body main[data-s="acts"] .xpGrid .xpIt>a{padding:9px 10px 0;min-width:0;flex:1}
+html body main[data-s="acts"] .xpGrid .xpIt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.25}
+html body main[data-s="acts"] .xpGrid .xpIt small{display:block;font-size:12px;margin-top:3px}
+html body main[data-s="acts"] .xpGrid .xpIt .xpMap{margin-top:6px;max-width:100%}
+html body main[data-s="acts"] .xpGrid .xpIt .xpAdd{position:absolute;top:8px;right:8px;margin:0;min-width:0;padding:7px 11px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.18);font-size:12.5px}
+html body main[data-s="acts"] .xpGrid .xpIt::after{content:"";display:block;height:10px}
+html body main[data-s="acts"] .xpGrid .xpIt:not(.on) .xpAdd{background:#fff!important;color:var(--primary)!important}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -2190,6 +2216,7 @@ html body #gBar .pillBar{pointer-events:auto}
       </div>
       </details>
       <span class="read" id="liveStatus"></span>
+      <div class="bPre" id="bPre" role="group" aria-label="Budget presets"><button type="button" data-bp="150">€150</button><button type="button" data-bp="200">€200</button><button type="button" data-bp="300">€300</button><button type="button" data-bp="450">€450</button><button type="button" data-bp="600">€600</button></div>
       <div class="budget"><label for="b" id="bLabel">Budget</label><input id="b" type="range" min="150" max="3000" step="10" value="450"><b id="bv">€450</b><button class="linkbtn" id="bClear" title="No budget">✕</button></div>
       <span class="read" id="read"></span>
     </div>
@@ -2205,6 +2232,12 @@ html body #gBar .pillBar{pointer-events:auto}
       <button class="chip" data-v="city">City</button>
       <button class="chip" data-v="nightlife">Nightlife</button>
       <button class="chip" data-v="relax">Relax</button>
+      <button class="chip vMore" data-v="sun">Sun</button>
+      <button class="chip vMore" data-v="island">Islands</button>
+      <button class="chip vMore" data-v="nature">Nature</button>
+      <button class="chip vMore" data-v="romantic">Romantic</button>
+      <button class="chip vMore" data-v="shopping">Shopping</button>
+      <button type="button" class="vMoreBtn" id="vMoreBtn">+5 more</button>
     </div>
     <div class="matches" id="liveBar" hidden></div>
     <div class="matches" id="matches" hidden></div>
@@ -4606,7 +4639,7 @@ function renderXP(d){
   const evEmpty=inl&&XPT==="ev"&&!ev.length?`<p class="xpNone">${evBusy?(it?"Cerco concerti, sport e spettacoli…":"Looking for concerts, sport and shows…"):(it?`Nessun concerto, partita o spettacolo su Ticketmaster a ${esc_(d.city)} nelle tue date.`:`No concerts, sport or shows on Ticketmaster in ${esc_(d.city)} for your dates.`)}</p>`:"";
   const empty=qMiss?`<p class="xpNone">${it?("Nessun risultato per \u201c"+esc_(XPQ)+"\u201d a "+esc_(d.city)+". Prova con un'altra parola."):("Nothing found for \u201c"+esc_(XPQ)+"\u201d in "+esc_(d.city)+". Try another word.")}</p>`:evEmpty?evEmpty:!acts.length&&!ev.length?`<p>${it?"Nessuna attività disponibile per ora.":"Nothing available right now."}</p>`:noFit?`<p>${it?"Nessuna attività rientra nel budget rimasto.":"No activity fits the budget you have left."}</p>`:"";
   const note=XPT==="act"&&xl.on?`<div class="xpBud">💡 <span>${it?`Ti restano <b>${eur(xl.left)}</b> di budget`:`You have <b>${eur(xl.left)}</b> of budget left`} · ${XPALL?(it?"mostro tutte":"showing all"):(it?"mostro solo quelle che ci rientrano":"showing only what fits")}</span><button type="button" id="xpAll">${XPALL?(it?"Solo nel budget":"Only in budget"):(it?"Mostra tutte":"Show all")}</button></div>`:XPT==="act"&&xl.over?`<div class="xpBud over">⚠️ <span>${it?`Sei già oltre il budget di <b>${eur(-xl.left)}</b>`:`You are already <b>${eur(-xl.left)}</b> over budget`}</span></div>`:"";
-  o.innerHTML=`<div class="evCard"><button class="evX" aria-label="Close">✕</button><h3>${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</h3><p>${it?"Aggiungi al tuo weekend: le prenoti dopo il volo, una per una":"Add them to your weekend: you book each one after the trip"}${planAdults()>1?(it?` · prezzi per ${planAdults()} persone`:` · prices for ${planAdults()} people`):""}.</p>${tabs}${note}${rows}${empty}<div class="xpFoot"><span>${n?`${it?"Nel piano":"In your plan"}: <b>${n}</b>${v?` · <b>${eur(v)}</b>${planAdults()>1?` (${planAdults()} ${it?"pers.":"people"})`:""}`:""}`:(it?"Niente aggiunto per ora":"Nothing added yet")}</span><button class="xpDone">${it?"Fatto":"Done"}</button></div></div>`;
+  o.innerHTML=`<div class="evCard"><button class="evX" aria-label="Close">✕</button><h3>${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</h3><p>${it?"Aggiungi al tuo weekend: le prenoti dopo il volo, una per una":"Add them to your weekend: you book each one after the trip"}${planAdults()>1?(it?` · prezzi per ${planAdults()} persone`:` · prices for ${planAdults()} people`):""}.</p>${tabs}${note}${inl?`<div class="xpGrid">${rows}</div>`:rows}${empty}<div class="xpFoot"><span>${n?`${it?"Nel piano":"In your plan"}: <b>${n}</b>${v?` · <b>${eur(v)}</b>${planAdults()>1?` (${planAdults()} ${it?"pers.":"people"})`:""}`:""}`:(it?"Niente aggiunto per ora":"Nothing added yet")}</span><button class="xpDone">${it?"Fatto":"Done"}</button></div></div>`;
   { const ex=o.querySelector(".evX"), xd=o.querySelector(".xpDone"), cl=()=>{ if(o===ov) o.hidden=true; }; if(ex) ex.onclick=cl; if(xd) xd.onclick=cl; }
   o.querySelectorAll("[data-xpt]").forEach(b=>b.onclick=()=>{XPT=b.dataset.xpt;XPEV=XPT==="ev";renderXP(d)});
   const xa=o.querySelector("#xpAll"); if(xa) xa.onclick=()=>{XPALL=!XPALL;renderXP(d)};
@@ -5150,6 +5183,18 @@ function svKeepMaybe(){ if(SVK||(AC.tok&&AC.user)||!S.saved.length) return; SVK=
     trk("svkeep",{a:"shown",n});
   },1400);
 }
+
+/* mood bar: first 6 moods, "+5 more" opens the rest (opens by itself when one of them is selected) */
+(()=>{ const vb=$("vibeBar"), mb=$("vMoreBtn"); if(!vb||!mb) return;
+  const lab=()=>{ mb.textContent=vb.classList.contains("vOpen")?L3("Less","Meno","Menos"):L3("+5 more","+5 altri","+5 más") };
+  const auto=()=>{ if([...vb.querySelectorAll(".vMore")].some(c=>S.vibes.has(c.dataset.v))) vb.classList.add("vOpen"); lab() };
+  mb.onclick=()=>{ vb.classList.toggle("vOpen"); lab() };
+  window.addEventListener("fa-lang",lab); const sc=syncChips; syncChips=function(){ sc.apply(this,arguments); try{auto()}catch(e){} }; auto(); })();
+/* budget presets in the "€450" popover */
+(()=>{ const bp=$("bPre"), r=$("b"); if(!bp||!r) return;
+  const mark=()=>bp.querySelectorAll("[data-bp]").forEach(x=>x.setAttribute("aria-pressed",String(S.budgetOn&&+x.dataset.bp===S.budget)));
+  bp.querySelectorAll("[data-bp]").forEach(x=>x.onclick=()=>{ r.value=x.dataset.bp; r.dispatchEvent(new Event("input",{bubbles:true})); r.dispatchEvent(new Event("change",{bubbles:true})); mark() });
+  r.addEventListener("input",mark); const sc=syncChips; syncChips=function(){ sc.apply(this,arguments); try{mark()}catch(e){} }; mark(); })();
 /* quick help (? in the trip bar): explains the screen you're on */
 function helpPop(){
   const map=window.faMapIsOpen&&window.faMapIsOpen();
