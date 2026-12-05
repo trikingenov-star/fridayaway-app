@@ -2224,6 +2224,11 @@ html body .setup.pop[data-m]:not([data-m="full"]) .setupIn #setupGo{padding:13px
   html body #deck .card .art{flex:1 1 auto;min-height:110px!important}
   html body #deck .card>:not(.art){flex-shrink:0}
 }
+/* first visit: from the 2nd screen the app shows through frosted glass */
+html body .bp{transition:background-color .35s}
+html body .bp.bpGlass:not(.bpOver){background:rgba(8,10,40,.5);-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1)}
+html body .bp.bpOver{-webkit-backdrop-filter:none;backdrop-filter:none}
+html:has(.bp.bpGlass:not(.bpOver)) #deck .cover{visibility:hidden}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -3519,9 +3524,11 @@ function bpSlide(el,i){
         <li><span>🎟️</span><div><b>${bpT("Book in 3 steps","Prenota in 3 passi","Reserva en 3 pasos")}</b><small>${bpT("Flight, hotel, done","Volo, hotel, fatto","Vuelo, hotel, listo")}</small></div></li>
       </ol></div>${bpDots(1)}${nx}`;
   else { if(el.dataset.tut||el.dataset.intro) return tutEnd(el); el.dataset.slides="1"; bpGo(el); const g=el.querySelector("[data-go]"); if(g) g.click(); return; }
+  if(!el.dataset.tut&&!el.dataset.intro&&el.dataset.slides) el.querySelectorAll(".bpDots").forEach(d=>d.outerHTML=bpDots(i,3));
   if(el.dataset.tut||el.dataset.intro){ el.querySelectorAll(".bpDots").forEach(d=>d.outerHTML=bpDots(i,2)); if(i===1) el.querySelector("[data-next]").textContent=bpT("Got it","Ho capito","Entendido"); }
   el.querySelector("[data-skip]").onclick=()=>{try{trk("intro_skip",{at:i})}catch(e){} if(el.dataset.tut||el.dataset.intro) tutEnd(el); else bpDone(el,null)};
   el.querySelector("[data-next]").onclick=()=>bpSlide(el,i+1);
+  el.classList.toggle("bpGlass",i>=1&&!el.dataset.tut);
   if(i===1&&!el.dataset.tut&&!el.dataset.intro) el.querySelector("[data-next]").textContent=bpT("Find my weekend","Trova il mio weekend","Encuentra mi fin de semana");
   try{trk("intro_slide",{i})}catch(e){}
 }
@@ -3548,7 +3555,7 @@ function bpGo(el){
   el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSl"><div class="bpArt"><span class="bpTile">🥂</span></div><h1>${bpT("Your next weekend starts here","Il tuo prossimo weekend parte da qui","Tu próximo fin de semana empieza aquí")}</h1><p>${bpT("I look for the best flight + hotel deal from near you. Enjoy!","Cerco il volo + hotel più conveniente da vicino a te. Buon divertimento!","Busco el vuelo + hotel más barato cerca de ti. ¡Disfruta!")}</p></div>${bpMember()||!el.dataset.slides?"":bpDots(2)}<button class="bpBtn" data-go>${bpT("Find my weekend","Trova il mio weekend","Encuentra mi fin de semana")}</button><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
   el.querySelector("[data-skip]").onclick=()=>bpDone(el,null);
   el.querySelector("[data-go]").onclick=async()=>{
-    el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSpin"></div><p>${bpT("Looking for your weekend…","Cerco il tuo weekend…","Buscando tu fin de semana…")}</p><button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
+    el.innerHTML=`<div class="bpBrand">Friday<b>away</b></div><div class="bpSpin"></div><p>${bpT("Looking for your weekend…","Cerco il tuo weekend…","Buscando tu fin de semana…")}</p>${el.dataset.slides?bpDots(2,3):""}<button class="bpLink" data-skip>${bpT("Skip","Salta","Saltar")}</button>`;
     el.querySelector("[data-skip]").onclick=()=>bpDone(el,null);
     try{localStorage.setItem("fa_geo_asked","1")}catch(e){}
     let code=null;
@@ -3574,7 +3581,7 @@ function bpGo(el){
       <div class="bpPh">${art(best)}<span class="bpStamp">${bpT("FOR YOU","PER TE","PARA TI")}</span></div>
       <div class="bpMeta">${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${ad} ${bpT(ad>1?"adults":"adult",ad>1?"adulti":"adulto",ad>1?"adultos":"adulto")}</div>${wx}
       <div class="bpFt"><span>${bpT("Flight + hotel from","Volo + hotel da","Vuelo + hotel desde")}</span><b>${eur(h.price/(S.split?ad:1))}</b></div></div>
-      <div class="bpTip">${bpT("Swipe right to save · left to skip","Scorri a destra per salvare · a sinistra per saltare","Desliza a la derecha para guardar · a la izquierda para saltar")}</div>
+      ${el.dataset.slides?bpDots(2,3):`<div class="bpTip">${bpT("Swipe right to save · left to skip","Scorri a destra per salvare · a sinistra per saltare","Desliza a la derecha para guardar · a la izquierda para saltar")}</div>`}
       <button class="bpBtn" data-open>${bpT("See this weekend ›","Scopri questo weekend ›","Ver este fin de semana ›")}</button><button class="bpLink" data-more>${bpT("See other destinations","Vedi altre mete","Ver otros destinos")}</button>`;
     try{trk("reveal",{board:0,bp:1,c:best.city,o:o})}catch(e){}
     try{bpSwipe(el,best,h.price/(S.split?ad:1))}catch(e){console.error("bpSwipe",e.message)}
