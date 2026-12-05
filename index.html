@@ -2071,6 +2071,9 @@ html body .actions .act.like{color:#fff}
   html body #mapView:is(.ms-atlas,.ms-soft) .mapTop{top:calc(var(--hdH,62px) + 11px)!important}
   html body #mapView:is(.ms-atlas,.ms-soft) .mapLeg,html body #mapView:is(.ms-atlas,.ms-soft):has(.mapChips:empty) .mapLeg{top:calc(var(--hdH,62px) + 58px)!important}
 }
+/* filter bar on Activities / Together / Saved: no white strip behind it, same see-through glass as on Discover */
+html body #gBar{background:transparent!important;pointer-events:none}
+html body #gBar .pillBar{pointer-events:auto}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
