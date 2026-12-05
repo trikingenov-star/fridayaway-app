@@ -185,8 +185,9 @@ async function tqItems(c, n, l, dbg) {
 async function vxCoords(items, l, dbg) {
   try {
     const codes = items.map((x) => x.id).filter(Boolean).slice(0, 60); if (!codes.length) return;
-    const pb = await vx("/products/bulk", l, { productCodes: codes }, dbg);
-    const list = Array.isArray(pb.j) ? pb.j : (pb.j && (pb.j.products || pb.j.data)) || [];
+    /* /products/bulk is 403 on this account: ask each product on its own (GET /products/{code}), in parallel */
+    const got = await Promise.all(codes.slice(0, 16).map((c) => vx("/products/" + encodeURIComponent(c), l, null, dbg).then((r) => r.j).catch(() => null)));
+    const list = got.filter(Boolean);
     const refOf = (p) => {
       const st = p && p.logistics && p.logistics.start; const a = (Array.isArray(st) ? st : []).map((x) => x && x.location && (x.location.ref || x.location.reference)).filter(Boolean)[0]; if (a) return a;
       const it = p && p.itinerary && (p.itinerary.itineraryItems || []); const b = (it || []).map((x) => x && x.pointOfInterestLocation && x.pointOfInterestLocation.location && (x.pointOfInterestLocation.location.ref || x.pointOfInterestLocation.location.reference)).filter(Boolean)[0];
@@ -230,7 +231,7 @@ const expHandler = async (req, res) => {
   const q = req.query || {}, c = String(q.c || "").toUpperCase(), n = String(q.n || "").slice(0, 60), l = q.l === "it" ? "it" : "en", dbg = [];
   if (!/^[A-Z]{3}$/.test(c) || !n) return res.status(400).json({ error: "bad request" });
   if (!process.env.VIATOR_API_KEY && !(process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY)) return res.status(200).json({ items: [], off: true });
-  const ck = `vx9:${c}:${l}`;
+  const ck = `vx10:${c}:${l}`;
   try {
     if (!q.health) { const hit = await cmd(["GET", ck]).catch(() => null); if (hit) { res.setHeader("cache-control", "public, s-maxage=3600, stale-while-revalidate=86400"); return res.status(200).json(JSON.parse(hit)); } }
     const tqP = tqItems(c, n, l, dbg);
