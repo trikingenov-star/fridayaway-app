@@ -2211,6 +2211,19 @@ html body .setup.pop[data-m]:not([data-m="full"]) .setupIn #setupGo{padding:13px
   html body main[data-s="saved"]>.sec>*{grid-column:1}
   html body main[data-s="saved"]>.sec>#savedEv{grid-column:2;grid-row:1 / span 8;position:sticky;top:calc(var(--hdH,62px) + 70px);max-height:calc(100vh - var(--hdH,62px) - 90px);overflow:auto;margin-top:0!important;scrollbar-width:thin}
 }
+/* intro full screen (first visit), one-time tips */
+.faTip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:10px;width:min(420px,calc(100vw - 24px));box-sizing:border-box;padding:11px 12px;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 12px 34px rgba(20,20,60,.22);border:1px solid var(--line);animation:fadeIn .2s ease;transition:opacity .25s}
+.faTip.out{opacity:0}
+.faTip p{margin:0;flex:1;font-size:13.5px;line-height:1.35}
+.faTip .ftGo{flex:none;border:0;border-radius:999px;padding:8px 12px;background:var(--primary);color:#fff;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.faTip .ftX{flex:none;border:0;background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:4px}
+@media (min-width:1024px){ .faTip{bottom:24px} }
+/* phone card: text keeps its size, only the photo gives way; nothing can spill out of the card */
+@media (max-width:1023px){
+  html body #deck .card{overflow:hidden}
+  html body #deck .card .art{flex:1 1 auto;min-height:110px!important}
+  html body #deck .card>:not(.art){flex-shrink:0}
+}
 /* intro screen 1: a fan of three real weekend cards instead of emoji tiles */
 .bp .bpFan{position:relative;width:250px;height:178px;margin:4px auto 10px}
 .bp .bpFan span{position:absolute;top:8px;left:50%;width:118px;height:158px;margin-left:-59px;border-radius:18px;background:#2b2840 center/cover no-repeat;border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
@@ -3505,9 +3518,9 @@ function bpSlide(el,i){
         <li><span>❤️</span><div><b>${bpT("Keep your favourites","Tieni i preferiti","Guarda tus favoritas")}</b><small>${bpT("They wait for you in Saved","Ti aspettano in Salvati","Te esperan en Guardados")}</small></div></li>
         <li><span>🎟️</span><div><b>${bpT("Book in 3 steps","Prenota in 3 passi","Reserva en 3 pasos")}</b><small>${bpT("Flight, hotel, done","Volo, hotel, fatto","Vuelo, hotel, listo")}</small></div></li>
       </ol></div>${bpDots(1)}${nx}`;
-  else { if(el.dataset.tut) return tutEnd(el); el.dataset.slides="1"; return bpGo(el); }
-  if(el.dataset.tut){ el.querySelectorAll(".bpDots").forEach(d=>d.outerHTML=bpDots(i,2)); if(i===1) el.querySelector("[data-next]").textContent=bpT("Got it","Ho capito","Entendido"); }
-  el.querySelector("[data-skip]").onclick=()=>{try{trk("intro_skip",{at:i})}catch(e){} if(el.dataset.tut) tutEnd(el); else bpDone(el,null)};
+  else { if(el.dataset.tut||el.dataset.intro) return tutEnd(el); el.dataset.slides="1"; return bpGo(el); }
+  if(el.dataset.tut||el.dataset.intro){ el.querySelectorAll(".bpDots").forEach(d=>d.outerHTML=bpDots(i,2)); if(i===1) el.querySelector("[data-next]").textContent=bpT("Got it","Ho capito","Entendido"); }
+  el.querySelector("[data-skip]").onclick=()=>{try{trk("intro_skip",{at:i})}catch(e){} if(el.dataset.tut||el.dataset.intro) tutEnd(el); else bpDone(el,null)};
   el.querySelector("[data-next]").onclick=()=>bpSlide(el,i+1);
   try{trk("intro_slide",{i})}catch(e){}
 }
@@ -5306,6 +5319,29 @@ function svKeepMaybe(){ if(SVK||(AC.tok&&AC.user)||!S.saved.length) return; SVK=
   const keep=()=>{ const h=document.querySelector("header.top"); if(!h||document.body.classList.contains("mapOn")) return; const r=h.getBoundingClientRect(); const R=document.documentElement.style; R.setProperty("--hdL",r.left+"px"); R.setProperty("--hdW",r.width+"px"); };
   addEventListener("resize",keep); setInterval(keep,700); keep();
 })();
+
+/* first visit: after the boarding pass, the two intro screens (full screen); then a small "Watch the tour?" instead of starting it */
+function tipOnce(key,text,btn,fn){ try{ if(localStorage.getItem("fa_tip_"+key)) return; localStorage.setItem("fa_tip_"+key,"1") }catch(e){}
+  const old=document.querySelector(".faTip"); if(old) old.remove();
+  const el=document.createElement("div"); el.className="faTip notr"; el.setAttribute("translate","no"); el.setAttribute("role","status");
+  el.innerHTML=`<span>💡</span><p>${text}</p>${btn?`<button type="button" class="ftGo">${btn}</button>`:""}<button type="button" class="ftX" aria-label="Close">✕</button>`;
+  document.body.appendChild(el); const close=()=>{ el.classList.add("out"); setTimeout(()=>el.remove(),250) };
+  el.querySelector(".ftX").onclick=close; const g=el.querySelector(".ftGo"); if(g) g.onclick=()=>{ close(); try{fn&&fn()}catch(e){} };
+  setTimeout(close,btn?12000:7000); }
+function introAfter(n){ try{ if(localStorage.getItem("fa_slides")) return }catch(e){}
+  if(($("layer")&&$("layer").innerHTML.trim())||document.querySelector(".bp")){ if((n||0)<60) setTimeout(()=>introAfter((n||0)+1),2000); return; }
+  try{localStorage.setItem("fa_slides","1")}catch(e){}
+  const el=document.createElement("div"); el.className="bp bpIntro notr"; el.setAttribute("translate","no"); el.dataset.intro="1";
+  document.body.appendChild(el); try{trk("intro_open",{})}catch(e){} bpSlide(el,0); }
+{ const ot=tutEnd; tutEnd=function(el){ const intro=el&&el.classList&&el.classList.contains("bpIntro"); ot.apply(this,arguments);
+    if(intro) setTimeout(()=>tipOnce("tour",T3("New here? A 5-step tour shows the main buttons.","Nuovo qui? Un tour di 5 passi ti mostra i pulsanti principali.","¿Nuevo aquí? Un tour de 5 pasos te muestra los botones principales."),T3("Watch the tour","Guarda il tour","Ver el tour"),coachStart),400); };
+  const od=bpDone; bpDone=function(el,openCode){ od.apply(this,arguments); setTimeout(introAfter,openCode?1500:450); }; }
+/* one-time tips for the screens the short tour no longer covers */
+{ const os=showTab; showTab=function(t){ const r=os.apply(this,arguments);
+    try{ if(t==="acts") setTimeout(()=>tipOnce("acts",T3("Tap + to add tours, tickets and concerts to your weekend. You book them after the trip.","Tocca + per aggiungere tour, biglietti e concerti al weekend. Li prenoti dopo il viaggio.","Toca + para añadir tours, entradas y conciertos. Los reservas después del viaje.")),600);
+         if(t==="together") setTimeout(()=>tipOnce("together",T3("Decide with friends: everyone swipes, the match wins. Groups of 2+ get a discount code.","Decidete insieme: tutti scorrono, vince il match. In 2 o più c'è un codice sconto.","Decidid juntos: todos deslizan, gana el match. En grupo hay código de descuento.")),600); }catch(e){}
+    return r; }; }
+setTimeout(()=>{ const mt=window.faMapToggle; if(typeof mt!=="function") return; window.faMapToggle=function(){ const r=mt.apply(this,arguments); try{ if(window.faMapIsOpen&&window.faMapIsOpen()) setTimeout(()=>tipOnce("map",T3("Tap a place to see its weekend. Tap Cards (bottom) to go back.","Tocca un luogo per vedere il suo weekend. Tocca Carte (in basso) per tornare.","Toca un lugar para ver su fin de semana. Toca Cartas (abajo) para volver.")),900) }catch(e){} return r; }; },0);
 /* quick help (? in the trip bar): explains the screen you're on */
 function helpPop(){
   const map=window.faMapIsOpen&&window.faMapIsOpen();
@@ -5334,17 +5370,11 @@ function coachStart(){
   try{ if(window.faMapIsOpen&&window.faMapIsOpen()) window.faMapToggle(); showTab("discover"); }catch(e){}
   const front=()=>[...document.querySelectorAll(".card")].filter(c=>c.offsetParent).pop(); const vis=sel=>{const e=sel==="@card"?front():sel==="@book"?(front()||document).querySelector(".bookCta"):document.querySelector(sel); return e&&e.offsetParent&&e.getBoundingClientRect().width>0?e:null};
   const steps=[
-    ["#pbO",T3("Your trip","Il tuo viaggio","Tu viaje"),T3("City, dates, people and budget. Tap any of them to change it.","Città, date, persone e budget. Tocca per cambiarli.","Ciudad, fechas, personas y presupuesto. Toca para cambiarlos.")],
-    ["#pbF, .sumbar.sbx",T3("Filters","Filtri","Filtros"),T3("Pick a mood, max flight time or direct flights only.","Scegli un mood, la durata del volo o solo voli diretti.","Elige un estilo, la duración del vuelo o solo directos.")],
-    ["#pbH",T3("Quick help","Aiuto rapido","Ayuda rápida"),T3("Explains the screen you are on: cards or map.","Spiega la schermata in cui sei: carte o mappa.","Explica la pantalla en la que estás: cartas o mapa.")],
     ["@card",T3("A weekend","Un weekend","Un fin de semana"),T3("Swipe right to save, left to skip. Flight + hotel price per person.","Scorri a destra per salvare, a sinistra per saltare. Prezzo volo + hotel a persona.","Desliza a la derecha para guardar, a la izquierda para saltar.")],
     ["@book",T3("Book","Prenota","Reservar"),T3("Opens flights, hotel and the total. You pay on lastminute.com.","Apre voli, hotel e totale. Paghi su lastminute.com.","Abre vuelos, hotel y total. Pagas en lastminute.com.")],
     ['.tabbar button[data-tab="discover"]',T3("Discover · Map","Scopri · Mappa","Descubrir · Mapa"),T3("Tap it again to switch between cards and the map.","Toccalo di nuovo per passare tra carte e mappa.","Tócalo otra vez para cambiar entre cartas y mapa.")],
-    ['.tabbar button[data-tab="acts"]',T3("Activities","Attività","Actividades"),T3("Tours, tickets and concerts for your weekends. Add them to your plan.","Tour, biglietti e concerti per i tuoi weekend. Aggiungili al piano.","Tours, entradas y conciertos para tus fines de semana.")],
-    ['.tabbar button[data-tab="together"]',T3("Together","Insieme","Juntos"),T3("Decide with friends: everyone swipes, the match wins. Groups save more.","Decidete insieme: tutti scorrono, vince il match. In gruppo risparmi.","Decidid juntos: todos deslizan, gana el match.")],
     ["#svBtn",T3("Saved & Top 3","Salvati e Top 3","Guardados y Top 3"),T3("Your saved weekends and your Top 3, ranked for you.","I tuoi weekend salvati e la tua Top 3.","Tus guardados y tu Top 3.")],
-    [".stBtn",T3("Settings","Impostazioni","Ajustes"),T3("Language, dark mode and this tour.","Lingua, modalità scura e questo tour.","Idioma, modo oscuro y este tour.")],
-    [".userBtn",T3("Profile","Profilo","Perfil"),T3("Sign in to keep your weekends on every device.","Accedi per avere i weekend su ogni dispositivo.","Inicia sesión para tenerlos en todos tus dispositivos.")]
+    ["#pbF, #pbO",T3("Your trip & filters","Viaggio e filtri","Viaje y filtros"),T3("Change city, dates, people and budget, or pick a mood.","Cambia città, date, persone e budget, o scegli un mood.","Cambia ciudad, fechas, personas y presupuesto, o elige un estilo.")]
   ].map(x=>({el:x[0].split(",").map(s=>vis(s.trim())).find(Boolean),t:x[1],d:x[2]})).filter(x=>x.el);
   if(!steps.length) return; let i=0;
   const ov=document.createElement("div"); ov.className="coach"; ov.innerHTML=`<div class="coHole"></div><div class="coTip"><small class="coN"></small><b class="coT"></b><p class="coD"></p><div class="coF"><button type="button" class="coSkip">${T3("Skip","Salta","Saltar")}</button><button type="button" class="coNext"></button></div></div>`;
@@ -6842,8 +6872,12 @@ main[data-s="profile"]>.sec{max-width:980px}
   const run=()=>{ raf=0; const root=document.documentElement, dw=document.querySelector(".deckwrap"), tb=document.querySelector(".tabbar");
     if(!mq.matches||!dw||!tb){root.style.removeProperty("--dh");return}
     if(document.body.classList.contains("mapOn")||!dw.offsetParent) return;
-    const vh=window.visualViewport?visualViewport.height:innerHeight, top=dw.getBoundingClientRect().top+(window.scrollY||0), tbh=tb.getBoundingClientRect().height;
-    root.style.setProperty("--dh",Math.round(Math.max(330,Math.min(680,vh-top-tbh-14)))+"px") };
+    /* Safari bars showing/hiding change the height by ~50-120 px: keep the size we had for the same width so the card never jumps */
+    const W0=innerWidth, vh0=window.visualViewport?visualViewport.height:innerHeight; if(run.w!==W0){ run.w=W0; run.vh=vh0 } else if(Math.abs(vh0-run.vh)>130) run.vh=vh0;
+    const vh=run.vh, top=dw.getBoundingClientRect().top+(window.scrollY||0), tbh=tb.getBoundingClientRect().height;
+    /* the card gets shorter only through its photo: never less than its text + a 110 px photo (then the page scrolls a little) */
+    let minH=330; try{ const c=[...dw.querySelectorAll(".card[data-code]")].pop(), a=c&&c.querySelector(".art"); if(c&&a){ const body=c.scrollHeight-a.offsetHeight; if(body>80) minH=Math.max(minH,Math.round(body+110)) } }catch(e){}
+    root.style.setProperty("--dh",Math.round(Math.max(minH,Math.min(680,vh-top-tbh-14)))+"px") };
   const q=()=>{ if(!raf) raf=requestAnimationFrame(run) };
   addEventListener("resize",q); addEventListener("orientationchange",q); if(window.visualViewport) visualViewport.addEventListener("resize",q);
   mq.addEventListener&&mq.addEventListener("change",q);
