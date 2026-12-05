@@ -3560,7 +3560,7 @@ function bpGo(el){
     try{localStorage.setItem("fa_geo_asked","1")}catch(e){}
     let code=null;
     await new Promise(res=>{ if(!navigator.geolocation) return res(); const t=setTimeout(res,9000);
-      navigator.geolocation.getCurrentPosition(p=>{code=nearestAirport(p.coords.latitude,p.coords.longitude);clearTimeout(t);res()},()=>{clearTimeout(t);res()},{timeout:8000,maximumAge:6e5}); });
+      navigator.geolocation.getCurrentPosition(p=>{geoSave(p.coords.latitude,p.coords.longitude);code=nearestAirport(p.coords.latitude,p.coords.longitude);clearTimeout(t);res()},()=>{clearTimeout(t);res()},{timeout:8000,maximumAge:6e5}); });
     if(!FS.el) return;
     if(code){ try{localStorage.setItem("fa_orig",code)}catch(e){} await Promise.race([setOriginAuto(code,false),new Promise(r=>setTimeout(r,10000))]); }
     if(!FS.el) return;
@@ -4593,6 +4593,24 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 /* top Viator experiences (api/snapshot?kind=exp). Shown only with a production key; add ?vx=1 to the URL to preview sandbox data */
 const VX={}, VXP={}, VX_ALL=/[?&]vx=1/.test(location.search);
 const vxL=()=>uiLang()==="it"?"it":"en", vxNow=d=>VX[d.code+vxL()], vxOk=j=>!!(j&&j.items&&j.items.length&&(j.env==="prod"||VX_ALL));
+/* ---- proximity: activities nearest to the selected hotel (package flow) or to the visitor (when they are at the destination) ---- */
+const kmD=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);return Math.sqrt(x*x+y*y)*6371};
+function geoPos(){try{const p=JSON.parse(localStorage.getItem("fa_pos")||"null");return p&&isFinite(p.la)&&isFinite(p.lo)&&Date.now()-p.t<864e5?p:null}catch(e){return null}}
+function geoSave(la,lo){try{localStorage.setItem("fa_pos",JSON.stringify({la:+la,lo:+lo,t:Date.now()}))}catch(e){}}
+/* already confirmed earlier (granted): refresh silently, never show a new prompt */
+(function(){try{if(navigator.permissions&&navigator.geolocation)navigator.permissions.query({name:"geolocation"}).then(r=>{if(r.state==="granted"&&!geoPos())navigator.geolocation.getCurrentPosition(p=>geoSave(p.coords.latitude,p.coords.longitude),()=>{},{timeout:8000,maximumAge:6e5})}).catch(()=>{})}catch(e){}})();
+const HC={};
+function hotelGeo(d,h){ if(!h||!h.name||!GEO[d.code]) return null; const k=d.code+"|"+h.name; if(HC[k]!==undefined) return HC[k]||null; HC[k]=undefined;
+  fetch(`/api/snapshot?kind=geo&q=${encodeURIComponent(h.name)}&n=${encodeURIComponent(d.city)}&la=${GEO[d.code][0]}&lo=${GEO[d.code][1]}`).then(r=>r.json()).then(j=>{HC[k]=j&&j.la?[j.la,j.lo]:0; if(j&&j.la){try{if(WZ&&WZ.code===d.code)wzFlX()}catch(e){} try{const o=$("xpOv");if(o&&!o.hidden)renderXP(d)}catch(e){} }}).catch(()=>{HC[k]=0}); return null}
+function actAnchor(d){
+  if(typeof WZ!=="undefined"&&WZ&&WZ.code===d.code){const h=hotelFor(d),g=h&&hotelGeo(d,h); if(g) return {la:g[0],lo:g[1],src:"h"}; return null}
+  const p=geoPos(),c=GEO[d.code]; if(p&&c&&kmD(p.la,p.lo,c[0],c[1])<60) return {la:p.la,lo:p.lo,src:"u"}; return null}
+function actList(d){
+  const j=vxNow(d), L=vxOk(j)?j.items:[]; const a=actAnchor(d); if(!a) return L;
+  const w=L.filter(x=>x&&isFinite(x.la)&&isFinite(x.lo)); if(w.length<3) return L;
+  const t=L.map((x,i)=>({x,i,k:x&&isFinite(x.la)&&isFinite(x.lo)?kmD(a.la,a.lo,x.la,x.lo):1e9}));
+  t.sort((p,q)=>p.k-q.k||p.i-q.i); return t.map(o=>Object.assign({},o.x,o.k<1e9?{_km:o.k,_src:a.src}:{}))}
+function actKm(x){ if(!x||x._km==null) return ""; const it=xpIt(), m=x._km<1?Math.max(50,Math.round(x._km*10)*100):0, v=m?m+" m":x._km.toFixed(1).replace(".",it?",":".")+" km"; return ` · ${v} ${x._src==="h"?(it?"dall'hotel":"from your hotel"):(it?"da te":"from you")}`}
 function vxGet(d){const l=vxL(),k=d.code+l; if(!VXP[k]) VXP[k]=fetch(`/api/snapshot?kind=exp&c=${d.code}&n=${encodeURIComponent(d.city)}&l=${l}`).then(r=>r.json()).catch(()=>({items:[]})).then(j=>{j=j||{items:[]}; if(Array.isArray(j.items)){ j.items=tasteSort(j.items,vxTxt); j.items.forEach(x=>{ if(x&&!x.img&&PHOTO[d.code]){ x.img=PHOTO[d.code]; x.imgFb=1; } }); } return VX[k]=j}); return VXP[k]}
 function vxSlot(d){setTimeout(()=>loadVX(d),0); return `<div class="vxBox" id="vxBox" hidden></div>`}
 async function loadVX(d){const j=await vxGet(d);
@@ -4705,7 +4723,7 @@ async function openXC(code){
 }
 function renderXC(d){
   const o=$("xcOv"); if(!o||o.hidden) return; const it=xpIt();
-  const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[]; acts.forEach(x=>{if(x&&x.u)ACTREG[x.u]={code:d.code,x}});
+  const acts=actList(d), ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[]; acts.forEach(x=>{if(x&&x.u)ACTREG[x.u]={code:d.code,x}});
   if(XCT==="ev"&&!ev.length) XCT="act"; if(XCT==="act"&&!acts.length&&ev.length) XCT="ev";
   const tabs=`<div class="xpTabs xcTabs">${acts.length?`<button data-xct="act" aria-pressed="${XCT==="act"}">🎟️ ${it?"Attività":"Activities"} <i>${acts.length}</i></button>`:""}${ev.length?`<button data-xct="ev" aria-pressed="${XCT==="ev"}">🎫 ${it?"Eventi":"Events"} <i>${ev.length}</i></button>`:""}</div>`;
   const cards=XCT==="act"
@@ -4739,7 +4757,7 @@ async function openXP(code,tab){
 let XPIN=null; /* Activities tab renders the same list inline */
 function renderXP(d){
   const ov=$("xpOv"); const o=(ov&&!ov.hidden)?ov:(XPIN&&XPIN.code===d.code&&document.body.contains(XPIN.el)?XPIN.el:null); if(!o) return; const it=xpIt();
-  const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[]; acts.forEach(x=>{if(x&&x.u)ACTREG[x.u]={code:d.code,x}});
+  const acts=actList(d), ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[]; acts.forEach(x=>{if(x&&x.u)ACTREG[x.u]={code:d.code,x}});
   if(XPT==="ev"&&!ev.length&&!(XPEV&&XPIN&&o===XPIN.el)) XPT="act"; if(XPT==="act"&&!acts.length&&ev.length) XPT="ev";
   const inPlan=id=>planOf(d.code).some(x=>x.id===id);
   const inl=o!==ov, evRaw=EVT[evKey(d)], evBusy=evRaw===undefined||evRaw==="busy";
@@ -4825,7 +4843,7 @@ function renderSavedEvents(){
   const evOn=!!(mcp&&mcp.events), it=vxL()==="it";
   if(evOn) ds.forEach(d=>{if(EVT[evKey(d)]===undefined) loadEvents(d)});
   ds.forEach(d=>{if(!vxNow(d)) vxGet(d).then(()=>{try{renderSavedEvents()}catch(e){}})});
-  const acts=d=>vxOk(vxNow(d))?vxNow(d).items.slice(0,3):[], evs=d=>evOn&&Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
+  const acts=d=>actList(d).slice(0,3), evs=d=>evOn&&Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
   const actBusy=ds.some(d=>!vxNow(d)), evBusy=evOn&&ds.some(d=>EVT[evKey(d)]==="busy");
   const withAct=ds.filter(d=>acts(d).length), withEv=ds.filter(d=>evs(d).length);
   if(SVM==="ev"&&!withEv.length&&!evBusy) SVM="act";
@@ -6031,11 +6049,11 @@ function wzFlX(){
   const box=$("wzFlX"); if(!box||!WZ) return; const d=WZ.d, it=xpIt();
   if(EVT[evKey(d)]===undefined&&mcp&&mcp.events) loadEvents(d);
   if(!vxNow(d)){vxGet(d).then(()=>{try{if(WZ&&WZ.code===d.code&&(WZ.step===4||WZ.step===0)) wzFlX()}catch(e){}})}
-  const acts=vxOk(vxNow(d))?vxNow(d).items:[], ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
+  const acts=actList(d), ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
   const loading=!acts.length&&!ev.length&&(!vxNow(d)||EVT[evKey(d)]==="busy");
   if(loading){box.innerHTML=`<div class="fxRow">${'<div class="fxC pskel" style="height:170px"></div>'.repeat(3)}</div>`;return}
   const inP=id=>planOf(d.code).some(y=>y.id===id);
-  const aC=acts.slice(0,10).map((x,i)=>`<button type="button" class="fxC fxAdd${inP("a:"+(x.id||x.u))?" on":""}" data-fxk="act" data-fi="${i}"><span class="fxI">${fxBadge(inP("a:"+(x.id||x.u)))}🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<em>★ ${x.r.toFixed(1)}</em>`:""}</span><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"per person"}`:""}${x.n?` · ${(+x.n).toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"}`:""}</small></button>`).join("");
+  const aC=acts.slice(0,10).map((x,i)=>`<button type="button" class="fxC fxAdd${inP("a:"+(x.id||x.u))?" on":""}" data-fxk="act" data-fi="${i}"><span class="fxI">${fxBadge(inP("a:"+(x.id||x.u)))}🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<em>★ ${x.r.toFixed(1)}</em>`:""}</span><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"per person"}`:""}${x.n?` · ${(+x.n).toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"}`:""}${actKm(x)}</small></button>`).join("");
   const eC=ev.slice(0,10).map((e,i)=>`<button type="button" class="fxC fxAdd${inP("e:"+(e.url||e.name))?" on":""}" data-fxk="ev" data-fi="${i}"><span class="fxI">${fxBadge(inP("e:"+(e.url||e.name)))}${EV_ICON[e.seg]||"🎫"}${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<em>${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}</em></span><b translate="no">${esc_(e.name)}</b><small translate="no">${esc_(e.venue||e.genre||"")}</small></button>`).join("");
   box.innerHTML=(aC?`<span class="eyebrow">🎟️ ${it?"Attività a":"Things to do in"} ${esc_(d.city)}</span><div class="fxRow">${aC}</div>${mapRow(acts.slice(0,10),"flight_step")}`:"")+(eC?`<span class="eyebrow">🎫 ${it?"Eventi durante il viaggio":"Events during your trip"}</span><div class="fxRow">${eC}</div>`:"");
   box.querySelectorAll(".fxAdd").forEach(b=>b.addEventListener("click",ev2=>{ev2.preventDefault(); const i=+b.dataset.fi;
@@ -6200,7 +6218,7 @@ async function setOriginAuto(code,announce){
   const go=async()=>{
     const done=code=>{ if(!code) return; try{localStorage.setItem("fa_orig",code)}catch(e){} setOriginAuto(code,true); };
     if(navigator.geolocation){
-      navigator.geolocation.getCurrentPosition(p=>done(nearestAirport(p.coords.latitude,p.coords.longitude)),()=>{ let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){} done(tz==="Europe/Athens"?"ATH":null)},{timeout:8000,maximumAge:6e5});
+      navigator.geolocation.getCurrentPosition(p=>{geoSave(p.coords.latitude,p.coords.longitude);done(nearestAirport(p.coords.latitude,p.coords.longitude))},()=>{ let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){} done(tz==="Europe/Athens"?"ATH":null)},{timeout:8000,maximumAge:6e5});
     }
   };
   let tries=0; const wait=()=>{ if(S.cover==="on"&&tries++<40) return setTimeout(wait,700); go(); }; setTimeout(wait,1200);

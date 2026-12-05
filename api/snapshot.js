@@ -148,6 +148,13 @@ async function tqOg(id, url, dbg) {
   try { await cmd(["SET", k, img || "-", "EX", img ? 30 * 86400 : 3600]); } catch (e) {}
   return img;
 }
+/* coordinates in any of the shapes the partner APIs use: {lat,lng} {latitude,longitude} [lat,lon] */
+function ll(o) {
+  if (!o || typeof o !== "object") return null;
+  const a = Array.isArray(o) ? o : null, la = a ? +a[0] : +(o.lat != null ? o.lat : o.latitude), lo = a ? +a[1] : +(o.lng != null ? o.lng : o.lon != null ? o.lon : o.longitude);
+  return isFinite(la) && isFinite(lo) && (la || lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? [+la.toFixed(5), +lo.toFixed(5)] : null;
+}
+const tqLL = (p, d) => ll(p.geolocation) || ll(d.geolocation) || ll(p.location) || ll(d.location) || ll(p.coordinates) || ll(d.coordinates) || ll(p.venue && p.venue.geolocation) || ll(d.venue && d.venue.geolocation) || ll(p) || ll(d);
 async function tqItems(c, n, l, dbg) {
   const key = (process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY);
   if (!key) { dbg.push("tiqets: no key"); return []; }
@@ -169,15 +176,61 @@ async function tqItems(c, n, l, dbg) {
       const rt = p.ratings || d.ratings || {};
       const img = tqImg(p.images) || tqImg(d.images) || ogs[i] || tqImg(d.image) || tqImg(d.image_url) || tqImg(p.image_url);
       const pr = num(p.price) || num(p.from_price) || num(d.price) || num(d.from_price) || num(p.prices) || 0;
-      return { id: "tq" + String(p.id), t: clip(p.title, 90), img, p: Math.round(pr), r: +rt.average || 0, n: +rt.total || 0, u: tqAff(String(p.product_url), c), s: "tq" };
+      const g = tqLL(p, d);
+      return { id: "tq" + String(p.id), t: clip(p.title, 90), img, p: Math.round(pr), r: +rt.average || 0, n: +rt.total || 0, u: tqAff(String(p.product_url), c), s: "tq", ...(g ? { la: g[0], lo: g[1] } : {}) };
     }).slice(0, 8);
   } catch (e) { dbg.push("tiqets err " + String(e.message).slice(0, 80)); return []; }
 }
+/* Viator's search results carry no coordinates: ask the product details (one bulk call) for the meeting point, then the locations (one bulk call) for its coordinates */
+async function vxCoords(items, l, dbg) {
+  try {
+    const codes = items.map((x) => x.id).filter(Boolean).slice(0, 60); if (!codes.length) return;
+    const pb = await vx("/products/bulk", l, { productCodes: codes }, dbg);
+    const list = Array.isArray(pb.j) ? pb.j : (pb.j && (pb.j.products || pb.j.data)) || [];
+    const refOf = (p) => {
+      const st = p && p.logistics && p.logistics.start; const a = (Array.isArray(st) ? st : []).map((x) => x && x.location && (x.location.ref || x.location.reference)).filter(Boolean)[0]; if (a) return a;
+      const it = p && p.itinerary && (p.itinerary.itineraryItems || []); const b = (it || []).map((x) => x && x.pointOfInterestLocation && x.pointOfInterestLocation.location && (x.pointOfInterestLocation.location.ref || x.pointOfInterestLocation.location.reference)).filter(Boolean)[0];
+      return b || "";
+    };
+    const refs = {}; list.forEach((p) => { const r = refOf(p); if (r && p.productCode) refs[p.productCode] = r; });
+    dbg.push("vx coords refs " + Object.keys(refs).length + "/" + list.length);
+    const uniq = [...new Set(Object.values(refs))].slice(0, 200); if (!uniq.length) return;
+    const lb = await vx("/locations/bulk", l, { locations: uniq }, dbg);
+    const locs = (lb.j && (lb.j.locations || lb.j.data)) || (Array.isArray(lb.j) ? lb.j : []);
+    const at = {}; locs.forEach((x) => { const g = ll(x.center) || ll(x.coordinates) || ll(x); const r = x.provider ? x.reference || x.ref : x.ref || x.reference; if (g && r) at[r] = g; });
+    let n = 0; items.forEach((x) => { const g = at[refs[x.id]]; if (g) { x.la = g[0]; x.lo = g[1]; n++; } });
+    dbg.push("vx coords +" + n);
+  } catch (e) { dbg.push("vx coords err " + String(e.message).slice(0, 60)); }
+}
+/* GET /api/snapshot?kind=geo&q=<hotel name>&n=<city>&la=<city lat>&lo=<city lon>   where a hotel is (OpenStreetMap by name; lastminute gives no coordinates).
+   Only a match within 35 km of the city centre is accepted; cached 90 days (a miss 7 days). */
+const dKm = (a, b, c, d) => { const r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r * Math.cos((a + c) / 2 * r); return Math.sqrt(x * x + y * y) * 6371; };
+const geoHandler = async (req, res) => {
+  const q = req.query || {}, name = String(q.q || "").slice(0, 120), city = String(q.n || "").slice(0, 60), la = +q.la, lo = +q.lo;
+  if (!name || !city || !isFinite(la) || !isFinite(lo)) return res.status(400).json({ error: "bad request" });
+  const k = "geo:" + norm(name + " " + city);
+  res.setHeader("cache-control", "public, s-maxage=86400, stale-while-revalidate=604800");
+  try { const hit = await cmd(["GET", k]); if (hit) return res.status(200).json(JSON.parse(hit)); } catch (e) {}
+  const near = (g) => g && isFinite(g[0]) && isFinite(g[1]) && dKm(la, lo, g[0], g[1]) < 35;
+  let out = {}; const H = { "user-agent": "Fridayaway/1.0 (https://fridayaway.vercel.app)", accept: "application/json" };
+  try {
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&q=" + encodeURIComponent(name + ", " + city), { headers: H, signal: AbortSignal.timeout(5000) });
+    const j = r.ok ? await r.json() : []; const m = (j || []).map((x) => [+x.lat, +x.lon]).find(near); if (m) out = { la: +m[0].toFixed(5), lo: +m[1].toFixed(5) };
+  } catch (e) {}
+  if (!out.la) {
+    try {
+      const r = await fetch("https://photon.komoot.io/api/?limit=4&lat=" + la + "&lon=" + lo + "&q=" + encodeURIComponent(name + " " + city), { headers: H, signal: AbortSignal.timeout(5000) });
+      const j = r.ok ? await r.json() : {}; const m = ((j && j.features) || []).map((f) => f.geometry && f.geometry.coordinates ? [+f.geometry.coordinates[1], +f.geometry.coordinates[0]] : null).find(near); if (m) out = { la: +m[0].toFixed(5), lo: +m[1].toFixed(5) };
+    } catch (e) {}
+  }
+  try { await cmd(["SET", k, JSON.stringify(out), "EX", out.la ? 90 * 86400 : 7 * 86400]); } catch (e) {}
+  return res.status(200).json(out);
+};
 const expHandler = async (req, res) => {
   const q = req.query || {}, c = String(q.c || "").toUpperCase(), n = String(q.n || "").slice(0, 60), l = q.l === "it" ? "it" : "en", dbg = [];
   if (!/^[A-Z]{3}$/.test(c) || !n) return res.status(400).json({ error: "bad request" });
   if (!process.env.VIATOR_API_KEY && !(process.env.TIQETS_API_TOKEN||process.env.TIQETS_KEY)) return res.status(200).json({ items: [], off: true });
-  const ck = `vx8:${c}:${l}`;
+  const ck = `vx9:${c}:${l}`;
   try {
     if (!q.health) { const hit = await cmd(["GET", ck]).catch(() => null); if (hit) { res.setHeader("cache-control", "public, s-maxage=3600, stale-while-revalidate=86400"); return res.status(200).json(JSON.parse(hit)); } }
     const tqP = tqItems(c, n, l, dbg);
@@ -210,6 +263,7 @@ const expHandler = async (req, res) => {
       .then((f) => { const r = ((f.j && f.j.products && f.j.products.results) || []).map(mapVx).filter(okVx); if (!dbg.some((d) => d.startsWith("sample"))) dbg.push("sample dests " + JSON.stringify((r[0] || {})._d) + " want " + dest); return r.filter((x) => rx.test(x.t) && x._d.includes(String(dest))).slice(0, 3); }).catch((e) => { dbg.push(term + " err " + String(e.message).slice(0, 40)); return []; })));
     let added = 0; extra.forEach((arr) => arr.forEach((x) => { if (!have.has(x.id)) { have.add(x.id); items.push(x); added++; } }));
     dbg.push("themes +" + added);
+    await vxCoords(items, l, dbg);
     const tq = await tqP;
     const merged = []; for (let i = 0; i < 46 && merged.length < 52; i++) { if (items[i]) merged.push(items[i]); if (tq[i]) merged.push(tq[i]); }
     merged.forEach((x) => { delete x._d; });
@@ -251,5 +305,6 @@ module.exports = (req, res) => {
   if (k === "promos") return promosHandler(req, res);
   if (k === "deals") return dealsHandler(req, res);
   if (k === "exp") return expHandler(req, res);
+  if (k === "geo") return geoHandler(req, res);
   return snapHandler(req, res);
 };
