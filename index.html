@@ -298,6 +298,11 @@ textarea{flex:1;min-width:0;resize:none;height:62px;font:inherit;font-size:15px;
 .badge.butter{background:var(--butter);color:var(--butter-ink);border-color:transparent}
 .badge.rose{background:var(--rose);color:var(--rose-ink);border-color:transparent}
 .badge.lilac{background:var(--lilac);color:var(--lilac-ink);border-color:transparent}
+.legsW{display:flex;align-items:center;gap:8px}.legsW .legs{flex:1;min-width:0}
+.rowGo{flex:none;width:22px;height:22px;border-radius:50%;border:0;background:var(--primary);color:#fff;display:inline-grid;place-items:center;padding:0;cursor:pointer}.rowGo svg{width:13px;height:13px}
+.price .prGo{vertical-align:middle;margin-left:8px;position:relative;top:-2px}
+.pdS .li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.pdS .li small{display:block;color:var(--muted);font-size:12px}.pdS .li b{white-space:nowrap}
+.pdS .li.tt{border:0;font-size:17px;font-weight:800;padding-top:12px}.pdS .li.tt b{color:var(--primary)}.pdS .note{font-size:12px;color:var(--muted);margin:8px 0 12px}
 .legs{display:flex;flex-direction:column;gap:6px}
 .leg{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:12.5px;background:var(--bg);border-radius:10px;padding:7px 9px}
 .leg b{font-family:var(--mono);font-size:12.5px}
@@ -3369,11 +3374,11 @@ function cardHTML(o,pos){
 
       ${pos<2?`<div class="xpRow" data-xp="${d.code}">${xpRowInner(d)}</div>`:""}
       ${pos<2?"":hotelLine(h)}
-      ${fcLegs(d.code)?fcBlock(d.code,1):FL[d.code]&&!S.trip.live&&!timeIssue(d.code)?`<div class="legs"><div class="leg"><span>${dayFrom()}</span><b>${FL[d.code].o[2]} → ${FL[d.code].o[3]}</b></div><div class="leg"><span>${dayTo()}</span><b>${FL[d.code].i[2]} → ${FL[d.code].i[3]}</b></div></div>`:""}
+      ${fcLegs(d.code)?`<div class="legsW">${fcBlock(d.code,1)}<button type="button" class="rowGo" data-go="${d.code}" aria-label="${L3("Flight details and other times","Dettaglio voli e altri orari","Detalle de vuelos y otros horarios")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>`:FL[d.code]&&!S.trip.live&&!timeIssue(d.code)?`<div class="legs"><div class="leg"><span>${dayFrom()}</span><b>${FL[d.code].o[2]} → ${FL[d.code].o[3]}</b></div><div class="leg"><span>${dayTo()}</span><b>${FL[d.code].i[2]} → ${FL[d.code].i[3]}</b></div></div>`:""}
       ${fcLegs(d.code)?"":S.trip.live||!FL[d.code]?`<div class="leg exactNote" style="grid-template-columns:1fr"><span>Exact flights are shown when you open this weekend</span></div>`:timeIssue(d.code)?`<div class="leg" style="grid-template-columns:1fr"><span>Flights to match your times (${timeTxt()}) are picked when you book</span></div>`:FL[d.code]&&FL[d.code].note?`<div class="warnline">${FL[d.code].note}</div>`:earlyReturn(d.code)?`<div class="warnline">Early flight home on Sunday (${FL[d.code].i[2]})</div>`:""}
       ${pos<2?`<div class="cardFacts" data-cf="${d.code}">${cardFactsInner(d,h)}</div>`:""}
       ${up?`<div class="upg"><span><b>+${eur(up.price-h.price)}</b> for ${starStr(up.stars)} ${up.name.length>26?up.name.slice(0,25)+"…":up.name}${up.rating?` · ${(up.rating/10).toFixed(1)}`:""}</span><button data-up="${d.code}|${up.j}">Step up</button></div>`:""}
-      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price">${eur(h.price)}</div>${pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
+      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price">${eur(h.price)}<button type="button" class="rowGo prGo" data-pd="${d.code}" aria-label="${L3("How the price is made","Come si compone il prezzo","Cómo se forma el precio")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>${pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
     </div></article>`;
 }
 /* Budget margin: what is left of the budget once flight + hotel are paid, and what that is per day there. */
@@ -3825,9 +3830,22 @@ $("swL").onclick=()=>fling(topCard(),-1);
 $("swR").onclick=()=>fling(topCard(),1);
 document.addEventListener("keydown",e=>{if(document.querySelector('[data-s="discover"]').hidden||e.target.closest("textarea,input"))return;
   if(e.key==="ArrowRight") fling(topCard(),1); else if(e.key==="ArrowLeft") fling(topCard(),-1); else if(e.key==="ArrowUp"&&deck.length) openSheet(deck[0].d.code); else if(e.key==="Backspace"||((e.ctrlKey||e.metaKey)&&e.key==="z")) undo();});
-$("deck").addEventListener("click",e=>{const hg=e.target.closest("[data-hgo]");if(hg){e.stopPropagation();goHotel();return}const g=e.target.closest("[data-go]");if(g){e.stopPropagation();openSheet(g.dataset.go);return}const b=e.target.closest("[data-up]");if(!b)return;const [c,j]=b.dataset.up.split("|");S.choice[c]=+j;toast("Upgraded. Price updated.");renderDeck()});
+$("deck").addEventListener("click",e=>{const pd=e.target.closest("[data-pd]");if(pd){e.stopPropagation();openPriceSheet(pd.dataset.pd);return}const hg=e.target.closest("[data-hgo]");if(hg){e.stopPropagation();goHotel();return}const g=e.target.closest("[data-go]");if(g){e.stopPropagation();openSheet(g.dataset.go);return}const b=e.target.closest("[data-up]");if(!b)return;const [c,j]=b.dataset.up.split("|");S.choice[c]=+j;toast("Upgraded. Price updated.");renderDeck()});
 
 /* hotel name on the card: jump to the hotel section (phone: below the cards; desktop: right panel) */
+/* price details: what the card price is made of (package price as found, activities planned, total). */
+function openPriceSheet(code){
+  const d=DATA.find(x=>x.code===code); if(!d) return; let h; try{h=hotelFor(d)}catch(e){} if(!h) return;
+  SHEET_T=Date.now(); try{trk("price_detail",{c:cityOf(code)})}catch(e){}
+  const it=xpIt(), v=fcLegs(code), ad=planAdults(), pl=planOf(code).filter(x=>x.k==="act"), sum=planSum(code);
+  const fl=v?`${dayFrom()} ${v.o.t} → ${v.o.to}<br>${dayTo()} ${v.i.t} → ${v.i.to}`:"";
+  const rows=`<div class="li"><span><b>${L3("Flight + hotel","Volo + hotel","Vuelo + hotel")}</b><small>${esc_(h.name)} ${starStr(h.stars)} · ${nightsOf()} ${L3(nightsOf()>1?"nights":"night",nightsOf()>1?"notti":"notte",nightsOf()>1?"noches":"noche")}${fl?"<br>"+fl:""}</small></span><b>${eur(h.price)}</b></div>`
+    +pl.map(x=>`<div class="li"><span>🎟️ ${esc_(String(x.t||"").slice(0,60))}<small>${ad>1&&x.p>0?`${ad} × ${eur(x.p)}`:""}</small></span><b>${x.p>0?"+"+eur(x.p*ad):""}</b></div>`).join("")
+    +`<div class="li tt"><span>${L3("Total","Totale","Total")}</span><b>${eur(h.price+sum)}</b></div>`;
+  const note=`${ad>1?`${eur(h.price/ad)} ${L3("per person","a persona","por persona")} · `:""}${h.live?L3("Price checked live at ","Prezzo verificato alle ","Precio verificado a las ")+hhmm(h.live):L3("Indicative price: confirmed when you book","Prezzo indicativo: confermato in prenotazione","Precio indicativo: se confirma al reservar")}`;
+  $("layer").innerHTML=`<div class="scrim" id="scrim"></div><div class="sheet pdS" role="dialog" aria-label="${L3("How the price is made","Come si compone il prezzo","Cómo se forma el precio")}"><div class="wzTop"><b class="wzCity">${L3("How the price is made","Come si compone il prezzo","Cómo se forma el precio")}</b><button class="linkbtn" id="sheetClose">${L3("Close","Chiudi","Cerrar")} ✕</button></div>${rows}<p class="note">${note}</p><button type="button" class="btn" id="pdBook" style="width:100%">${L3("Book","Prenota","Reservar")} ›</button></div>`;
+  const close=()=>{$("layer").innerHTML=""}; $("scrim").onclick=close; $("sheetClose").onclick=close; $("pdBook").onclick=()=>{close(); openSheet(code)};
+}
 function goHotel(){
   const M=$("dMedia"); if(!M||M.hidden) return;
   try{trk("hotel_section",{c:deck[0]?cityOf(deck[0].d.code):""})}catch(e){}
