@@ -3834,18 +3834,34 @@ $("deck").addEventListener("click",e=>{const pd=e.target.closest("[data-pd]");if
 
 /* hotel name on the card: jump to the hotel section (phone: below the cards; desktop: right panel) */
 /* price details: what the card price is made of (package price as found, activities planned, total). */
+function priceSheetHTML(code){
+  const d=DATA.find(x=>x.code===code); let h; try{h=hotelFor(d)}catch(e){} if(!d||!h) return "";
+  const v=fcLegs(code), ad=planAdults(), pl=planOf(code).filter(x=>x.k==="act"), sum=planSum(code);
+  const sp=SPLIT[splitKey(code)], fp=sp&&sp!=="busy"?sp.fl:0, ok=fp>0&&h.price-fp>=h.price*0.12, hot=ok?h.price-fp:0;
+  const nn=nightsOf(), nt=L3(nn>1?"nights":"night",nn>1?"notti":"notte",nn>1?"noches":"noche");
+  const fl=v?`${dayFrom()} ${v.o.t} → ${v.o.to}<br>${dayTo()} ${v.i.t} → ${v.i.to}`:"";
+  const wait=sp==="busy"?`<span class="pdw">…</span>`:"";
+  const ap=L3("approx.","circa","aprox.");
+  let rows;
+  if(ok) rows=`<div class="li"><span><b>✈️ ${L3("Flights","Voli","Vuelos")}</b><small>${ad} × ${L3("return","andata e ritorno","ida y vuelta")}${fl?"<br>"+fl:""}</small></span><b>≈ ${eur(fp)}</b></div>`
+    +`<div class="li"><span><b>🏨 ${L3("Hotel","Hotel","Hotel")}</b><small>${esc_(h.name)} ${starStr(h.stars)} · ${nn} ${nt}</small></span><b>≈ ${eur(hot)}</b></div>`;
+  else rows=`<div class="li"><span><b>${L3("Flight + hotel","Volo + hotel","Vuelo + hotel")}</b>${wait}<small>${esc_(h.name)} ${starStr(h.stars)} · ${nn} ${nt}${fl?"<br>"+fl:""}</small></span><b>${eur(h.price)}</b></div>`;
+  rows+=pl.map(x=>`<div class="li"><span>🎟️ ${esc_(String(x.t||"").slice(0,60))}<small>${ad>1&&x.p>0?`${ad} × ${eur(x.p)}`:""}</small></span><b>${x.p>0?"+"+eur(x.p*ad):""}</b></div>`).join("")
+    +`<div class="li tt"><span>${L3("Total","Totale","Total")}</span><b>${eur(h.price+sum)}</b></div>`;
+  const note=`${ok?L3("Flights from live flight search; hotel = package price minus flights ("+ap+"). ","Voli da ricerca voli live; hotel = prezzo pacchetto meno voli ("+ap+"). ","Vuelos de búsqueda en vivo; hotel = precio del paquete menos vuelos ("+ap+"). "):""}${ad>1?`${eur(h.price/ad)} ${L3("per person","a persona","por persona")} · `:""}${h.live?L3("Price checked live at ","Prezzo verificato alle ","Precio verificado a las ")+hhmm(h.live):L3("Indicative price: confirmed when you book","Prezzo indicativo: confermato in prenotazione","Precio indicativo: se confirma al reservar")}`;
+  const T=L3("How the price is made","Come si compone il prezzo","Cómo se forma el precio");
+  return `<div class="scrim" id="scrim"></div><div class="sheet pdS" role="dialog" aria-label="${T}"><div class="wzTop"><b class="wzCity">${T}</b><button class="linkbtn" id="sheetClose">${L3("Close","Chiudi","Cerrar")} ✕</button></div>${rows}<p class="note">${note}</p>PDBOOK</div>`;
+}
 function openPriceSheet(code){
   const d=DATA.find(x=>x.code===code); if(!d) return; let h; try{h=hotelFor(d)}catch(e){} if(!h) return;
   SHEET_T=Date.now(); try{trk("price_detail",{c:cityOf(code)})}catch(e){}
-  const it=xpIt(), v=fcLegs(code), ad=planAdults(), pl=planOf(code).filter(x=>x.k==="act"), sum=planSum(code);
-  const fl=v?`${dayFrom()} ${v.o.t} → ${v.o.to}<br>${dayTo()} ${v.i.t} → ${v.i.to}`:"";
-  const rows=`<div class="li"><span><b>${L3("Flight + hotel","Volo + hotel","Vuelo + hotel")}</b><small>${esc_(h.name)} ${starStr(h.stars)} · ${nightsOf()} ${L3(nightsOf()>1?"nights":"night",nightsOf()>1?"notti":"notte",nightsOf()>1?"noches":"noche")}${fl?"<br>"+fl:""}</small></span><b>${eur(h.price)}</b></div>`
-    +pl.map(x=>`<div class="li"><span>🎟️ ${esc_(String(x.t||"").slice(0,60))}<small>${ad>1&&x.p>0?`${ad} × ${eur(x.p)}`:""}</small></span><b>${x.p>0?"+"+eur(x.p*ad):""}</b></div>`).join("")
-    +`<div class="li tt"><span>${L3("Total","Totale","Total")}</span><b>${eur(h.price+sum)}</b></div>`;
-  const note=`${ad>1?`${eur(h.price/ad)} ${L3("per person","a persona","por persona")} · `:""}${h.live?L3("Price checked live at ","Prezzo verificato alle ","Precio verificado a las ")+hhmm(h.live):L3("Indicative price: confirmed when you book","Prezzo indicativo: confermato in prenotazione","Precio indicativo: se confirma al reservar")}`;
-  $("layer").innerHTML=`<div class="scrim" id="scrim"></div><div class="sheet pdS" role="dialog" aria-label="${L3("How the price is made","Come si compone il prezzo","Cómo se forma el precio")}"><div class="wzTop"><b class="wzCity">${L3("How the price is made","Come si compone il prezzo","Cómo se forma el precio")}</b><button class="linkbtn" id="sheetClose">${L3("Close","Chiudi","Cerrar")} ✕</button></div>${rows}<p class="note">${note}</p><button type="button" class="btn" id="pdBook" style="width:100%">${L3("Book","Prenota","Reservar")} ›</button></div>`;
-  const close=()=>{$("layer").innerHTML=""}; $("scrim").onclick=close; $("sheetClose").onclick=close; $("pdBook").onclick=()=>{close(); openSheet(code)};
+  const bk=`<button type="button" class="btn" id="pdBook" style="width:100%">${L3("Book","Prenota","Reservar")} ›</button>`;
+  const close=()=>{PDOPEN=null;$("layer").innerHTML=""};
+  const wire=()=>{ if($("scrim")) $("scrim").onclick=close; if($("sheetClose")) $("sheetClose").onclick=close; if($("pdBook")) $("pdBook").onclick=()=>{close(); openSheet(code)}; };
+  $("layer").innerHTML=priceSheetHTML(code).replace("PDBOOK",bk); wire(); PDOPEN=()=>{ if($("sheetClose")&&document.querySelector(".pdS")){ $("layer").innerHTML=priceSheetHTML(code).replace("PDBOOK",bk); wire(); } };
+  loadSplit(code);
 }
+let PDOPEN=null;
 function goHotel(){
   const M=$("dMedia"); if(!M||M.hidden) return;
   try{trk("hotel_section",{c:deck[0]?cityOf(deck[0].d.code):""})}catch(e){}
@@ -4260,7 +4276,7 @@ function splitInner(code,total,full){
   return `<span>✈️ Flights ≈ ${eur(v.fl)}</span><span>🏨 Hotel ≈ ${eur(hot)}</span>`;
 }
 function splitHTML(code,total,full){return `<div class="split${SPLIT[splitKey(code)]==="busy"?" wait":""}" data-split="${code}" data-total="${total}"${full?' data-full="1"':""}>${splitInner(code,total,full)}</div>`}
-function refreshSplit(code){try{wzPrices()}catch(e){}document.querySelectorAll(`[data-split="${code}"]`).forEach(el=>{el.classList.toggle("wait",SPLIT[splitKey(code)]==="busy");el.innerHTML=splitInner(code,+el.dataset.total,!!el.dataset.full)})}
+function refreshSplit(code){try{wzPrices()}catch(e){}try{if(PDOPEN)PDOPEN()}catch(e){}document.querySelectorAll(`[data-split="${code}"]`).forEach(el=>{el.classList.toggle("wait",SPLIT[splitKey(code)]==="busy");el.innerHTML=splitInner(code,+el.dataset.total,!!el.dataset.full)})}
 async function loadSplit(code){
   const k=splitKey(code); if(SPLIT[k]!==undefined||!mcp) return;
   SPLIT[k]="busy"; refreshSplit(code);
@@ -4329,7 +4345,7 @@ function cardFactsInner(d,h){
   let fl="", dfl="";
   if(!fcLegs(d.code)){
     if(ok&&det.flights&&det.flights.out){
-      fl=`<span class="cfT">Flights in this package</span>`+[["out",dayFrom()],["back",dayTo()]].map(([k,lab])=>{const x=det.flights[k];return x?`<div class="pfl"><span>${lab}</span><b>${x.from} ${x.dep} → ${x.to} ${x.arr}</b><small>${[x.direct?"direct":"1 stop"].join(" · ")}</small></div>`:""}).join("");
+      fl=`<div class="legsW"><div style="flex:1;min-width:0"><span class="cfT">Flights in this package</span>`+[["out",dayFrom()],["back",dayTo()]].map(([k,lab])=>{const x=det.flights[k];return x?`<div class="pfl"><span>${lab}</span><b>${x.from} ${x.dep} → ${x.to} ${x.arr}</b><small>${[x.direct?"direct":"1 stop"].join(" · ")}</small></div>`:""}).join("")+`</div><button type="button" class="rowGo" data-go="${d.code}" aria-label="${L3("Flight details and other times","Dettaglio voli e altri orari","Detalle de vuelos y otros horarios")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>`;
       dfl=`<div class="cdRow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg><div><span class="cdH">Flights</span>`+[["out",dayFrom()],["back",dayTo()]].map(([k,lab])=>{const x=det.flights[k];return x?`<div class="cdL cdFl">${lab}&nbsp; <b>${x.from} ${x.dep} → ${x.to} ${x.arr}</b>, ${x.direct?"direct":"1 stop"}</div>`:""}).join("")+`</div></div>`;
     } else if(wait){
       fl=`<div class="pskel" style="height:26px"></div><div class="pskel" style="height:26px"></div>`;
@@ -4356,7 +4372,7 @@ function setLivePrice(d,h,v,at,src){
 }
 function refreshCardPrice(code){const d=DATA.find(x=>x.code===code); if(!d) return; const h=hotelFor(d); if(!h) return;
   document.querySelectorAll(`.card[data-code="${code}"]`).forEach(c=>{
-    const pr=c.querySelector(".price"); if(pr) pr.textContent=eur(h.price);
+    const pr=c.querySelector(".price"); if(pr){const t=pr.firstChild; if(t&&t.nodeType===3) t.nodeValue=eur(h.price); else pr.insertBefore(document.createTextNode(eur(h.price)),pr.firstChild)}
     const pp=c.querySelector(".pp"); if(pp) pp.textContent=S.split?`${eur(h.price/S.trip.adults)} per person`:(S.trip.adults>1?`${eur(h.price/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(h.price)} ${L3("total","totale","total")}`:"per person");
     const pv=c.querySelector(".pver"); if(pv) pv.innerHTML=pverInner(h);
     const mp=c.querySelector(".prR .mpill"); if(mp) mp.outerHTML=marginPill(h.price);
