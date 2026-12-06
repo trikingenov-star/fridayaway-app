@@ -1918,6 +1918,8 @@ html body .acSearch #acQx{position:absolute;right:7px;top:50%;transform:translat
 .acC.on{box-shadow:0 0 0 2px var(--primary)}
 .acC.on .fxPlus{background:var(--primary);color:#fff}
 /* quick help sheet */
+.waBox p{margin:0 0 10px;font-size:13px;color:var(--muted)}.waOpt{border:1.5px solid var(--primary);background:var(--primary-soft);border-radius:12px;padding:10px 12px;margin:0 0 9px;display:flex;justify-content:space-between;align-items:center;gap:8px}.waOpt b{display:block;font-size:13.5px;color:var(--ink)}.waOpt small{color:var(--muted);font-size:11.5px}.waOpt i{font-style:normal;color:var(--primary);font-weight:800}
+.waIn{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);margin:0 0 9px}.waEm{font-weight:700;color:var(--ink)!important}.waErr{color:#c0392b!important}.waTiny{font-size:11px!important;text-align:center;margin:8px 0 0!important}
 .hpOv{position:fixed;inset:0;z-index:300;background:rgba(10,10,30,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:700px){.hpOv{align-items:center}}
 .hpBox{width:min(440px,100%);max-height:85vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:22px 22px 0 0;padding:18px 18px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.2)}
@@ -3787,7 +3789,7 @@ function decide(code,liked){
   if(S.together.on){
     const me=S.together.who; if(liked&&!S.together.likes[me].has(code)){S.together.likes[me].add(code);hist.tg=me}
     /* match revealed at the end via scratch card */
-  } else if(liked&&!S.saved.find(s=>s.code===code)){S.saved.push({code,j:o.h.j});hist.saved=true;updateCount();toast(`Saved ${o.d.city}`)}
+  } else if(liked&&!S.saved.find(s=>s.code===code)){S.saved.push({code,j:o.h.j});hist.saved=true;updateCount();toast(`Saved ${o.d.city}`);try{waAfterSave(code)}catch(e){}}
   HIST.push(hist); if(HIST.length>30) HIST.shift();
   renderDeck();
 }
@@ -3994,7 +3996,7 @@ function wzHotel(){
     renderDeck(); renderSaved(); try{wzTT()}catch(e){}};
     r.onclick=pick; r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}}});
   $("wzFoot").innerHTML=`<button class="btn ghost wzSave" id="sheetSave">Save</button><button class="btn" id="wzNext">See total price ›</button>`;
-  $("sheetSave").onclick=()=>{const j=hotelFor(d).j;const ex=S.saved.find(s=>s.code===code);if(ex)ex.j=j;else S.saved.push({code,j});S.seen.add(code);updateCount();bookCtl.n++;WZ=null;$("layer").innerHTML="";renderDeck();toast(`Saved ${d.city}`)};
+  $("sheetSave").onclick=()=>{const j=hotelFor(d).j;const ex=S.saved.find(s=>s.code===code);if(ex)ex.j=j;else S.saved.push({code,j});S.seen.add(code);updateCount();bookCtl.n++;WZ=null;$("layer").innerHTML="";renderDeck();toast(`Saved ${d.city}`);try{waAfterSave(code)}catch(e){}};
   $("wzNext").onclick=()=>{trk("book",{c:d.city,p:Math.round(hotelFor(d).price)}); wzGo(3);};
   loadSplit(code);
 }
@@ -5670,8 +5672,48 @@ async function gisMount(wrap,done){
   wrap.hidden=false;
 }
 
+/* ===== price alert on save: after the first save a small sheet offers "tell me if the price drops" (email only); later saves are covered silently ===== */
+const WA={n:0};
+const waLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+function waEmail(){const u=(typeof AC!=="undefined"&&AC.user)||{}; return (u.email||waLS("fa_wa_em")||"").trim()}
+function waPost(code,email){
+  const d=DATA.find(x=>x.code===code); if(!d) return Promise.resolve(false);
+  const sv=S.saved.find(x=>x.code===code), h=(sv&&d.hotels[sv.j])||d.hotels[0]; let uid=""; try{uid=localStorage.getItem("fa_uid")||""}catch(e){}
+  return fetch("/api/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({watch:true,email,code,price:h?h.price:0,f:S.trip.from,t:S.trip.to,a:S.trip.adults,o:ORI(),l:document.documentElement.lang,uid})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){const w=JSON.parse(waLS("fa_wa_set")||"{}");w[code]=1;waLS("fa_wa_set",JSON.stringify(w));try{trk("alert_on",{c:cityOf(code),tr:!!j.tracked})}catch(e){}return true}return false}).catch(()=>false);
+}
+function waAfterSave(code){
+  if(S.together&&S.together.on) return;
+  const d=DATA.find(x=>x.code===code); if(!d) return;
+  if(waLS("fa_wa_no")==="1") return;
+  const em=waEmail(), set=JSON.parse(waLS("fa_wa_set")||"{}"); if(set[code]) return;
+  if(em&&waLS("fa_wa_ok")==="1"){ waPost(code,em).then(ok=>{if(ok)toast(L3("🔔 Alert on for "+d.city,"🔔 Avviso attivo per "+d.city,"🔔 Aviso activo para "+d.city))}); return; }
+  const n=++WA.n; if(n>1) return;
+  setTimeout(()=>{ if($("layer").innerHTML||document.getElementById("waOv")) return; waOpen(code); },450);
+}
+function waOpen(code){
+  const d=DATA.find(x=>x.code===code); if(!d) return; const sv=S.saved.find(x=>x.code===code), h=(sv&&d.hotels[sv.j])||d.hotels[0]; if(!h) return;
+  const have=waEmail(), o=document.createElement("div"); o.className="hpOv"; o.id="waOv"; try{trk("alert_shown",{c:cityOf(code)})}catch(e){}
+  o.innerHTML=`<div class="hpBox waBox" role="dialog" aria-label="${L3("Price alert","Avviso di prezzo","Aviso de precio")}"><b class="hpT">♥ ${L3(d.city+" saved",d.city+" salvata",d.city+" guardada")}</b><p>${L3("Want a heads-up if the price drops, so you don't have to check again?","Vuoi un avviso se il prezzo scende, così non devi ricontrollare?","¿Quieres un aviso si baja el precio, para no tener que volver a mirar?")}</p>
+  <div class="waOpt on"><span><b>${L3("Tell me if it drops","Avvisami se scende","Avísame si baja")}</b><small>${L3("Below","Sotto","Por debajo de")} ${eur(h.price)} · ${dfmt(S.trip.from)} – ${dfmt(S.trip.to)}</small></span><i>✓</i></div>
+  ${have?`<p class="waEm">${esc_(have)}</p>`:`<input type="email" id="waEm" class="waIn" inputmode="email" autocomplete="email" placeholder="${L3("Your email","La tua email","Tu email")}">`}
+  <p class="waErr" id="waErr" hidden></p>
+  <div class="hpF"><button type="button" class="hpTour" id="waNo">${L3("Just save","Solo salva","Solo guardar")}</button><button type="button" class="hpOk" id="waGo">${L3("Turn on the alert","Attiva l'avviso","Activar el aviso")}</button></div>
+  <p class="waTiny">${L3("Price alerts only. No newsletter, unsubscribe in one tap.","Solo avvisi di prezzo. Niente newsletter, disiscrizione in un tap.","Solo avisos de precio. Sin newsletter, baja en un toque.")}</p></div>`;
+  document.body.appendChild(o);
+  const close=()=>o.remove();
+  o.addEventListener("click",e=>{if(e.target===o){close()}});
+  $("waNo").onclick=()=>{waLS("fa_wa_no","1");try{trk("alert_no",{c:cityOf(code)})}catch(e){}close()};
+  $("waGo").onclick=async()=>{
+    const em=have||String(($("waEm")||{}).value||"").trim().toLowerCase(), er=$("waErr");
+    if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)){er.textContent=L3("Check the email address","Controlla l'indirizzo email","Revisa el email");er.hidden=false;return}
+    $("waGo").disabled=true; const ok=await waPost(code,em);
+    if(ok){waLS("fa_wa_em",em);waLS("fa_wa_ok","1");close();toast(L3("🔔 Alert on. We'll email you if it drops.","🔔 Avviso attivo. Ti scriviamo se scende.","🔔 Aviso activo. Te escribimos si baja."))}
+    else{$("waGo").disabled=false;er.textContent=L3("Could not save, try again","Non riesco a salvare, riprova","No se pudo guardar, inténtalo de nuevo");er.hidden=false}
+  };
+}
 /* ===== after the 2nd swipe: short sign-up so saved weekends are kept (email first, then password, or Google) ===== */
 function signupMaybe(src){
+  return; /* replaced by the price alert on save (waAfterSave) */
   if(AC.tok&&AC.user) return; let seen=false; try{seen=!!localStorage.getItem("fa_su_seen")}catch(e){} if(seen) return;
   try{localStorage.setItem("fa_su_seen","1")}catch(e){}
   setTimeout(()=>{ const ac=$("acOv"); if($("setup").hidden&&$("layer").innerHTML===""&&!(ac&&!ac.hidden)) signupOpen(src); },220);

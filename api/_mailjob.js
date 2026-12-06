@@ -74,9 +74,41 @@ async function plan(opts) {
   return { today, thursday, campaign: camp ? camp.id : null, prices: Object.keys(p1).length, people: people.size, sends: out.slice(0, opts && opts.cap ? opts.cap : DAY_CAP), skippedOverCap: Math.max(0, out.length - DAY_CAP) };
 }
 
+/* Price alerts: for every saved weekend with an alert, compare this morning's cheapest price (snapshot of the next weekend, made by prewarm.js)
+   with the price when it was saved. Sends only if it fell by max(10 EUR, 3%), at most one alert per weekend every 2 days; dates in the past are dropped. */
+async function watches(dry) {
+  const raw = (await cmd(["HGETALL", "watch"])) || [], unsub = {}; const ur = (await cmd(["HGETALL", "unsub"])) || []; for (let i = 0; i + 1 < ur.length; i += 2) unsub[ur[i]] = 1;
+  const today = ymd(romeNow()), out = [], cache = {};
+  for (let i = 0; i + 1 < raw.length; i += 2) {
+    let w; try { w = JSON.parse(raw[i + 1]); } catch (e) { continue; }
+    if (!w || !w.email) continue;
+    if (w.f < today) { if (!dry) await cmd(["HDEL", "watch", raw[i]]); continue; }
+    if (unsub[w.email]) continue;
+    const k = `snap:${w.o}-${w.f}-${w.t}-${w.a}`;
+    if (cache[k] === undefined) { try { cache[k] = JSON.parse((await cmd(["GET", k])) || "null"); } catch (e) { cache[k] = null; } }
+    const j = cache[k]; if (!j || !j.results) continue;
+    const m = Math.min(...(j.results[w.code] || []).map((x) => +x.price_total).filter((v) => v > 0)); if (!isFinite(m)) continue;
+    const now = Math.round(m);
+    if (now <= w.price - Math.max(10, Math.round(w.price * 0.03)) && Date.now() - (w.notified || 0) > 44 * H) out.push({ key: raw[i], w, now });
+  }
+  return out;
+}
+async function sendWatches(dry) {
+  const list = await watches(dry), cap = 60;
+  if (dry || !mail.canSend()) return { planned: list.length, sent: 0 };
+  let sent = 0;
+  for (const x of list.slice(0, cap)) {
+    const r = await mail.send(x.w.email, "drop", x.w.lang, { code: x.w.code, was: x.w.price, now: x.now }).catch(() => ({ ok: false }));
+    if (r.ok) { sent++; x.w.price = x.now; x.w.notified = Date.now(); await cmd(["HSET", "watch", x.key, JSON.stringify(x.w)]); } else if (r.status === 429) break;
+    await new Promise((ok) => setTimeout(ok, 300));
+  }
+  return { planned: list.length, sent };
+}
+
 async function run(opts) {
   const p = await plan(opts);
-  if (opts && opts.dry) return { dry: true, canSend: mail.canSend(), via: mail.via(), ...p, sends: p.sends.map((s) => ({ email: s.email.replace(/^(.).*(@.*)$/, "$1***$2"), type: s.type, lang: s.lang })) };
+  let wr = { planned: 0, sent: 0 }; try { wr = await sendWatches(!!(opts && opts.dry)); } catch (e) {}
+  if (opts && opts.dry) return { dry: true, alerts: wr.planned, canSend: mail.canSend(), via: mail.via(), ...p, sends: p.sends.map((s) => ({ email: s.email.replace(/^(.).*(@.*)$/, "$1***$2"), type: s.type, lang: s.lang })) };
   if (!mail.canSend()) return { off: true, reason: "GMAIL_APP_PASSWORD (or RESEND_API_KEY + MAIL_FROM) not set", would: p.sends.length };
   let sent = 0, failed = 0;
   for (const s of p.sends) {
@@ -89,7 +121,7 @@ async function run(opts) {
     await new Promise((ok) => setTimeout(ok, 300)); // gentle pace for Gmail / Resend
   }
   await cmd(["LPUSH", "mailruns", JSON.stringify({ at: Date.now(), sent, failed, planned: p.sends.length })]); await cmd(["LTRIM", "mailruns", 0, 60]);
-  return { sent, failed, planned: p.sends.length, campaign: p.campaign };
+  return { sent, failed, planned: p.sends.length, campaign: p.campaign, alerts: wr };
 }
 
 module.exports = { run, plan, CAMPAIGNS };

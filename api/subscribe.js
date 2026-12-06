@@ -10,6 +10,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 async function unsubscribe(email) {
   await cmd(["HSET", "unsub", email, String(Date.now())]);
   await cmd(["HDEL", "subs", email]);
+  try { const ks = (await cmd(["HKEYS", "watch"])) || []; for (const k of ks) if (String(k).startsWith(email + "|")) await cmd(["HDEL", "watch", k]); } catch (e) {}
   const raw = await cmd(["GET", "acct:" + email]);
   if (raw) { try { const u = JSON.parse(raw); u.mk = false; u.alerts = false; await cmd(["SET", "acct:" + email, JSON.stringify(u)]); } catch (e) {} }
   const lead = await cmd(["HGET", "leads", email]);
@@ -36,6 +37,19 @@ module.exports = async (req, res) => {
   const email = String(b.email || "").trim().toLowerCase().slice(0, 120);
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "invalid email" });
   const lang = b.l === "it" || b.l === "es" ? b.l : "en", src = String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40);
+  if (b.watch === true) { // price alert on a saved weekend: stored with the email; _mailjob.js checks it each morning and writes only if the price drops
+    const code = String(b.code || "").toUpperCase(), f = String(b.f || ""), t = String(b.t || ""), o = String(b.o || "MIL").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3) || "MIL", ad = Math.max(1, Math.min(6, Math.round(+b.a || 1)));
+    const D = /^\d{4}-\d{2}-\d{2}$/;
+    if (!/^[A-Z]{3}$/.test(code) || mail.city(code) === code || !D.test(f) || !D.test(t)) return res.status(400).json({ error: "bad trip" });
+    try {
+      let price = Math.round(+b.price || 0), live = false;
+      try { const j = JSON.parse((await cmd(["GET", `snap:${o}-${f}-${t}-${ad}`])) || "null"); const m = j && j.results && Math.min(...(j.results[code] || []).map((x) => +x.price_total).filter((v) => v > 0)); if (m && isFinite(m)) { price = Math.round(m); live = true; } } catch (e) {}
+      if (!(price >= 20 && price <= 20000)) return res.status(400).json({ error: "bad price" });
+      await cmd(["HDEL", "unsub", email]); // asking for an alert is an explicit yes (alerts only; marketing stays as it was)
+      await cmd(["HSET", "watch", `${email}|${code}|${f}`, JSON.stringify({ email, code, f, t, a: ad, o, price, lang, at: Date.now(), uid: String(b.uid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40), tracked: live })]);
+      return res.status(200).json({ ok: true, tracked: live });
+    } catch (e) { return res.status(500).json({ error: "save failed" }); }
+  }
   if (b.lead === true) {
     try {
       const old = JSON.parse((await cmd(["HGET", "leads", email])) || "null") || {};

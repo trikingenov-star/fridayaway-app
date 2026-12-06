@@ -66,6 +66,14 @@ const T = {
     h: L(l, "Don't miss this weekend", "Non perderti questo weekend", "No te pierdas este fin de semana"),
     p: [d.saved ? L(l, "Prices for the weekends you saved, checked this morning:", "I prezzi dei weekend che hai salvato, controllati stamattina:", "Precios de las escapadas que guardaste, revisados esta mañana:") : L(l, "The cheapest flight + hotel weekends we found this morning:", "I weekend volo + hotel più convenienti che abbiamo trovato stamattina:", "Las escapadas de vuelo + hotel más baratas que encontramos esta mañana:")],
     deals: d.deals, btn: L(l, "See this weekend", "Vedi questo weekend", "Ver este fin de semana"), kind: "weekly" }),
+  drop: (l, d) => ({
+    subject: L(l, `${city(d.code)} dropped €${d.was - d.now} 📉`, `${city(d.code)} è scesa di €${d.was - d.now} 📉`, `${city(d.code)} bajó €${d.was - d.now} 📉`),
+    pre: L(l, `Now €${d.now} for flight + hotel (was €${d.was}).`, `Ora €${d.now} volo + hotel (prima €${d.was}).`, `Ahora €${d.now} vuelo + hotel (antes €${d.was}).`),
+    h: L(l, `${city(d.code)} is cheaper now`, `${city(d.code)} costa meno adesso`, `${city(d.code)} cuesta menos ahora`),
+    p: [L(l, `The weekend you saved is now €${d.now}, down from €${d.was}. Prices change often: this is the lowest we have seen for your dates.`, `Il weekend che hai salvato ora costa €${d.now}, prima €${d.was}. I prezzi cambiano spesso: è il più basso che abbiamo visto per le tue date.`, `La escapada que guardaste cuesta ahora €${d.now}, antes €${d.was}. Los precios cambian a menudo: es el más bajo que hemos visto para tus fechas.`),
+      L(l, "Indicative price, confirmed when you book.", "Prezzo indicativo, confermato in prenotazione.", "Precio indicativo, se confirma al reservar.")],
+    deals: [{ code: d.code, price: d.now }], btn: L(l, "See the weekend", "Vedi il weekend", "Ver la escapada"), kind: "drop",
+    foot: L(l, "You're getting this because you asked for a price alert on this weekend.", "Ricevi questa email perché hai chiesto l'avviso di prezzo per questo weekend.", "Recibes este correo porque pediste el aviso de precio para esta escapada.") }),
   xmas: (l, d) => ({
     subject: L(l, "🎁 The Christmas gift that's a whole weekend", "🎁 Il regalo di Natale che è un weekend intero", "🎁 El regalo de Navidad que es un fin de semana entero"),
     pre: L(l, "Flight + hotel for two, from one tap.", "Volo + hotel per due, con un tap.", "Vuelo + hotel para dos, en un toque."),
