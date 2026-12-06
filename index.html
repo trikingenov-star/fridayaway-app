@@ -1149,6 +1149,11 @@ body.v2{--r-card:28px}
 .fopt .fo-h small.warn{color:var(--rose-ink)}
 .fopt .fo-p{font-family:var(--mono);font-weight:700}
 .flHead{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:6px}.flHead b{display:block;font-size:15px}.flHead small{display:block;font-size:12px;color:var(--muted)}
+.flChg{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--primary);color:var(--primary);background:var(--surface);border-radius:14px;padding:11px 14px;font:inherit;cursor:pointer;margin:8px 0}
+.flChg b{font-size:13.5px}.flChg i{font-style:normal;font-size:12px;color:var(--muted);font-weight:600}
+.flFl>span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin:8px 0 4px}.flFl>div{display:flex;gap:7px;flex-wrap:wrap}
+.flF{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.flF.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.flCnt{font-size:11.5px;color:var(--muted);margin:8px 0 7px}.flNone{font-size:13px;color:var(--muted);margin:8px 0}.flClr{border:0;background:none;color:var(--primary);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
 .flSort{display:flex;gap:8px;margin:2px 0 8px}.flSort button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.flSort button.on{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
 .fopt .fo-h small.up{color:var(--warn);font-weight:800}.fopt .fo-h small.dn{color:var(--good);font-weight:800}
 .fopt .legs{grid-column:1/-1}
@@ -6130,18 +6135,30 @@ async function wzAlt0(w,p){
   }
   const b2=$("wzAlt0"); if(!b2) return;
   await wzFlP(w); if(!wzLive(w)||w.step!==4) return;
-  const srt=w.flSort||"price";
-  let alts=w.alts.slice().sort(srt==="time"?(a,b)=>String(a.outbound.departure.time).localeCompare(String(b.outbound.departure.time))||a.price.total-b.price.total:(a,b)=>a.price.total-b.price.total).slice(0,6);
-  const _sh=()=>document.querySelectorAll(".altHint").forEach(e=>e.hidden=!alts.length); _sh(); setTimeout(_sh,0); setTimeout(_sh,400);
-  if(!alts.length){ b2.innerHTML=""; return; }
-  const dtx=v=>{ if(base==null) return eur(v); const x=Math.round(v-base); return Math.abs(x)<1?L3("Same price","Stesso prezzo","Mismo precio"):(x>0?"+":"−")+eur(Math.abs(x)) }, dcl=v=>{ if(base==null) return ""; const x=Math.round(v-base); return Math.abs(x)<1?"":x>0?"up":"dn" };
-  b2.innerHTML=`<span class="eyebrow">${L3("Other flights · total flight + hotel","Altri voli · totale volo + hotel","Otros vuelos · total vuelo + hotel")}</span>
-    <div class="flSort"><button type="button" data-fs="price" class="${srt==="price"?"on":""}">${L3("Cheapest","Più economici","Más baratos")}</button><button type="button" data-fs="time" class="${srt==="time"?"on":""}">${L3("Earliest","Prima partenza","Salida más temprana")}</button></div>
-    <label class="fopt"><input type="radio" name="fl0" value="pkg" ${w.flSel==="pkg"?"checked":""}><span class="fo-h"><b>${L3("The flights above","I voli qui sopra","Los vuelos de arriba")}</b><small>${L3("Included in your price","Inclusi nel tuo prezzo","Incluidos en tu precio")}</small></span>${(()=>{try{const fo=p.flight_details; const v=(w.flP||{})["t"+String(fo.outbound.departure_time).slice(11,16)+"-"+String(fo.inbound.departure_time).slice(11,16)]; return v!=null?`<span class="fo-p">${eur(v)}</span>`:""}catch(e){return ""}})()}</label>
-    ${alts.map(x=>altCard(x,"fl0",w.flSel===String(x.transport_id),base)).join("")}`;
+  const all=w.alts.slice().sort((x,y)=>x.price.total-y.price.total);
+  const _sh=()=>document.querySelectorAll(".altHint").forEach(e=>e.hidden=!all.length); _sh(); setTimeout(_sh,0); setTimeout(_sh,400);
+  if(!all.length){ b2.innerHTML=""; return; }
+  const dtx=v=>{ if(base==null) return eur(v); const x=Math.round(v-base); return Math.abs(x)<1?L3("Same price","Stesso prezzo","Mismo precio"):(x>0?"+":"−")+eur(Math.abs(x)) };
+  /* time-of-day filters on the real outbound/return pairs (we only get complete pairs with a total price, so no mixing of legs) */
+  const part=t=>{const h=+String(t||"").slice(0,2); return h<12?"m":h<18?"a":"e"};
+  const fd=w.flDep||null, fr=w.flRet||null, showF=!hasTimes();
+  const alts=all.filter(x=>(!fd||part(x.outbound.departure.time)===fd)&&(!fr||part(x.inbound.departure.time)===fr)).slice(0,6);
+  const sel=w.flSel&&w.flSel!=="pkg"?all.find(x=>String(x.transport_id)===w.flSel):null;
+  const open=!!w.flOpen;
+  const minD=Math.min(...all.map(x=>x.price.total)), btn=`<button type="button" class="flChg" data-flchg="${open?0:1}"><b>${open?L3("Hide other flights","Nascondi altri voli","Ocultar otros vuelos"):L3("Change flights","Cambia voli","Cambiar vuelos")}</b><i>${open?"▴":`${all.length} ${L3(all.length>1?"other times":"other time",all.length>1?"altri orari":"altro orario",all.length>1?"otros horarios":"otro horario")} · ${L3("from","da","desde")} ${dtx(minD)} ▾`}</i></button>`;
+  const chip=(k,v,l,cur)=>`<button type="button" class="flF${cur===v?" on":""}" data-flf="${k}" data-v="${v}">${l}</button>`;
+  const T={m:L3("Morning","Mattina","Mañana"),a:L3("Afternoon","Pomeriggio","Tarde"),e:L3("Evening","Sera","Noche")};
+  const filters=showF?`<div class="flFl"><span>${L3("Departure","Partenza","Salida")} ${esc_(dayFrom())}</span><div>${["m","a","e"].map(v=>chip("dep",v,T[v],fd)).join("")}</div></div><div class="flFl"><span>${L3("Return","Ritorno","Regreso")} ${esc_(dayTo())}</span><div>${["m","a","e"].map(v=>chip("ret",v,T[v],fr)).join("")}</div></div>`:"";
+  const pkgRow=`<label class="fopt"><input type="radio" name="fl0" value="pkg" ${w.flSel==="pkg"?"checked":""}><span class="fo-h"><b>${L3("The flights above","I voli qui sopra","Los vuelos de arriba")}</b><small>${L3("Included in your price","Inclusi nel tuo prezzo","Incluidos en tu precio")}</small></span>${(()=>{try{const fo=p.flight_details; const v=(w.flP||{})["t"+String(fo.outbound.departure_time).slice(11,16)+"-"+String(fo.inbound.departure_time).slice(11,16)]; return v!=null?`<span class="fo-p">${eur(v)}</span>`:""}catch(e){return ""}})()}</label>`;
+  if(!open){
+    b2.innerHTML=(sel?`<span class="eyebrow">${L3("Your chosen flights","Voli scelti","Tus vuelos")}</span>${altCard(sel,"fl0",true,base)}`:"")+btn;
+  }else{
+    b2.innerHTML=btn+filters+`<div class="flCnt">${alts.length} ${L3(alts.length===1?"flight":"flights",alts.length===1?"volo":"voli",alts.length===1?"vuelo":"vuelos")} · ${L3("cheapest first","dal più economico","del más barato")}</div>`+pkgRow+(alts.length?alts.map(x=>altCard(x,"fl0",w.flSel===String(x.transport_id),base)).join(""):`<p class="flNone">${L3("No flights at these times.","Nessun volo a questi orari.","No hay vuelos a estas horas.")} <button type="button" class="flClr">${L3("Remove filters","Togli i filtri","Quitar filtros")}</button></p>`);
+  }
   b2.querySelectorAll('input[name="fl0"]').forEach(i=>i.onchange=()=>{ w.flSel=i.value; try{wzTT()}catch(e){} try{trk("book_step",{c:w.d.city,s:i.value==="pkg"?"flight_pkg":"flight_alt0"})}catch(e){} });
-  try{ const on=b2.querySelector('input[name="fl0"]:checked'); if(on&&on.value!=="pkg") requestAnimationFrame(()=>on.closest("label").scrollIntoView({block:"nearest",behavior:"smooth"})); }catch(e){}
-  b2.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{ w.flSort=b.dataset.fs; wzAlt0(w,p) });
+  const bt=b2.querySelector("[data-flchg]"); if(bt) bt.onclick=()=>{ w.flOpen=bt.dataset.flchg==="1"; try{trk("book_step",{c:w.d.city,s:w.flOpen?"flight_open":"flight_close"})}catch(e){} wzAlt0(w,p) };
+  b2.querySelectorAll("[data-flf]").forEach(b=>b.onclick=()=>{ const k=b.dataset.flf==="dep"?"flDep":"flRet"; w[k]=w[k]===b.dataset.v?null:b.dataset.v; try{trk("book_step",{c:w.d.city,s:"flight_filter"})}catch(e){} wzAlt0(w,p) });
+  const cl=b2.querySelector(".flClr"); if(cl) cl.onclick=()=>{ w.flDep=null; w.flRet=null; wzAlt0(w,p) };
 }
 function wzFlight0(){
   const w=WZ, d=w.d, h=hotelFor(d), code=w.code;
