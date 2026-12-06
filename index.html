@@ -998,6 +998,11 @@ body.v2{--r-card:28px}
 .xcC{flex:0 0 78%;max-width:300px;scroll-snap-align:center;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);text-decoration:none;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.3);animation:xcIn .35s cubic-bezier(.2,.8,.2,1) both}
 .xcC:nth-child(2){animation-delay:.05s}.xcC:nth-child(3){animation-delay:.1s}
 @keyframes xcIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.srcB{position:absolute;right:8px;bottom:8px;background:#fff;border-radius:7px;padding:3px 7px;box-shadow:0 1px 4px rgba(0,0,0,.18);display:flex;align-items:center;height:22px;z-index:2}
+.srcB img{height:13px;width:auto;display:block}.srcB b{font-size:10px;color:#26233A;font-weight:700}
+.tqAll{display:flex;align-items:center;gap:11px;margin:12px 0 2px;padding:11px 14px;border:1.5px solid var(--primary);border-radius:14px;background:var(--primary-soft);color:var(--ink);text-decoration:none}
+.tqAll .ic{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none}
+.tqAll b{display:block;font-size:13.5px}.tqAll small{color:var(--muted);font-size:11.5px}.tqAll i{margin-left:auto;font-style:normal;color:var(--primary);font-weight:700;font-size:18px}
 .xcImg{position:relative;height:190px;background:linear-gradient(135deg,#E8417A,#FF9F45);display:grid;place-items:center;font-size:40px}
 .xcImg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .xcB{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
@@ -4706,6 +4711,15 @@ function xpRefresh(code){const d=DATA.find(x=>x.code===code); if(!d) return; con
   try{if(S.saved.some(s=>s.code===code)) renderSaved()}catch(e){}}
 /* card popup: carousel of activities and events over the blurred app, browse only (adding happens inside the weekend sheet) */
 /* "see where else" links: categories of the shown activities -> map filtered on that category */
+/* source badge (Viator / Tiqets) on activity photos: official logo from /partners/<name>.svg when present, else the plain name */
+function srcBadge(x){ const t=x&&x.s==="tq"?"tiqets":"viator", n=t==="tiqets"?"Tiqets":"Viator"; return `<span class="srcB" data-src="${t}" aria-label="${n}"><img src="/partners/${t}.svg" alt="${n}" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${n}'}))"></span>`}
+/* extra row under the activities: the city's page on Tiqets (affiliate link built from the Tiqets items already loaded). It adds to the list, never replaces anything. */
+function tqCityLink(d,acts){
+  const nz=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""), want=nz(d.city), it=xpIt();
+  for(const x of acts){ if(!x||x.s!=="tq"||!x.u) continue; const m=String(x.u).match(/^https:\/\/www\.tiqets\.com\/([a-z]{2})\/attrazioni-([a-z0-9-]+)-c(\d+)\/[^?]*(\?.*)?$/); if(!m||m[2]!==want) continue;
+    const href=`https://www.tiqets.com/${m[1]}/attrazioni-${m[2]}-c${m[3]}/${m[4]||""}`;
+    return `<a class="tqAll" href="${esc_(href)}" target="_blank" rel="noopener sponsored" data-tqall="${esc_(d.code)}"><span class="ic">🔎</span><span><b>${it?"Vedi tutte le attività a":"See all things to do in"} ${esc_(d.city)}</b><small>${it?"Altre esperienze su Tiqets":"More experiences on Tiqets"}</small></span><i>›</i></a>`; }
+  return ""}
 function mapRow(acts,from,cls){
   if(!(window.faMapCat&&window.faMapOk&&window.faMapOk())) return ""; const seen=new Set(), L=[];
   acts.forEach(x=>{const c=window.faMapCat(x.t); if(c&&!seen.has(c.k)&&L.length<3){seen.add(c.k);L.push(c)}});
@@ -4727,9 +4741,9 @@ function renderXC(d){
   if(XCT==="ev"&&!ev.length) XCT="act"; if(XCT==="act"&&!acts.length&&ev.length) XCT="ev";
   const tabs=`<div class="xpTabs xcTabs">${acts.length?`<button data-xct="act" aria-pressed="${XCT==="act"}">🎟️ ${it?"Attività":"Activities"} <i>${acts.length}</i></button>`:""}${ev.length?`<button data-xct="ev" aria-pressed="${XCT==="ev"}">🎫 ${it?"Eventi":"Events"} <i>${ev.length}</i></button>`:""}</div>`;
   const cards=XCT==="act"
-    ?acts.map(x=>`<a class="xcC" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored" data-xck="act"><span class="xcImg">🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<span class="svDate">★ ${x.r.toFixed(1)}</span>`:""}</span><span class="xcB"><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"per person"}`:""}${x.n?` · ${x.n.toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"}`:""}</small></span></a>`).join("")
+    ?acts.map(x=>`<a class="xcC" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored" data-xck="act"><span class="xcImg">🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<span class="svDate">★ ${x.r.toFixed(1)}</span>`:""}${srcBadge(x)}</span><span class="xcB"><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"per person"}`:""}${x.n?` · ${x.n.toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"}`:""}</small></span></a>`).join("")
     :ev.map(e=>`<a class="xcC" href="${esc_(e.url)}" target="_blank" rel="noopener" data-xck="ev"><span class="xcImg">${EV_ICON[e.seg]||"🎫"}${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="svDate">${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}</span></span><span class="xcB"><b translate="no">${esc_(e.name)}</b><small translate="no">${esc_(e.venue||e.genre||"")}</small></span></a>`).join("");
-  o.innerHTML=`<div class="xcIn"><div class="xcTop"><h3>${it?"Cosa fare a":"What to do in"} ${esc_(d.city)}</h3><button class="xcX" aria-label="Close">✕</button></div>${tabs}<div class="xcRow">${cards||`<p class="xcNone">${it?"Niente da mostrare per ora.":"Nothing to show right now."}</p>`}</div>${XCT==="act"?mapRow(acts,"card_carousel","dk"):""}<button class="xcGo" data-xcgo="${d.code}">${it?"Apri il weekend per aggiungerle":"Open the weekend to add them"} ›</button></div>`;
+  o.innerHTML=`<div class="xcIn"><div class="xcTop"><h3>${it?"Cosa fare a":"What to do in"} ${esc_(d.city)}</h3><button class="xcX" aria-label="Close">✕</button></div>${tabs}<div class="xcRow">${cards||`<p class="xcNone">${it?"Niente da mostrare per ora.":"Nothing to show right now."}</p>`}</div>${XCT==="act"?tqCityLink(d,acts):""}${XCT==="act"?mapRow(acts,"card_carousel","dk"):""}<button class="xcGo" data-xcgo="${d.code}">${it?"Apri il weekend per aggiungerle":"Open the weekend to add them"} ›</button></div>`;
   o.querySelector(".xcX").onclick=()=>{o.hidden=true};
   o.querySelectorAll("[data-xct]").forEach(b=>b.onclick=()=>{XCT=b.dataset.xct;renderXC(d)});
   o.querySelector("[data-xcgo]").onclick=()=>{o.hidden=true; try{openSheet(d.code)}catch(e){}};
@@ -6053,9 +6067,9 @@ function wzFlX(){
   const loading=!acts.length&&!ev.length&&(!vxNow(d)||EVT[evKey(d)]==="busy");
   if(loading){box.innerHTML=`<div class="fxRow">${'<div class="fxC pskel" style="height:170px"></div>'.repeat(3)}</div>`;return}
   const inP=id=>planOf(d.code).some(y=>y.id===id);
-  const aC=acts.slice(0,10).map((x,i)=>`<button type="button" class="fxC fxAdd${inP("a:"+(x.id||x.u))?" on":""}" data-fxk="act" data-fi="${i}"><span class="fxI">${fxBadge(inP("a:"+(x.id||x.u)))}🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<em>★ ${x.r.toFixed(1)}</em>`:""}</span><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"per person"}`:""}${x.n?` · ${(+x.n).toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"}`:""}${actKm(x)}</small></button>`).join("");
+  const aC=acts.slice(0,10).map((x,i)=>`<button type="button" class="fxC fxAdd${inP("a:"+(x.id||x.u))?" on":""}" data-fxk="act" data-fi="${i}"><span class="fxI">${fxBadge(inP("a:"+(x.id||x.u)))}🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<em>★ ${x.r.toFixed(1)}</em>`:""}${srcBadge(x)}</span><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"per person"}`:""}${x.n?` · ${(+x.n).toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"}`:""}${actKm(x)}</small></button>`).join("");
   const eC=ev.slice(0,10).map((e,i)=>`<button type="button" class="fxC fxAdd${inP("e:"+(e.url||e.name))?" on":""}" data-fxk="ev" data-fi="${i}"><span class="fxI">${fxBadge(inP("e:"+(e.url||e.name)))}${EV_ICON[e.seg]||"🎫"}${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<em>${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}</em></span><b translate="no">${esc_(e.name)}</b><small translate="no">${esc_(e.venue||e.genre||"")}</small></button>`).join("");
-  box.innerHTML=(aC?`<span class="eyebrow">🎟️ ${it?"Attività a":"Things to do in"} ${esc_(d.city)}</span><div class="fxRow">${aC}</div>${mapRow(acts.slice(0,10),"flight_step")}`:"")+(eC?`<span class="eyebrow">🎫 ${it?"Eventi durante il viaggio":"Events during your trip"}</span><div class="fxRow">${eC}</div>`:"");
+  box.innerHTML=(aC?`<span class="eyebrow">🎟️ ${it?"Attività a":"Things to do in"} ${esc_(d.city)}</span><div class="fxRow">${aC}</div>${tqCityLink(d,acts)}${mapRow(acts.slice(0,10),"flight_step")}`:"")+(eC?`<span class="eyebrow">🎫 ${it?"Eventi durante il viaggio":"Events during your trip"}</span><div class="fxRow">${eC}</div>`:"");
   box.querySelectorAll(".fxAdd").forEach(b=>b.addEventListener("click",ev2=>{ev2.preventDefault(); const i=+b.dataset.fi;
     if(b.dataset.fxk==="act"){const x=acts[i]; planToggle(d.code,{k:"act",id:"a:"+(x.id||x.u),t:x.t,p:x.p||0,u:x.u,img:x.img});}
     else {const e=ev[i]; planToggle(d.code,{k:"ev",id:"e:"+(e.url||e.name),t:e.name,u:e.url,when:evDay(e)+(e.time?" · "+e.time:"")});}
