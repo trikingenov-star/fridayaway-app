@@ -1,5 +1,15 @@
 User-agent: *
 Allow: /
+Allow: /api/stats?social=img
+Disallow: /api/
+Disallow: /stats.html
+Disallow: /activity-post.html
+
+User-agent: facebookexternalhit
+User-agent: meta-externalagent
+User-agent: Instagram
+User-agent: LinkedInBot
+Allow: /api/stats?social=img
 Disallow: /api/
 Disallow: /stats.html
 Disallow: /activity-post.html
