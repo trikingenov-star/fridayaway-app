@@ -7,13 +7,14 @@
 <meta name="theme-color" content="#CFE6F2">
 <title>Fridayaway · Mappa</title>
 <style>
-:root{--sea:#CFE6F2;--sea2:#E3F1F8;--land:#F4F1E8;--brd:#D2CCB8;--coast:#B9B29B;--ink:#17143A;--muted:#6B6890;--surf:#fff;--line:#E4E1F2;--acc:#5B4BD6;--teal:#4FD8CF;--shadow:0 10px 30px rgba(23,20,58,.18)}
+:root{--sea:#CFE6F2;--sea2:#E3F1F8;--land:#F4F1E8;--brd:#D2CCB8;--coast:#B9B29B;--ink:#17143A;--muted:#6B6890;--surf:#fff;--line:#E4E1F2;--acc:#5B4BD6;--teal:#4FD8CF;--shadow:0 10px 30px rgba(23,20,58,.18);--bar:124px}
 @media (prefers-color-scheme:dark){:root{--sea:#10172B;--sea2:#16203A;--land:#1E2742;--brd:#2C3758;--coast:#3A4770;--ink:#F2F1F8;--muted:#A3A0B5;--surf:#1A1A2B;--line:rgba(255,255,255,.1);--shadow:0 10px 30px rgba(0,0,0,.5)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;background:var(--sea);color:var(--ink);font:15px/1.35 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font-family:inherit;-webkit-appearance:none;appearance:none}
 #map{position:fixed;left:0;top:0;display:block}
 #pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.pin{-webkit-appearance:none;appearance:none;position:absolute;left:0;top:0;will-change:transform;pointer-events:auto;border:0;cursor:pointer;background:var(--acc);color:#fff;font:700 12px/1 inherit;font-family:inherit;padding:6px 9px;border-radius:99px;box-shadow:0 4px 12px rgba(23,20,58,.28);white-space:nowrap;transition:background .2s}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;cursor:pointer;background:var(--acc);color:#fff;font:700 12px/1 inherit;padding:6px 9px;border-radius:99px;box-shadow:0 4px 12px rgba(23,20,58,.28);white-space:nowrap;will-change:transform;transition:background .2s}
 .pin:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--acc);transition:border-top-color .2s}
 .pin.est{opacity:.78}
 .pin.sel{background:var(--ink);color:var(--surf)}
@@ -21,61 +22,125 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 .pin small{display:block;font:600 9.5px/1 inherit;opacity:.8;margin-top:3px;text-align:center}
 .me{position:absolute;left:0;top:0;will-change:transform;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 0 0 8px rgba(79,216,207,.3)}
 .me b{position:absolute;left:50%;top:24px;transform:translateX(-50%);font:700 11px/1 inherit;color:var(--ink);white-space:nowrap;text-shadow:0 0 4px var(--sea),0 0 4px var(--sea)}
-header{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:8px;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:10px 16px;box-shadow:var(--shadow);z-index:20}
-header .t{font-weight:700;font-size:15px;white-space:nowrap}
-header .d{color:var(--muted);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .st{font-size:11px;color:var(--acc);font-weight:700;white-space:nowrap}
-header .tag{font-size:10px;font-weight:700;background:var(--acc);color:#fff;border-radius:99px;padding:3px 7px}
-#panel{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom,0px));height:min(52vh,430px);z-index:15;display:flex;flex-direction:column;gap:10px;transform:translateY(calc(100% + 100px));transition:transform .38s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+header{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:20}
+#hd{width:100%;display:flex;gap:8px;align-items:center;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:11px 16px;box-shadow:var(--shadow);cursor:pointer;text-align:left}
+#hd .t{font-weight:700;font-size:15px;white-space:nowrap}
+#hd .d{color:var(--muted);font-size:12.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hd .st{font-size:11px;color:var(--acc);font-weight:700;white-space:nowrap}
+#hd .fi{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+#hd .fi svg{width:16px;height:16px}
+#panel{position:fixed;left:0;right:0;bottom:calc(var(--bar) + env(safe-area-inset-bottom,0px));z-index:15;transform:translateY(calc(100% + 140px));transition:transform .38s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 body.open #panel{transform:none;pointer-events:auto}
-#cards{position:relative;-webkit-overflow-scrolling:touch;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12px 10px;scrollbar-width:none;overscroll-behavior-x:contain;flex:1;min-height:0}
-#cards::-webkit-scrollbar,#acts::-webkit-scrollbar{display:none}
-.card{flex:0 0 min(78vw,340px);scroll-snap-align:center;background:var(--surf);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;opacity:.72;transform:scale(.96);transition:opacity .2s,transform .2s}
+#cards{position:relative;-webkit-overflow-scrolling:touch;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+#cards::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.card{flex:0 0 min(86vw,360px);scroll-snap-align:center;background:var(--surf);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;opacity:.74;transform:scale(.97);transition:opacity .2s,transform .2s}
 .card.on{opacity:1;transform:none}
-.card .ph{flex:1;min-height:90px;background:#9aa center/cover no-repeat;position:relative}
-.card .ph span{position:absolute;left:12px;bottom:10px;color:#fff;font:700 22px/1.1 inherit;text-shadow:0 2px 10px rgba(0,0,0,.55)}
-.card .ph em{position:absolute;left:12px;top:10px;font-style:normal;background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:600;border-radius:99px;padding:4px 9px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.card .bd{display:flex;align-items:center;gap:10px;padding:12px 14px}
-.card .pr{font:700 24px/1 inherit;color:var(--acc)}
-.card .pr small{display:block;font:500 11px/1.3 inherit;color:var(--muted);margin-top:3px}
-.card .go{margin-left:auto;background:var(--ink);color:var(--surf);border-radius:99px;padding:11px 16px;font:700 13px/1 inherit;text-decoration:none;white-space:nowrap}
-#acts-wrap{padding:0 0 4px}
-#acts-wrap h3{margin:0 16px 6px;font:700 12px/1 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 6px var(--sea),0 0 6px var(--sea)}
-#acts{-webkit-overflow-scrolling:touch;display:flex;gap:10px;overflow-x:auto;padding:0 12px 2px;scrollbar-width:none;overscroll-behavior-x:contain}
-.act{flex:0 0 150px;background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 4px 14px rgba(23,20,58,.12)}
-.act i{display:block;height:64px;background:#bbb center/cover}
-.act b{display:block;padding:8px 10px 2px;font:600 12px/1.25 inherit;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:44px}
-.act s{display:block;padding:0 10px 9px;text-decoration:none;font:600 11px/1 inherit;color:var(--acc)}
-.act.tq i{display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(135deg,var(--acc),var(--teal))}
-#bar{position:fixed;left:0;right:0;bottom:0;height:calc(76px + env(safe-area-inset-bottom,0px));padding:8px 16px env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;z-index:25;background:linear-gradient(to top,var(--sea) 40%,transparent)}
-#tog{-webkit-appearance:none;appearance:none;border:0;cursor:pointer;background:var(--acc);color:#fff;font:700 15px/1 inherit;border-radius:99px;padding:16px 28px;box-shadow:0 8px 24px rgba(91,75,214,.45);display:flex;gap:10px;align-items:center}
+.card .ph{height:112px;flex:none;background:#9aa center/cover no-repeat;position:relative}
+.card .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5),transparent 60%)}
+.card .ph span{position:absolute;left:14px;bottom:9px;z-index:1;color:#fff;font:700 21px/1.1 inherit;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.card .ph em{position:absolute;right:10px;top:10px;z-index:1;font-style:normal;background:rgba(0,0,0,.48);color:#fff;font-size:11px;font-weight:600;border-radius:99px;padding:4px 9px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.card .in{padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.card .pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card .pr b{font:700 26px/1 inherit;color:var(--acc)}
+.card .pr small{font:500 11.5px/1.3 inherit;color:var(--muted)}
+.card .fl{display:flex;gap:8px;align-items:center;font-size:12px;background:rgba(91,75,214,.08);border:0;border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;width:100%;color:inherit;min-height:34px}
+.card .fl i{font-style:normal;font-size:14px}
+.card .fl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .fl u{text-decoration:none;color:var(--acc);font-weight:700}
+.card .rw{display:flex;gap:8px}
+.chp{flex:1;min-width:0;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:14px;padding:8px 10px;text-align:left;cursor:pointer;font-size:12px;line-height:1.25;display:flex;flex-direction:column;gap:1px}
+.chp small{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.chp b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.chp.act{flex:0 0 33%}
+.book{flex:0 0 26%;border:0;background:var(--acc);color:#fff;border-radius:14px;font:700 15px/1 inherit;cursor:pointer;padding:8px}
+.book[disabled]{opacity:.7}
+#bar{position:fixed;left:0;right:0;bottom:0;height:calc(var(--bar) + env(safe-area-inset-bottom,0px));padding:8px 0 env(safe-area-inset-bottom,0px);z-index:25;background:linear-gradient(to top,var(--sea) 55%,transparent);display:flex;flex-direction:column;justify-content:flex-end;gap:10px;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 12px;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mc{flex:none;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:99px;padding:9px 13px;font:600 13px/1 inherit;cursor:pointer;box-shadow:0 3px 10px rgba(23,20,58,.12);white-space:nowrap}
+.mc.on{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+#tog{border:0;cursor:pointer;background:var(--acc);color:#fff;font:700 15px/1 inherit;border-radius:99px;padding:15px 28px;box-shadow:0 8px 24px rgba(91,75,214,.45);display:flex;gap:10px;align-items:center;margin-bottom:10px}
 #tog svg{width:18px;height:18px;transition:transform .3s}
 body.open #tog svg{transform:rotate(180deg)}
-#note{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);font-size:11px;color:var(--muted);background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:4px 10px;z-index:19;white-space:nowrap}
+#sheetBg{position:fixed;inset:0;background:rgba(10,8,30,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:82vh;background:var(--surf);color:var(--ink);border-radius:24px 24px 0 0;z-index:41;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+body.sh #sheetBg{opacity:1;pointer-events:auto}body.sh #sheet{transform:none}
+#sheet .hd{display:flex;align-items:center;gap:10px;padding:16px 18px 8px}
+#sheet .hd h2{margin:0;font:700 18px/1.2 inherit;flex:1}
+#sheet .x{border:0;background:var(--line);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1}
+#sheetBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 20px}
+.hrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surf);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px;cursor:pointer}
+.hrow.on{border-color:var(--acc);background:rgba(91,75,214,.07)}
+.hrow i{width:64px;height:64px;border-radius:12px;background:#bbb center/cover;flex:none}
+.hrow .m{flex:1;min-width:0}.hrow .m b{display:block;font-size:14px;line-height:1.25}
+.hrow .m small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.hrow .p{font:700 16px/1 inherit;color:var(--acc);white-space:nowrap}
+.lg{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.lg b{display:block}.lg span{color:var(--muted);font-size:12.5px}
+.gr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ac{display:block;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surf)}
+.ac i{display:block;height:92px;background:#bbb center/cover}.ac b{display:block;padding:8px 10px 2px;font:600 12.5px/1.25 inherit;min-height:38px}.ac s{display:block;padding:0 10px 10px;text-decoration:none;color:var(--acc);font:600 12px/1 inherit}
+.ac.tq i{display:flex;align-items:center;justify-content:center;font-size:32px;background:linear-gradient(135deg,var(--acc),var(--teal))}
+.sh3{margin:14px 0 8px;font:700 12px/1 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fld{display:block;margin:0 0 14px}.fld>span{display:block;font:600 12px/1 inherit;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.fld select,.fld input[type=date]{width:100%;font:500 16px/1.2 inherit;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);-webkit-appearance:none;appearance:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:8px}.seg button{flex:1;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);border-radius:12px;padding:11px 0;font:600 15px/1 inherit;cursor:pointer}.seg button.on{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+.bud{display:flex;align-items:center;gap:12px}.bud input[type=range]{flex:1;accent-color:var(--acc)}.bud b{min-width:84px;text-align:right;font-size:15px}
+.cta{width:100%;border:0;background:var(--acc);color:#fff;border-radius:16px;padding:15px;font:700 16px/1 inherit;cursor:pointer;margin-top:6px}
+.lnk{display:block;text-align:center;margin-top:12px;color:var(--acc);font-weight:600;text-decoration:none;font-size:14px}
+.empty{color:var(--muted);font-size:14px;padding:14px 4px;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(var(--bar) + 20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--surf);padding:11px 16px;border-radius:14px;font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.sk{color:var(--muted)}
 </style>
 </head>
 <body>
 <canvas id="map"></canvas>
 <div id="pins"></div>
-<header><span class="t">Fridayaway</span><span class="d" id="dates"></span><span class="st" id="st"></span><span class="tag">B</span></header>
-<div id="panel">
-  <div id="cards"></div>
-  <div id="acts-wrap"><h3 id="acts-h"></h3><div id="acts"></div></div>
-</div>
-<div id="bar"><button id="tog" aria-expanded="false"><span id="togT">Mostra le card</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
+<header><button id="hd" aria-label="Impostazioni di ricerca"><span class="t">Fridayaway</span><span class="d" id="dates"></span><span class="st" id="st"></span><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span></button></header>
+<div id="panel"><div id="cards"></div></div>
+<div id="bar"><div class="chips" id="moods"></div><button id="tog" aria-expanded="false"><span id="togT">Mostra le card</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
+<div id="sheetBg"></div>
+<div id="sheet" role="dialog" aria-modal="true"><div class="hd"><h2 id="sheetT"></h2><button class="x" id="sheetX" aria-label="Chiudi">✕</button></div><div id="sheetBody"></div></div>
+<div id="toast"></div>
 <script>
-const CITIES=/*DATA*/{}, AFF="/*AFF*/", TQ_MID="12427", ORIG="MIL";
-const $=id=>document.getElementById(id), esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const _D=/*DATA*/{}, CITIES=_D.C, OG=_D.O, AFF="/*AFF*/", TQ_MID="12427", AW_MID="12374";
+const $=id=>document.getElementById(id), esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=n=>"€"+Math.round(n).toLocaleString("it-IT");
-/* ---------- weekend: next Fri → Sun ---------- */
-function weekend(){const t=new Date();t.setHours(12,0,0,0);let a=(5-t.getDay()+7)%7;if(a===0)a=7;const f=new Date(t);f.setDate(t.getDate()+a);const s=new Date(f);s.setDate(f.getDate()+2);const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return{f:iso(f),t:iso(s),fd:f,sd:s}}
-const WK=weekend(), fmt=d=>d.toLocaleDateString("it-IT",{day:"numeric",month:"short"});
-$("dates").textContent="Milano · "+WK.fd.getDate()+"–"+fmt(WK.sd);
-/* ---------- state ---------- */
-const codes=Object.keys(CITIES).filter(c=>c!=="MIL");
-const price={}; codes.forEach(c=>price[c]={v:CITIES[c].est,live:false});
-let order=codes.slice().sort((a,b)=>price[a].v-price[b].v), sel=order[0], isOpen=false;
-/* ---------- map: the vector map is drawn once into a bitmap; moving/zooming only blits it (cheap on phones) ---------- */
+const IT={Lisbon:"Lisbona",Naples:"Napoli",Athens:"Atene",Prague:"Praga",Paris:"Parigi",Copenhagen:"Copenaghen",Barcelona:"Barcellona"};
+const nm=c=>IT[CITIES[c].c]||CITIES[c].c;
+const ONAME={MIL:"Milano",TRN:"Torino",GOA:"Genova",VRN:"Verona",VCE:"Venezia",BLQ:"Bologna",PSA:"Pisa",FLR:"Firenze",ROM:"Roma",NAP:"Napoli",BRI:"Bari",CTA:"Catania",PMO:"Palermo",CAG:"Cagliari",ATH:"Atene",SKG:"Salonicco"};
+const MOODS=[["sea","🏖️ Mare"],["food","🍝 Cibo"],["culture","🏛️ Cultura"],["nightlife","🌙 Serata"],["relax","🧘 Relax"],["city","🏙️ Città"]];
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function weekend(){const t=new Date();t.setHours(12,0,0,0);let a=(5-t.getDay()+7)%7;if(a===0)a=7;const f=new Date(t);f.setDate(t.getDate()+a);const s=new Date(f);s.setDate(f.getDate()+2);return{f:iso(f),t:iso(s)}}
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c,12)};
+const dshort=s=>pd(s).toLocaleDateString("it-IT",{day:"numeric",month:"short"});
+const dlong=s=>pd(s).toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
+const nights=()=>Math.max(1,Math.round((pd(S.t)-pd(S.f))/864e5));
+/* ---------- settings (kept on this device) ---------- */
+const WK=weekend(), LSK="fa_innova_s";
+let S={o:"MIL",f:WK.f,t:WK.t,a:1,b:0,bon:false,m:[]};
+try{const j=JSON.parse(localStorage.getItem(LSK)||"null"); if(j&&typeof j==="object"){S={...S,...j}; if(!OG[S.o])S.o="MIL"; if(S.f<iso(new Date())){S.f=WK.f;S.t=WK.t} if(!Array.isArray(S.m))S.m=[]}}catch(e){}
+const saveS=()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}};
+const codesAll=Object.keys(CITIES);
+/* D[c] = {hotels:[{id,name,stars,rating,reviews,km,price,flex,img}], hid, live, na} */
+let D={}, FLT={}, isOpen=false, sel=null, order=[];
+function resetD(){D={};codesAll.forEach(c=>{D[c]={hotels:[],hid:null,live:false,na:false}})}
+resetD();
+const dest=c=>c!==S.o;
+const hot=c=>{const d=D[c];return d.hotels.find(h=>h.id===d.hid)||d.hotels[0]||null};
+function priceOf(c){const h=hot(c);if(h)return{v:h.price,live:true};if(S.o==="MIL"&&S.f===WK.f&&!D[c].na)return{v:CITIES[c].est,live:false};return{v:null,live:false}}
+function shown(c){
+  if(!dest(c))return false; const d=D[c]; if(d.na)return false;
+  if(S.m.length&&!(CITIES[c].tags||[]).some(t=>S.m.includes(t)))return false;
+  const p=priceOf(c); if(S.bon&&p.v!=null&&p.v>S.b)return false;
+  return true;
+}
+function recompute(keepSel){
+  order=codesAll.filter(shown).sort((a,b)=>{const x=priceOf(a).v,y=priceOf(b).v;return (x==null)-(y==null)||x-y});
+  if(!keepSel||!order.includes(sel))sel=order[0]||null;
+}
+const hdr=()=>{$("dates").textContent=ONAME[S.o]+" · "+dshort(S.f)+"–"+dshort(S.t)+" · "+S.a+" pers."+(S.bon?" · ≤"+eur(S.b):"")};
+/* ---------- map: the vector map is drawn once into a bitmap; moving/zooming only blits it ---------- */
 const ROOT=location.protocol==="file:"?"":"/";
 const cv=$("map"), cx=cv.getContext("2d"), pinsEl=$("pins");
 let W=0,H=0,CH=0,DPR=1,LAND=null,BRD=null,dirty=true,running=false,COL={};
@@ -97,9 +162,9 @@ function buildBase(){
   x.beginPath();LAND.forEach(ring);x.strokeStyle=COL.coast;x.lineWidth=1.1;x.stroke();
   BASE={c,w:bw,h:bh};
 }
-function lay(){ /* visible map area: top = header, bottom = bar (+ panel when open) */
-  const top=70,bar=76,pan=Math.min(H*.52,430)+8;
-  const vis=isOpen?H-bar-pan-top:H-bar-top, g=CITIES[sel]&&CITIES[sel].g;
+const BARH=124, PANH=292;
+function lay(){ /* visible map area: top = header, bottom = chips+button (+ cards when open) */
+  const top=70, vis=isOpen?H-BARH-PANH-top:H-BARH-top, g=sel&&CITIES[sel].g;
   V.vb=top+vis; V.cy=top+vis/2; V.cx=W/2;
   const kW=W/0.6946;
   if(isOpen&&g){V.tk=kW*1.3; V.tlon=Math.max(-4,Math.min(20,g[1])); V.tlat=Math.max(38,Math.min(52,g[0]))}
@@ -110,26 +175,30 @@ function draw(){
   const g=cx.createLinearGradient(0,0,0,CH);g.addColorStop(0,COL.sea2);g.addColorStop(1,COL.sea);cx.fillStyle=g;cx.fillRect(0,0,W,CH);
   if(!BASE)buildBase();
   if(BASE){const o=P(BX.lo0,BX.la1),s=V.k/KB;cx.drawImage(BASE.c,o[0],o[1],BASE.w*s,BASE.h*s)}
-  const c=CITIES[sel],o=CITIES[ORIG]; if(c&&c.g){const a=P(o.g[1],o.g[0]),b=P(c.g[1],c.g[0]),mx=(a[0]+b[0])/2,my=Math.min(a[1],b[1])-Math.hypot(b[0]-a[0],b[1]-a[1])*.22;
+  const og=OG[S.o]; if(sel&&og){const c=CITIES[sel],a=P(og[1],og[0]),b=P(c.g[1],c.g[0]),mx=(a[0]+b[0])/2,my=Math.min(a[1],b[1])-Math.hypot(b[0]-a[0],b[1]-a[1])*.22;
     cx.beginPath();cx.moveTo(a[0],a[1]);cx.quadraticCurveTo(mx,my,b[0],b[1]);cx.setLineDash([2,9]);cx.lineCap="round";cx.lineWidth=3.5;cx.strokeStyle=COL.acc;cx.stroke();cx.setLineDash([])}
 }
 function place(){
-  const me=$("me"); if(me){const p=P(CITIES[ORIG].g[1],CITIES[ORIG].g[0]);me.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`}
-  codes.forEach(c=>{const el=$("p_"+c); if(!el)return; const p=P(CITIES[c].g[1],CITIES[c].g[0]); const vis=p[0]>-20&&p[0]<W+20&&p[1]>90&&p[1]<(isOpen?V.vb:H-80);
+  const me=$("me"),og=OG[S.o]; if(me&&og){const p=P(og[1],og[0]);me.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`}
+  codesAll.forEach(c=>{const el=$("p_"+c); if(!el)return; if(!el._on){if(el._v!==0){el.style.display="none";el._v=0}return}
+    const p=P(CITIES[c].g[1],CITIES[c].g[0]); const vis=p[0]>-20&&p[0]<W+20&&p[1]>90&&p[1]<(isOpen?V.vb:H-BARH+10);
     if(!vis){if(el._v!==0){el.style.display="none";el._v=0}return}
     if(el._v!==1){el.style.display="";el._v=1}
-    const s=c===sel?" scale(1.14)":""; el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-135%)${s}`; el.style.zIndex=c===sel?9999:Math.round(p[1])});
+    el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-135%)${c===sel?" scale(1.14)":""}`; el.style.zIndex=c===sel?9999:Math.round(p[1])});
 }
 function buildPins(){
-  pinsEl.innerHTML='<div class="me" id="me"><b>Milano</b></div>';
-  codes.forEach(c=>{const b=document.createElement("button");b.className="pin";b.id="p_"+c;b.setAttribute("aria-label",CITIES[c].c);b.onclick=()=>choose(c,true);pinsEl.appendChild(b)});
-  codes.forEach(pinText);
+  pinsEl.innerHTML='<div class="me" id="me"><b></b></div>';
+  codesAll.forEach(c=>{const b=document.createElement("button");b.className="pin";b.id="p_"+c;b.setAttribute("aria-label",nm(c));b.style.display="none";b.onclick=()=>choose(c,true);pinsEl.appendChild(b)});
 }
-function pinText(c){const el=$("p_"+c); if(!el)return; el.innerHTML=(price[c].live?"":"~")+eur(price[c].v)+(c===sel?"<small>"+esc(CITIES[c].c)+"</small>":""); el.classList.toggle("est",!price[c].live); el.classList.toggle("sel",c===sel)}
+function pinsRefresh(){
+  $("me").firstChild.textContent=ONAME[S.o];
+  codesAll.forEach(c=>{const el=$("p_"+c); el._on=order.includes(c); if(!el._on)return; const p=priceOf(c);
+    el.innerHTML=(p.live?"":"~")+(p.v==null?"…":eur(p.v))+(c===sel?"<small>"+esc(nm(c))+"</small>":""); el.classList.toggle("est",!p.live); el.classList.toggle("sel",c===sel)});
+  dirty=true;kick();
+}
 function sizeCanvas(){DPR=Math.min(2,devicePixelRatio||1);CH=Math.max(CH,H);cv.width=Math.round(W*DPR);cv.height=Math.round(CH*DPR);cv.style.width=W+"px";cv.style.height=CH+"px";cx.setTransform(DPR,0,0,DPR,0,0)}
 function resize(){W=innerWidth;H=innerHeight;CH=H;BASE=null;sizeCanvas();lay();V.k=V.tk;V.lon=V.tlon;V.lat=V.tlat;dirty=true;kick()}
-function onResize(){ /* iOS: the address bar showing/hiding only changes the height; do not rebuild the map for that */
-  if(innerWidth===W){H=innerHeight;if(H>CH)sizeCanvas();lay();dirty=true;kick()}else resize()}
+function onResize(){if(innerWidth===W){H=innerHeight;if(H>CH)sizeCanvas();lay();dirty=true;kick()}else resize()}
 function frame(){
   const d=Math.abs(V.tk-V.k)+Math.abs(V.tlat-V.lat)*20+Math.abs(V.tlon-V.lon)*20;
   if(d>.05){const e=.18;V.k+=(V.tk-V.k)*e;V.lat+=(V.tlat-V.lat)*e;V.lon+=(V.tlon-V.lon)*e;dirty=true}
@@ -139,7 +208,6 @@ function frame(){
 }
 function kick(){if(!running){running=true;requestAnimationFrame(frame)}}
 /* ---------- cards ---------- */
-function offerHref(c){return "/?utm_source=innova&c="+c}
 let io=null;
 function lazyImgs(){
   if(!("IntersectionObserver" in window)){document.querySelectorAll(".ph[data-bg]").forEach(el=>{el.style.backgroundImage=`url('${el.dataset.bg}')`;el.removeAttribute("data-bg")});return}
@@ -147,66 +215,187 @@ function lazyImgs(){
   io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;if(el.dataset.bg){el.style.backgroundImage=`url('${el.dataset.bg}')`;el.removeAttribute("data-bg")}io.unobserve(el)}}),{root:$("cards"),rootMargin:"0px 450px"});
   document.querySelectorAll(".ph[data-bg]").forEach(el=>io.observe(el));
 }
-function renderCards(){
-  const box=$("cards"); box.innerHTML=order.map(c=>{const d=CITIES[c],p=price[c];
-    return `<article class="card${c===sel?" on":""}" data-c="${c}"><div class="ph" data-bg="${esc(d.img)}"><em>${d.dir?"✈︎ diretto · ":""}${esc(d.fly)}</em><span>${esc(d.c)}</span></div><div class="bd"><div class="pr">${p.live?"":"~"}${eur(p.v)}<small>${p.live?"volo + hotel · 1 persona":"stima · aggiorno i prezzi…"}</small></div><a class="go" href="${offerHref(c)}">Vedi offerta</a></div></article>`}).join("");
-  box.querySelectorAll(".card").forEach(el=>el.onclick=e=>{if(e.target.closest(".go"))return;choose(el.dataset.c,false);scrollToSel(true)});
-  lazyImgs();
+const fkey=c=>[S.o,c,S.f,S.t,S.a,(hot(c)||{}).id].join("|");
+const hm=m=>m>0?Math.floor(m/60)+"h "+String(m%60).padStart(2,"0"):"";
+function flightLine(c){
+  const f=FLT[fkey(c)];
+  if(!hot(c))return `<i>✈︎</i><span class="sk">Carico i voli…</span>`;
+  if(f===undefined)return `<i>✈︎</i><span class="sk">Carico i voli…</span>`;
+  if(!f||!f.flights||!f.flights.out)return `<i>✈︎</i><span>Voli e orari</span><u>Vedi</u>`;
+  const o=f.flights.out,b=f.flights.back;
+  return `<i>✈︎</i><span>${esc(o.dep)}→${esc(o.arr)} · ritorno ${b?esc(b.dep)+"→"+esc(b.arr):"—"} · ${o.direct?"diretto":"1 scalo"} · ${esc(o.carrier)}</span><u>Dettagli</u>`;
 }
+function cardHTML(c){
+  const d=CITIES[c],h=hot(c),p=priceOf(c),n=nights(), pp=p.v!=null&&S.a>1?` · ${eur(p.v/S.a)} a persona`:"";
+  return `<article class="card${c===sel?" on":""}" data-c="${c}"><div class="ph" data-bg="${esc(d.img)}"><em>${p.live?"prezzo live":"stima"}</em><span>${esc(nm(c))}</span></div><div class="in">
+  <div class="pr"><b>${p.v==null?"…":(p.live?"":"~")+eur(p.v)}</b><small>volo + hotel · ${S.a} pers. · ${n} nott${n>1?"i":"e"}${pp}</small></div>
+  <button class="fl" data-a="fl">${flightLine(c)}</button>
+  <div class="rw"><button class="chp" data-a="hotel"><small>Hotel</small><b>${h?esc(h.name):(D[c].live?"—":"…")}</b></button><button class="chp act" data-a="act"><small>Attività</small><b>Cosa fare</b></button><button class="book" data-a="book">Book</button></div></div></article>`;
+}
+function wireCard(el){
+  el.addEventListener("click",e=>{const c=el.dataset.c,b=e.target.closest("[data-a]"); if(c!==sel){choose(c,false);scrollToSel(true);if(!b)return}
+    if(!b)return; const a=b.dataset.a; if(a==="hotel")openHotels(c); else if(a==="act")openActs(c); else if(a==="fl")openFlights(c); else if(a==="book")book(c,b)});
+}
+function renderCards(){
+  const box=$("cards"); box.innerHTML=order.length?order.map(cardHTML).join(""):`<div class="card on" style="flex-basis:86vw"><div class="in" style="padding:22px 18px"><div class="empty">Nessuna destinazione con questi filtri.<br>Prova ad allargare budget o attività.</div></div></div>`;
+  box.querySelectorAll(".card[data-c]").forEach(wireCard);
+  lazyImgs(); loadFlights(sel);
+}
+function refreshCard(c){const el=document.querySelector(`.card[data-c="${c}"]`); if(!el)return; const t=document.createElement("div");t.innerHTML=cardHTML(c);const n=t.firstChild,o=el.querySelector(".ph"),ph=n.querySelector(".ph");
+  if(o.dataset.bg)ph.dataset.bg=o.dataset.bg;else{ph.removeAttribute("data-bg");ph.style.backgroundImage=o.style.backgroundImage}
+  el.replaceWith(n); wireCard(n); if(ph.dataset.bg&&io)io.observe(ph)}
 let lockUntil=0;
 function scrollToSel(smooth){const el=document.querySelector(`.card[data-c="${sel}"]`),box=$("cards");if(!el)return;
   const x=Math.max(0,el.offsetLeft-(box.clientWidth-el.offsetWidth)/2); lockUntil=Date.now()+(smooth?750:250);
   if(smooth&&box.scrollTo){try{box.scrollTo({left:x,behavior:"smooth"})}catch(e){box.scrollLeft=x}}else box.scrollLeft=x}
 let snapT=0;
-$("cards").addEventListener("scroll",()=>{clearTimeout(snapT);snapT=setTimeout(()=>{ /* the card nearest the centre becomes the selected one */
+$("cards").addEventListener("scroll",()=>{clearTimeout(snapT);snapT=setTimeout(()=>{
   if(Date.now()<lockUntil)return;
   const box=$("cards"),mid=box.getBoundingClientRect().left+box.clientWidth/2;let best=null,bd=1e9;
-  box.querySelectorAll(".card").forEach(el=>{const r=el.getBoundingClientRect(),dd=Math.abs(r.left+r.width/2-mid);if(dd<bd){bd=dd;best=el}});
+  box.querySelectorAll(".card[data-c]").forEach(el=>{const r=el.getBoundingClientRect(),dd=Math.abs(r.left+r.width/2-mid);if(dd<bd){bd=dd;best=el}});
   if(best&&best.dataset.c!==sel)choose(best.dataset.c,false)},110)},{passive:true});
 function choose(c,fromPin){
-  const prev=sel; sel=c; pinText(prev); pinText(c);
-  document.querySelectorAll(".card").forEach(el=>el.classList.toggle("on",el.dataset.c===c));
-  lay(); dirty=true; kick(); renderActs(c);
+  sel=c;
+  document.querySelectorAll(".card[data-c]").forEach(el=>el.classList.toggle("on",el.dataset.c===c));
+  pinsRefresh(); lay(); dirty=true; kick(); loadFlights(c);
   if(fromPin){ if(!isOpen)toggle(true); else scrollToSel(true) }
 }
-/* ---------- activities under the card ---------- */
-const EXP={};
-function tqHref(c){const t=CITIES[c].tq; if(!t)return ""; const u="https://www.tiqets.com/it/"+t+"/"; return `https://www.awin1.com/cread.php?awinmid=${TQ_MID}&awinaffid=${AFF}&clickref=${encodeURIComponent("fa_tq_innova_"+c)}&ued=${encodeURIComponent(u)}`}
-function renderActs(c){
-  const d=CITIES[c],items=EXP[c]; $("acts-h").textContent="Da fare a "+d.c;
-  let h=""; const tq=tqHref(c);
-  if(items&&items.length) h+=items.slice(0,10).map(x=>`<a class="act" href="${esc(x.u||tq||"#")}" target="_blank" rel="noopener sponsored"><i style="background-image:url('${esc(x.img||d.img)}')"></i><b>${esc(x.t)}</b><s>${x.p?"da "+eur(x.p):"Vedi"}</s></a>`).join("");
-  if(tq) h+=`<a class="act tq" href="${esc(tq)}" target="_blank" rel="noopener sponsored"><i>🎟️</i><b>Biglietti e attrazioni a ${esc(d.c)}</b><s>su Tiqets →</s></a>`;
-  if(!h) h=`<span style="color:var(--muted);font-size:13px;padding:0 4px">Attività in arrivo.</span>`;
-  $("acts").innerHTML=h; $("acts").scrollLeft=0;
-  if(items===undefined&&isOpen){EXP[c]=null; fetch(`/api/snapshot?kind=exp&c=${c}&n=${encodeURIComponent(d.c)}&l=it`).then(r=>r.ok?r.json():{}).then(j=>{EXP[c]=(j&&Array.isArray(j.items)?j.items:[]).filter(x=>x&&x.t&&(j.env==="prod"||x.u)); if(sel===c)renderActs(c)}).catch(()=>{EXP[c]=[]})}
+/* ---------- flight details (api/detail, same data as the main app) ---------- */
+function loadFlights(c){
+  if(!c)return; const h=hot(c); if(!h)return; const k=fkey(c); if(k in FLT||FLT["_"+k])return; FLT["_"+k]=1;
+  fetch(`/api/detail?o=${S.o}&d=${c}&f=${S.f}&t=${S.t}&a=${S.a}&h=${h.id}&l=it`).then(r=>r.ok?r.json():null).then(j=>{FLT[k]=j&&j.results?j.results:null}).catch(()=>{FLT[k]=null}).then(()=>{if(order.includes(c))refreshCard(c)});
 }
+/* ---------- bottom sheet ---------- */
+function sheet(title,html){$("sheetT").textContent=title;$("sheetBody").innerHTML=html;document.body.classList.add("sh");$("sheetBody").scrollTop=0}
+function closeSheet(){document.body.classList.remove("sh")}
+$("sheetBg").onclick=closeSheet;$("sheetX").onclick=closeSheet;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove("on"),3600)}
+/* hotels */
+function openHotels(c){
+  const d=D[c]; if(!d.hotels.length){sheet("Hotel a "+nm(c),`<div class="empty">${d.live?"Nessun hotel disponibile per queste date.":"Sto cercando gli hotel disponibili…"}</div>`);return}
+  const cur=hot(c);
+  sheet("Hotel a "+nm(c),`<div class="sh3" style="margin-top:4px">Volo + hotel per ${S.a} pers., ${nights()} nott${nights()>1?"i":"e"}</div>`+d.hotels.slice().sort((a,b)=>a.price-b.price).map(h=>`<button class="hrow${h.id===cur.id?" on":""}" data-h="${esc(h.id)}"><i style="background-image:url('${esc(h.img||CITIES[c].img)}')"></i><span class="m"><b>${esc(h.name)}</b><small>${"★".repeat(Math.round(h.stars||0))} ${h.rating?"· "+(h.rating/10).toFixed(1)+"/10":""} ${h.km!=null?"· "+h.km+" km dal centro":""}${h.flex?" · cancellabile":""}</small></span><span class="p">${eur(h.price)}</span></button>`).join(""));
+  $("sheetBody").querySelectorAll(".hrow").forEach(b=>b.onclick=()=>{const hh=d.hotels.find(x=>String(x.id)===b.dataset.h); d.hid=hh?hh.id:null; closeSheet(); const ps=order.join(); recompute(true); if(ps!==order.join())renderCards(); else refreshCard(c); pinsRefresh(); loadFlights(c)});
+}
+/* flights */
+function openFlights(c){
+  const f=FLT[fkey(c)], h=hot(c);
+  const leg=(x,day)=>x?`<div class="lg"><b>${esc(x.from)} → ${esc(x.to)} · ${esc(x.dep)} → ${esc(x.arr)}</b><span>${esc(day)}${x.min?" · "+hm(x.min):""} · ${esc(x.carrier)} ${esc(x.num)}${x.direct?" · diretto":" · 1 scalo"}</span></div>`:"";
+  let html=`<div class="sh3" style="margin-top:4px">${esc(ONAME[S.o])} → ${esc(nm(c))} · ${S.a} pers.</div>`;
+  if(f&&f.flights&&(f.flights.out||f.flights.back))html+=leg(f.flights.out,dlong(S.f))+leg(f.flights.back,dlong(S.t))+`<p class="empty" style="text-align:left">Orari del pacchetto con ${esc(h?h.name:"l'hotel scelto")}. Gli orari definitivi li confermi nel checkout di lastminute.</p>`;
+  else html+=`<div class="empty">${f===undefined?"Carico i voli…":"Dettagli voli non disponibili ora."}</div>`;
+  html+=`<a class="lnk" href="/?utm_source=innova">Cambia orari nell'app completa →</a>`;
+  sheet("Voli a "+nm(c),html);
+}
+/* activities: experiences + Tiqets + sights */
+const EXP={}, SIGHTS={};
+function tqHref(c){const t=CITIES[c].tq; if(!t)return ""; const u="https://www.tiqets.com/it/"+t+"/"; return `https://www.awin1.com/cread.php?awinmid=${TQ_MID}&awinaffid=${AFF}&clickref=${encodeURIComponent("fa_tq_innova_"+c)}&ued=${encodeURIComponent(u)}`}
+function actsHTML(c){
+  const tq=tqHref(c), ex=EXP[c], sg=SIGHTS[c]; let h="";
+  if(ex&&ex.length)h+=`<div class="sh3" style="margin-top:4px">Esperienze da prenotare</div><div class="gr">`+ex.slice(0,8).map(x=>`<a class="ac" href="${esc(x.u||tq||"#")}" target="_blank" rel="noopener sponsored"><i style="background-image:url('${esc(x.img||CITIES[c].img)}')"></i><b>${esc(x.t)}</b><s>${x.p?"da "+eur(x.p):"Vedi"}</s></a>`).join("")+`</div>`;
+  if(tq)h+=`<div class="sh3">Biglietti e attrazioni</div><div class="gr"><a class="ac tq" href="${esc(tq)}" target="_blank" rel="noopener sponsored"><i>🎟️</i><b>Cosa fare a ${esc(nm(c))}</b><s>su Tiqets →</s></a></div>`;
+  h+=`<div class="sh3">Da vedere</div>`+(sg===undefined?`<div class="empty">Carico…</div>`:sg&&sg.length?`<div class="gr">`+sg.slice(0,6).map(x=>`<a class="ac" href="${esc(x.page||"#")}" target="_blank" rel="noopener"><i style="background-image:url('${esc(x.img)}')"></i><b>${esc(x.name)}</b></a>`).join("")+`</div>`:`<div class="empty">Nessun suggerimento al momento.</div>`);
+  return h;
+}
+function openActs(c){
+  const T="Attività a "+nm(c); sheet(T,actsHTML(c));
+  const redo=()=>{if(document.body.classList.contains("sh")&&$("sheetT").textContent===T){const y=$("sheetBody").scrollTop;$("sheetBody").innerHTML=actsHTML(c);$("sheetBody").scrollTop=y}};
+  if(EXP[c]===undefined){EXP[c]=null;fetch(`/api/snapshot?kind=exp&c=${c}&n=${encodeURIComponent(CITIES[c].c)}&l=it`).then(r=>r.ok?r.json():{}).then(j=>{EXP[c]=(j&&Array.isArray(j.items)?j.items:[]).filter(x=>x&&x.t&&(j.env==="prod"||x.u))}).catch(()=>{EXP[c]=[]}).then(redo)}
+  if(!(c in SIGHTS)){SIGHTS[c]=undefined;fetch(`/api/sights?v=3&city=${encodeURIComponent(CITIES[c].c)}`).then(r=>r.ok?r.json():{}).then(j=>{SIGHTS[c]=((j&&j.results&&j.results.sights)||[]).filter(x=>x&&x.img)}).catch(()=>{SIGHTS[c]=[]}).then(redo)}
+}
+/* ---------- Book → lastminute checkout (same chain as the main app: search → select hotel → booking link) ---------- */
+async function lm(tool,args,sid){
+  const r=await fetch("/api/lm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tool,args,sid})});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+  return j;
+}
+const awin=u=>/lastminute\./i.test(u)?`https://www.awin1.com/cread.php?awinmid=${AW_MID}&awinaffid=${AFF}&clickref=${encodeURIComponent("fa_innova")}&ued=${encodeURIComponent(u)}`:u;
+let booking=false;
+async function book(c,btn){
+  const h=hot(c); if(!h){toast("Prezzi non ancora pronti: riprova tra un attimo");return}
+  if(booking)return; booking=true; const old=btn.textContent; btn.textContent="…"; btn.disabled=true;
+  let w=null; try{w=window.open("","_blank");if(w)w.document.write('<meta name=viewport content="width=device-width"><body style="font:16px system-ui;padding:32px;color:#17143a">Sto preparando il checkout di lastminute…')}catch(e){w=null}
+  try{
+    const base={origin:S.o,destination:c,date_from:S.f,date_to:S.t,adults:String(S.a),max_results:30,lang:"it"};
+    let s1=null;
+    for(const sort of ["recommended","stars","price"]){const r=await lm("search_flight_and_hotel_package",{...base,sort}); const L=(r.payload||{}).products_summary||[]; if(L.some(x=>x.internal_id_hotel===h.id)){s1=r;break}}
+    if(!s1)throw new Error("Questo hotel non è più disponibile: scegline un altro");
+    const sid=s1.sid, search_id=s1.payload.search_id;
+    const r2=await lm("select_hotel_options",{search_id,hotel_internal_id:h.id,date_from:S.f,date_to:S.t},sid);
+    const p2=r2.payload||{}; const rooms=(p2.room_options||[]).filter(x=>x&&x.price>0).sort((a,b)=>a.price-b.price);
+    if(!p2.success||!rooms.length)throw new Error(p2.message||"Nessuna camera disponibile per queste date");
+    const r3=await lm("generate_booking_link",{pricing_id:p2.pricing_id,rate_id:rooms[0].rate_id},sid);
+    const q=r3.payload||{}; if(!q.booking_url)throw new Error(q.message||"Link di prenotazione non disponibile");
+    const url=awin(q.booking_url);
+    if(w&&!w.closed){w.location.href=url}else{location.href=url}
+  }catch(e){
+    try{if(w&&!w.closed)w.close()}catch(x){}
+    toast(String(e.message||"Non riesco a preparare il checkout, riprova").slice(0,120));
+  }
+  booking=false; btn.textContent=old; btn.disabled=false;
+}
+/* ---------- filters: activity chips (always visible) ---------- */
+function buildMoods(){
+  const box=$("moods"); box.innerHTML=MOODS.map(([k,l])=>`<button class="mc${S.m.includes(k)?" on":""}" data-m="${k}">${l}</button>`).join("");
+  box.querySelectorAll(".mc").forEach(b=>b.onclick=()=>{const k=b.dataset.m,i=S.m.indexOf(k); if(i<0)S.m.push(k);else S.m.splice(i,1); saveS(); b.classList.toggle("on",i<0); applyFilters()});
+}
+function applyFilters(){const was=sel; recompute(true); pinsRefresh(); renderCards(); hdr(); updTog(); if(sel!==was){lay();dirty=true;kick();if(isOpen)scrollToSel(false)}}
+function updTog(){$("togT").textContent=isOpen?"Chiudi le card":"Mostra le card ("+order.length+")"}
+/* ---------- settings sheet ---------- */
+function openSettings(){
+  const today=iso(new Date());
+  sheet("Impostazioni",`<label class="fld"><span>Partenza</span><select id="sO">${Object.keys(OG).map(k=>`<option value="${k}"${k===S.o?" selected":""}>${ONAME[k]||k}</option>`).join("")}</select></label>
+  <div class="two"><label class="fld"><span>Andata</span><input type="date" id="sF" min="${today}" value="${S.f}"></label><label class="fld"><span>Ritorno</span><input type="date" id="sT" min="${today}" value="${S.t}"></label></div>
+  <div class="fld"><span>Viaggiatori</span><div class="seg" id="sA">${[1,2,3,4].map(n=>`<button type="button" data-a="${n}" class="${n===S.a?"on":""}">${n}</button>`).join("")}</div></div>
+  <div class="fld"><span>Budget massimo (volo + hotel)</span><div class="bud"><input type="range" id="sB" min="100" max="1500" step="50" value="${S.b||400}"><b id="sBv"></b></div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="sBo"${S.bon?" checked":""}> Usa il budget come filtro</label></div>
+  <button class="cta" id="sGo">Cerca</button>`);
+  let a=S.a; const bv=()=>{$("sBv").textContent=$("sBo").checked?eur($("sB").value):"nessun limite"};
+  $("sB").oninput=()=>{$("sBo").checked=true;bv()}; $("sBo").onchange=bv; bv();
+  $("sA").querySelectorAll("button").forEach(b=>b.onclick=()=>{a=+b.dataset.a;$("sA").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
+  $("sF").onchange=()=>{if($("sT").value<=$("sF").value){const d=pd($("sF").value);d.setDate(d.getDate()+2);$("sT").value=iso(d)}};
+  $("sGo").onclick=()=>{
+    const f=$("sF").value,t=$("sT").value; if(!f||!t||t<=f){toast("Controlla le date");return}
+    if((pd(t)-pd(f))/864e5>14){toast("Massimo 14 notti");return}
+    const changed=$("sO").value!==S.o||f!==S.f||t!==S.t||a!==S.a;
+    S={...S,o:$("sO").value,f,t,a,b:+$("sB").value,bon:$("sBo").checked}; saveS(); closeSheet(); hdr();
+    if(changed){resetD();FLT={};recompute(false);pinsRefresh();renderCards();updTog();lay();dirty=true;kick();live()}
+    else applyFilters();
+  };
+}
+$("hd").onclick=openSettings;
 /* ---------- open / close ---------- */
 function toggle(on){
   isOpen=on===undefined?!isOpen:!!on; document.body.classList.toggle("open",isOpen);
-  $("togT").textContent=isOpen?"Chiudi le card":"Mostra le card"; $("tog").setAttribute("aria-expanded",isOpen);
-  lay(); dirty=true; kick(); if(isOpen){scrollToSel(false); renderActs(sel)}
+  $("tog").setAttribute("aria-expanded",isOpen); updTog();
+  lay(); dirty=true; kick(); pinsRefresh(); if(isOpen){scrollToSel(false);loadFlights(sel)}
 }
 $("tog").onclick=()=>toggle();
 /* ---------- live prices (same /api/search as the main app), cached 10 min on the device ---------- */
-const CK="fa_innova_"+WK.f;
-function applyPrices(map){let n=0;codes.forEach(c=>{if(map[c]>0){price[c]={v:map[c],live:true};n++}pinText(c)});return n}
-function resort(){order=codes.slice().sort((a,b)=>(price[a].live===price[b].live?price[a].v-price[b].v:price[a].live?-1:1));renderCards();scrollToSel(false)}
-async function live(){
-  const st=$("st");
-  try{const j=JSON.parse(sessionStorage.getItem(CK)||"null"); if(j&&Date.now()-j.t<6e5&&applyPrices(j.p)){resort();return}}catch(e){}
-  st.textContent="prezzi in aggiornamento…"; const got={};
-  const chunks=[]; for(let i=0;i<codes.length;i+=6)chunks.push(codes.slice(i,i+6));
-  await Promise.all(chunks.map(async ch=>{
-    try{const r=await fetch(`/api/search?o=${ORIG}&f=${WK.f}&t=${WK.t}&a=1&d=${ch.join(",")}`); const j=await r.json(); const res=j.results||{};
-      ch.forEach(c=>{const L=(res[c]||[]).map(x=>x.price_total).filter(v=>v>0); if(L.length)got[c]=Math.min(...L)}); applyPrices(got)}catch(e){}
-  }));
-  const n=Object.keys(got).length; st.textContent=n?"":"prezzi di stima";
-  if(n){try{sessionStorage.setItem(CK,JSON.stringify({t:Date.now(),p:got}))}catch(e){} resort()}
+const ck=()=>["fa_innova",S.o,S.f,S.t,S.a].join("_");
+function setHotels(c,list){
+  const d=D[c], prev=d.hid;
+  d.hotels=(list||[]).filter(x=>x&&x.price_total>0).map(x=>({id:x.internal_id_hotel,name:x.name,stars:x.stars||0,rating:x.rating||0,reviews:x.reviews||0,km:x.distance_km,price:x.price_total,flex:!!x.cancellable,img:x.image||""})).sort((a,b)=>a.price-b.price).slice(0,6);
+  d.live=true; d.na=!d.hotels.length; if(!d.hotels.some(h=>h.id===prev))d.hid=null;
 }
+async function live(){
+  const st=$("st"), mine=JSON.stringify([S.o,S.f,S.t,S.a]); live._k=mine;
+  try{const j=JSON.parse(sessionStorage.getItem(ck())||"null"); if(j&&Date.now()-j.t<6e5){Object.keys(j.d).forEach(c=>setHotels(c,j.d[c]));st.textContent="";afterLive();return}}catch(e){}
+  st.textContent="aggiorno…"; const got={};
+  const cs=codesAll.filter(dest), chunks=[]; for(let i=0;i<cs.length;i+=6)chunks.push(cs.slice(i,i+6));
+  await Promise.all(chunks.map(async ch=>{
+    try{const r=await fetch(`/api/search?o=${S.o}&f=${S.f}&t=${S.t}&a=${S.a}&d=${ch.join(",")}`); const j=await r.json(); const res=j.results||{};
+      if(live._k!==mine)return; ch.forEach(c=>{if(Array.isArray(res[c])){got[c]=res[c];setHotels(c,res[c])}}); afterLive(true)}catch(e){}
+  }));
+  if(live._k!==mine)return;
+  st.textContent=Object.keys(got).length?"":"prezzi di stima";
+  if(Object.keys(got).length){try{sessionStorage.setItem(ck(),JSON.stringify({t:Date.now(),d:got}))}catch(e){}}
+  afterLive();
+}
+function afterLive(partial){const ps=order.join();recompute(true); pinsRefresh(); if(ps!==order.join()||!partial){renderCards();updTog();if(isOpen)scrollToSel(false)} lay();dirty=true;kick()}
 /* ---------- start: map first, everything else after the first paint ---------- */
 addEventListener("resize",onResize); addEventListener("orientationchange",()=>setTimeout(resize,250));
-colors(); resize(); buildPins(); renderCards(); renderActs(sel); place();
+colors(); resize(); buildPins(); buildMoods(); hdr(); recompute(false); pinsRefresh(); renderCards(); updTog(); lay();
 fetch(ROOT+"map-land.json").then(r=>r.json()).then(j=>{LAND=j;BASE=null;dirty=true;kick()}).catch(()=>{});
 fetch(ROOT+"map-borders.json").then(r=>r.json()).then(j=>{BRD=j;BASE=null;dirty=true;kick()}).catch(()=>{});
 setTimeout(live,500);

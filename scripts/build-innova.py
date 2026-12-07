@@ -17,8 +17,8 @@ def block(name):
                 if d == 0: break
         k += 1
     return s[j:k + 1]
-js = "const DATA=" + block('DATA') + ";const GEO=" + block('GEO') + ";const PHOTO=" + block('PHOTO') + ";const TQ=" + block('TQ') + ";"
-js += "const out={};DATA.forEach(d=>{const p=Math.min(...d.h.map(x=>x[6]));out[d.code]={c:d.city,k:d.country,fly:d.fly,dir:d.direct,g:GEO[d.code],img:PHOTO[d.code]||'',est:Math.round(p),tq:(TQ[d.code]||[])[1]||''}});out.MIL={g:GEO.MIL};console.log(JSON.stringify(out))"
+js = "const ORIGINS=" + block('ORIGINS') + ";const DATA=" + block('DATA') + ";const GEO=" + block('GEO') + ";const PHOTO=" + block('PHOTO') + ";const TQ=" + block('TQ') + ";"
+js += "const out={};DATA.forEach(d=>{const p=Math.min(...d.h.map(x=>x[6]));out[d.code]={c:d.city,k:d.country,fly:d.fly,dir:d.direct,tags:d.tags,g:GEO[d.code],img:PHOTO[d.code]||'',est:Math.round(p),tq:(TQ[d.code]||[])[1]||''}});const ORG={};Object.keys(ORIGINS).forEach(k=>{ORG[k]=GEO[k]});console.log(JSON.stringify({C:out,O:ORG}))"
 open('/tmp/_innova_data.js', 'w').write(js)
 data = subprocess.run(['node', '/tmp/_innova_data.js'], capture_output=True, text=True, check=True).stdout.strip()
 aff = re.search(r'const AWIN=\{mid:"\d+",aff:"(\d+)"\}', s).group(1)
