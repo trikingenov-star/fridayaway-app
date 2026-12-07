@@ -9,7 +9,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin || req.url.includes("/api/")) return;
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put("/", copy)); return r; }).catch(() => caches.match("/")));
+    e.respondWith(fetch(req).then((r) => { const copy = r.clone(); new URL(req.url).pathname === "/" && caches.open(CACHE).then((c) => c.put("/", copy)); return r; }).catch(() => caches.match("/")));
     return;
   }
   if (req.url.includes("/icons/") || req.url.includes("/photos/")) e.respondWith(caches.match(req).then((m) => m || fetch(req)));
