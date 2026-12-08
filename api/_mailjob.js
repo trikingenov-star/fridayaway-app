@@ -51,7 +51,8 @@ async function plan(opts) {
     if (!mk) continue;
     const lang = (u && u.lang) || (lead && lead.lang) || (sub && sub.lang) || "en";
     const lastMk = Math.max(0, ...Object.entries(lg).filter(([k]) => k !== "welcome").map(([, v]) => +v || 0));
-    if (now - lastMk < 44 * H) continue; // at most one deal email every 2 days
+    const fq = (u && u.np && u.np.fq) || "2w"; if (fq === "0") continue; // notifications paused in the profile
+    if (now - lastMk < (fq === "1w" ? 164 : 44) * H) continue; // at most one deal email every 2 days (or one a week if chosen)
     let pick = null;
     if (!u && lead && !lg.finish && now - (lead.seen || lead.at) > 20 * H && !(lead.sc && !(lead.saved || []).length)) {
       const deals = (lead.saved || []).filter((c) => p1[c]).slice(0, 3).map((code) => ({ code, price: p1[code] }));
@@ -78,12 +79,14 @@ async function plan(opts) {
    with the price when it was saved. Sends only if it fell by max(10 EUR, 3%), at most one alert per weekend every 2 days; dates in the past are dropped. */
 async function watches(dry) {
   const raw = (await cmd(["HGETALL", "watch"])) || [], unsub = {}; const ur = (await cmd(["HGETALL", "unsub"])) || []; for (let i = 0; i + 1 < ur.length; i += 2) unsub[ur[i]] = 1;
-  const today = ymd(romeNow()), out = [], cache = {};
+  const today = ymd(romeNow()), out = [], cache = {}, acc = {};
   for (let i = 0; i + 1 < raw.length; i += 2) {
     let w; try { w = JSON.parse(raw[i + 1]); } catch (e) { continue; }
     if (!w || !w.email) continue;
     if (w.f < today) { if (!dry) await cmd(["HDEL", "watch", raw[i]]); continue; }
     if (unsub[w.email]) continue;
+    if (!(w.email in acc)) { try { acc[w.email] = JSON.parse((await cmd(["GET", "acct:" + w.email])) || "null"); } catch (e) { acc[w.email] = null; } }
+    const np = acc[w.email] && acc[w.email].np; if (np && (np.pa === false || np.fq === "0")) continue; // price alerts switched off / paused in the profile
     const k = `snap:${w.o}-${w.f}-${w.t}-${w.a}`;
     if (cache[k] === undefined) { try { cache[k] = JSON.parse((await cmd(["GET", k])) || "null"); } catch (e) { cache[k] = null; } }
     const j = cache[k]; if (!j || !j.results) continue;
