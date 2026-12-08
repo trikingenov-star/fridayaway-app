@@ -2280,6 +2280,10 @@ html body .card .dealNote{opacity:.5;margin-right:-130px;line-height:1.3}
 html body .srcB{background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;border-radius:0}
 html body .srcB img{height:13px;filter:brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0,0,0,.75)) drop-shadow(0 0 6px rgba(0,0,0,.35))}
 html body .srcB b{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+/* the photo rules (img = 100% of its box) also hit the logo: give it its own size */
+html body .srcB img{position:static!important;inset:auto!important;max-width:none!important;min-width:0!important;object-fit:contain!important;border-radius:0!important;opacity:1!important;transform:none!important}
+html body .srcB[data-src="viator"] img{width:54px!important;height:13px!important}
+html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!important}
 /* notifications */
 #pfNotif{scroll-margin-top:90px}
 #pfNotif.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 55%,transparent)!important;transition:box-shadow .3s}
@@ -6112,15 +6116,15 @@ function renderProfile(){
     </section>
    </div>
    <div class="pfCol">
+    <section class="pfCard"><h3>${L3("Your interests","I tuoi interessi","Tus intereses")}</h3>
+      <p>${L3("Pick what you like: destinations and things to do that match come first, and each card tells you why.","Scegli cosa ti piace: mete e cose da fare in linea con i tuoi gusti vengono prima, e ogni carta ti dice perché.","Elige lo que te gusta: los destinos y planes que encajan salen primero, y cada carta te dice por qué.")}</p>
+      <div class="pfTags">${INTR.map(i=>`<button class="ichip" data-int="${i.k}" aria-pressed="${PROF.tags.includes(i.k)}">${L3(i.en,i.it,i.es)}</button>`).join("")}</div></section>
     <section class="pfCard" id="pfNotif"><h3>🔔 ${L3("Notifications","Notifiche","Notificaciones")}</h3>
       <button class="pfRow" data-npa="1"><span><b>${L3("Price drop alerts","Avvisi di calo prezzo","Avisos de bajada de precio")}</b><small>${L3("When a weekend you saved gets cheaper","Quando un weekend salvato costa meno","Cuando un fin de semana guardado baja")}</small></span><span class="pfSw" aria-hidden="true" data-on="${npOn("pa")}"><i></i></span></button>
       ${row('data-acc="1"',L3("The 3 best weekends every Thursday","I 3 migliori weekend ogni giovedì","Los 3 mejores fines de semana cada jueves"),al?L3("On","Attivo","Activado"):signed?L3("Off","Spento","Desactivado"):L3("Sign in to turn it on","Accedi per attivarlo","Inicia sesión para activarlo"),signed?L3("Manage ›","Gestisci ›","Gestionar ›"):L3("Sign in ›","Accedi ›","Entrar ›"))}
       ${signed?`<button class="pfRow" data-mk="1"><span><b>${L3("Deals and reminders","Offerte e promemoria","Ofertas y recordatorios")}</b><small>${!u.mk?L3("Off","Spente","Desactivados"):npFq()==="0"?L3("Paused","In pausa","En pausa"):npFq()==="1w"?L3("On · max 1 a week","Attive · max 1 a settimana","Activados · máx. 1 por semana"):L3("On · max 2 a week","Attive · max 2 a settimana","Activados · máx. 2 por semana")}</small></span><span class="pfSw" aria-hidden="true" data-on="${!!u.mk}"><i></i></span></button>`:""}
       ${signed?`<div class="pfFq"><b>${L3("How often","Quanto spesso","Con qué frecuencia")}</b><div class="pfSeg" role="radiogroup">${[["2w",L3("Up to 2 a week","Max 2 a settimana","Máx. 2 por semana")],["1w",L3("1 a week","1 a settimana","1 por semana")],["0",L3("Pause all","Metti in pausa","Pausar todo")]].map(([k,l])=>`<button type="button" role="radio" data-nfq="${k}" aria-checked="${npFq()===k}">${l}</button>`).join("")}</div><small>${L3("Price alerts count too. Unsubscribe from any email in one tap.","Contano anche gli avvisi di prezzo. Disiscrizione da ogni email in un tap.","Los avisos de precio también cuentan. Baja desde cualquier email en un toque.")}</small></div>`:""}
     </section>
-    <section class="pfCard"><h3>${L3("Your interests","I tuoi interessi","Tus intereses")}</h3>
-      <p>${L3("Pick what you like: destinations and things to do that match come first, and each card tells you why.","Scegli cosa ti piace: mete e cose da fare in linea con i tuoi gusti vengono prima, e ogni carta ti dice perché.","Elige lo que te gusta: los destinos y planes que encajan salen primero, y cada carta te dice por qué.")}</p>
-      <div class="pfTags">${INTR.map(i=>`<button class="ichip" data-int="${i.k}" aria-pressed="${PROF.tags.includes(i.k)}">${L3(i.en,i.it,i.es)}</button>`).join("")}</div></section>
     <section class="pfCard"><h3>${L3("Settings","Impostazioni","Ajustes")}</h3>
       <button class="pfRow" data-theme="1"><span><b>${L3("Dark mode","Tema scuro","Modo oscuro")}</b><small>${dark?L3("On","Attivo","Activado"):L3("Off","Spento","Desactivado")}</small></span><span class="pfSw" aria-hidden="true" data-on="${dark}"><i></i></span></button>
       ${signed?row('data-edit="1"',L3("Account","Account","Cuenta"),esc_(u.email),L3("Edit ›","Modifica ›","Editar ›")):row('data-acc="1"',L3("Account","Account","Cuenta"),L3("Not signed in","Non hai effettuato l'accesso","No has iniciado sesión"),L3("Sign in ›","Accedi ›","Entrar ›"))}
