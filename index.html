@@ -5707,15 +5707,7 @@ function waOpen(code){
     const em=have||String(($("waEm")||{}).value||"").trim().toLowerCase(), er=$("waErr");
     if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)){er.textContent=L3("Check the email address","Controlla l'indirizzo email","Revisa el email");er.hidden=false;return}
     $("waGo").disabled=true; const ok=await waPost(code,em);
-    if(ok){waLS("fa_wa_em",em);waLS("fa_wa_ok","1");
-      if(typeof AC!=="undefined"&&AC.tok&&AC.user){close();toast(L3("🔔 Alert on. We'll email you if it drops.","🔔 Avviso attivo. Ti scriviamo se scende.","🔔 Aviso activo. Te escribimos si baja."));return}
-      /* step 2 (optional): keep saved weekends on every device = the free account */
-      const bx=o.querySelector(".waBox"); try{trk("alert_acc_offer",{c:cityOf(code)})}catch(e){}
-      bx.innerHTML=`<b class="hpT">🔔 ${L3("Alert on","Avviso attivo","Aviso activo")}</b><p>${L3("We'll email you if "+d.city+" gets cheaper. Want your saved weekends on every device too? Make a free account, your email is already in.","Ti scriviamo se "+d.city+" costa meno. Vuoi i tuoi weekend salvati su ogni dispositivo? Crea un account gratis, l'email è già inserita.","Te escribimos si "+d.city+" baja. ¿Quieres tus guardados en todos tus dispositivos? Crea una cuenta gratis, el email ya está puesto.")}</p>
-        <div class="hpF"><button type="button" class="hpTour" id="waLater">${L3("Not now","Non ora","Ahora no")}</button><button type="button" class="hpOk" id="waAcc">${L3("Create free account","Crea account gratis","Crear cuenta gratis")}</button></div>`;
-      $("waLater").onclick=()=>{try{trk("alert_acc_no",{})}catch(e){}close()};
-      $("waAcc").onclick=()=>{try{trk("alert_acc_yes",{})}catch(e){}close(); try{localStorage.setItem("fa_su_seen","1")}catch(e){} window.__popAt=Date.now(); const so=suOvEl(); delete so.dataset.ob; so.hidden=false; suEmail(so,em); try{trk("signup_shown",{src:"alert"})}catch(e){}};
-    }
+    if(ok){waLS("fa_wa_em",em);waLS("fa_wa_ok","1");close();toast(L3("🔔 Alert on. We'll email you if it drops.","🔔 Avviso attivo. Ti scriviamo se scende.","🔔 Aviso activo. Te escribimos si baja."))}
     else{$("waGo").disabled=false;er.textContent=L3("Could not save, try again","Non riesco a salvare, riprova","No se pudo guardar, inténtalo de nuevo");er.hidden=false}
   };
 }
@@ -6234,8 +6226,7 @@ async function wzAlt0(w,p){
   const T={m:L3("Morning","Mattina","Mañana"),a:L3("Afternoon","Pomeriggio","Tarde"),e:L3("Evening","Sera","Noche")};
   const filters=showF?`<div class="flFl"><span>${L3("Departure","Partenza","Salida")} ${esc_(dayFrom())}</span><div>${["m","a","e"].map(v=>chip("dep",v,T[v],fd)).join("")}</div></div><div class="flFl"><span>${L3("Return","Ritorno","Regreso")} ${esc_(dayTo())}</span><div>${["m","a","e"].map(v=>chip("ret",v,T[v],fr)).join("")}</div></div>`:"";
   const pkgRow=`<label class="fopt"><input type="radio" name="fl0" value="pkg" ${w.flSel==="pkg"?"checked":""}><span class="fo-h"><b>${L3("The flights above","I voli qui sopra","Los vuelos de arriba")}</b><small>${L3("Included in your price","Inclusi nel tuo prezzo","Incluidos en tu precio")}</small></span>${(()=>{try{const fo=p.flight_details; const v=(w.flP||{})["t"+String(fo.outbound.departure_time).slice(11,16)+"-"+String(fo.inbound.departure_time).slice(11,16)]; return v!=null?`<span class="fo-p">${eur(v)}</span>`:""}catch(e){return ""}})()}</label>`;
-  const flOnly=all.every(x=>flPOf(x)!=null);
-  const hdr=`<span class="eyebrow">${flOnly?L3("Other times · flight price (+/− on your total)","Altri orari · prezzo volo (+/− sul totale)","Otros horarios · precio vuelo (+/− en tu total)"):L3("Other times · total flight + hotel","Altri orari · totale volo + hotel","Otros horarios · total vuelo + hotel")}</span>`;
+  const hdr=`<span class="eyebrow">${L3("Other times · total flight + hotel","Altri orari · totale volo + hotel","Otros horarios · total vuelo + hotel")}</span>`;
   if(!open){
     const top=all.slice(0,3); if(sel&&!top.includes(sel)) top[top.length-1]=sel;
     b2.innerHTML=hdr+pkgRow+top.map(x=>altCard(x,"fl0",w.flSel===String(x.transport_id),base)).join("")+btn;
