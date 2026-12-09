@@ -1120,6 +1120,12 @@ body.v2{--r-card:28px}
 .fxBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;display:flex;flex-direction:column;gap:8px}.fxHead{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px}.fxHead b{display:block;font-size:14px}.fxHead small{display:block;font-size:11px;color:var(--muted);font-weight:400}.fxHead i{font-style:normal;color:var(--primary);font-weight:800}
 .wzGoW{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.wzGoW .wzGoLm{width:100%;display:flex;justify-content:center;text-align:center;margin:0}.wzGoW .wzGoNote{text-align:center;font-size:11.5px;color:var(--muted)}.wzLmNote{text-align:center;font-size:12px;color:var(--muted);margin:2px 0}.lmWord{font-weight:800;color:#E0106E}.wzGoLm{background:#E0106E!important;color:#fff!important;width:100%;justify-content:center}
 .wzdf{font-weight:800;font-size:15px}.wzdf.up{color:#C2185B}.wzdf.dn{color:#15803d}.hrow .pr,.foR{text-align:right}.hrow .pr small,.foR small{display:block;font-size:11px;color:var(--muted);font-weight:500;white-space:nowrap}.wzDet{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.wzDet>summary{cursor:pointer;font-weight:700;color:var(--primary);list-style:none;min-height:32px;display:flex;align-items:center;justify-content:space-between}.wzDet>summary::-webkit-details-marker{display:none}
+.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheet.wz{padding-top:0;touch-action:pan-y}
+.wzSticky{position:sticky;top:0;z-index:7;background:var(--surface);margin:0 -16px;padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 10px -9px rgba(27,27,58,.3)}
+.wzSticky .wzTT{position:static;margin:0}
+body:has(.sheet.wz){overflow:hidden}
+.wzInfo{background:var(--bg,#F7F6FB);border-radius:10px;padding:8px 10px;font-size:12.5px;display:flex;flex-direction:column;gap:4px;margin-top:6px}.wzInfo div{display:flex;gap:8px}.wzInfo i{font-style:normal;width:14px;text-align:center;font-weight:800}.wzInfo .ok{color:#0F7A4A}.wzInfo .no{color:#B0164F}
 .wzSteps{display:flex;gap:4px;position:relative}
 .wzSteps span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--muted);position:relative}
 .wzSteps span:not(:first-child)::before{content:"";position:absolute;top:11px;right:50%;width:100%;height:2px;background:var(--line);z-index:0}
@@ -3945,9 +3951,9 @@ function openSheet(code){
   bookCtl.n++;
   WZ={code,d,step:0,ph:0,run:bookCtl.n,p:null,sid:null,rate:null,cur:null,pkgPrice:null,flSel:"pkg",alts:null,err:"",ref:(()=>{try{return hotelFor(d).price}catch(e){return null}})()};
   $("layer").innerHTML=`<div class="scrim" id="scrim"></div><div class="sheet wz" role="dialog" aria-label="Book ${esc_(d.city)}">
-    <div class="wzTop"><button class="linkbtn wzBackA" id="wzBack" aria-label="Back">←</button><b class="wzCity">${esc_(d.city)}</b><button class="linkbtn" id="sheetClose">Close ✕</button></div>
+    <div class="wzSticky"><div class="wzTop"><button class="linkbtn wzBackA" id="wzBack" aria-label="Back">←</button><b class="wzCity">${esc_(d.city)}</b><button class="linkbtn" id="sheetClose">Close ✕</button></div>
     <div class="wzSteps" id="wzSteps"></div>
-    <div class="wzTT" id="wzTT" hidden></div>
+    <div class="wzTT" id="wzTT" hidden></div></div>
     <div class="wzBody" id="wzBody"></div>
     <div class="wzFoot" id="wzFoot"></div></div>`;
   const close=()=>{bookCtl.n++;WZ=null;$("layer").innerHTML=""};
@@ -4018,8 +4024,11 @@ function wzGalWire(){
 }
 function wzHotelHead(){
   const d=WZ.d, h=hotelFor(d), hd=$("wzHd"); if(!hd) return;
-  hd.innerHTML=`<h3>${esc_(h.name)}</h3><span class="muted">${starStr(h.stars)}${h.rating?` · ${(h.rating/10).toFixed(1)} ${ratingWord(h.rating)}`:""} · ${h.km} km from centre · ${h.flex?"Free cancellation":"Non-refundable"}</span>`;
+  hd.innerHTML=`<h3>${esc_(h.name)}</h3><span class="muted">${starStr(h.stars)}${h.rating?` · ${(h.rating/10).toFixed(1)} ${ratingWord(h.rating)}`:""} · ${h.km} km from centre · ${h.flex?"Free cancellation":"Non-refundable"}</span>${wzInfoHTML(d,h)}`;
 }
+function wzInfoHTML(d,h){ const det=DET[detKey(d,h)]; if(!det||det==="busy"||!det.rooms) return ""; const lp=livePick(det.rooms); if(!lp) return "";
+  const fl=/Free/i.test(lp.cancellation||""), M={ROOM_ONLY:L3("Room only","Solo pernottamento","Solo alojamiento"),BED_BREAKFAST:L3("Breakfast included","Colazione inclusa","Desayuno incluido"),HALF_BOARD:L3("Half board","Mezza pensione","Media pensión"),FULL_BOARD:L3("Full board","Pensione completa","Pensión completa"),ALL_INCLUSIVE:L3("All inclusive","All inclusive","Todo incluido")};
+  return `<div class="wzInfo">${lp.name?`<div><i>▣</i><span>${L3("Room","Camera","Habitación")}: <b>${esc_(lp.name)}</b></span></div>`:""}${lp.meal?`<div class="ok"><i>✓</i><b>${esc_(M[lp.meal]||MEAL[lp.meal]||lp.meal)}</b></div>`:""}<div class="${fl?"ok":"no"}"><i>${fl?"✓":"✕"}</i><b>${fl?L3("Free cancellation","Cancellazione gratuita","Cancelación gratuita"):L3("Non-refundable","Non rimborsabile","No reembolsable")}</b></div></div>`; }
 function wzHotel(){
   const w=WZ, d=w.d, code=w.code, cur=hotelFor(d);
   const rows=d.hotels.slice().sort((a,b)=>a.price-b.price).map(h=>`<div class="hrow" role="button" tabindex="0" data-j="${h.j}" aria-pressed="${h===cur}"><div><div class="n">${esc_(h.name)}</div><div class="d">${starStr(h.stars)} · ${h.rating?(h.rating/10).toFixed(1)+" "+ratingWord(h.rating):"New"} · ${h.km} km</div></div><div class="pr wzp" data-hp="${h.j}"></div></div>`).join("");
@@ -4034,7 +4043,7 @@ function wzHotel(){
   const hpFill=()=>{ const cu=hotelFor(d); $("wzBody").querySelectorAll("[data-hp]").forEach(e=>{ const h=d.hotels.find(x=>String(x.j)===e.dataset.hp); if(!h||h===cu){ e.innerHTML=""; return; } const x=Math.round(h.price-cu.price); e.innerHTML=`<b class="wzdf ${Math.abs(x)<1?"":x>0?"up":"dn"}">${Math.abs(x)<1?"€0":(x>0?"+":"−")+eur(Math.abs(x))}</b><small>${L3("Weekend total","Totale weekend","Total del finde")} ${eur(h.price)}</small>`; }); }; hpFill();
   wzGalWire(); wzGal(); wzHotelHead(); wzEvents();
   try{ const sel=$("wzBody").querySelector('.hrow[aria-pressed="true"]'); if(sel) requestAnimationFrame(()=>sel.scrollIntoView({block:"nearest"})); }catch(e){}
-  const photos=h=>{const p=loadDetail(d,h); if(p&&p.then) p.then(()=>{if(wzLive(w)&&w.step===0&&hotelFor(d)===h) wzGal()});};
+  const photos=h=>{const p=loadDetail(d,h); if(p&&p.then) p.then(()=>{if(wzLive(w)&&w.step===0&&hotelFor(d)===h){ wzGal(); wzHotelHead(); }});};
   photos(cur);
   $("wzBody").querySelectorAll(".hrow").forEach(r=>{const pick=()=>{
     S.choice[code]=+r.dataset.j; if(deck[0]&&deck[0].d.code===code) S.pin=code; w.p=null; w.cur=null; w.pkgPrice=null; w.ph=0;
@@ -4462,7 +4471,8 @@ async function loadDetail(d,h){
       const F=x=>x?{from:x.from,to:x.to,dep:String(x.departure_time||"").slice(11,16),arr:String(x.arrival_time||"").slice(11,16),min:x.duration_minutes||0,carrier:x.carrier_code||"",num:x.flight_number||"",direct:!!x.direct}:null;
       r={at:Date.now(),hotel:{name:H.name||h.name,address:H.address||"",checkIn:H.check_in_time||"",checkOut:H.check_out_time||"",description:String(H.description||"").slice(0,700),photos:(H.gallery_links||[]).map(lk).filter(Boolean).slice(0,8),image:(hit&&hit.image)||""},
          flights:{out:F(p2.flight_details&&p2.flight_details.outbound),back:F(p2.flight_details&&p2.flight_details.inbound)},
-         rooms:(p2.room_options||[]).map(x=>({name:String(x.room_name||"").trim(),meal:x.meal_plan,price:x.price,cancellation:x.cancellation})).sort((a,b)=>a.price-b.price).slice(0,6)};
+         rooms:(p2.room_options||[]).map(x=>({name:String(x.room_name||"").trim(),meal:x.meal_plan,price:x.price,cancellation:x.cancellation})).sort((a,b)=>a.price-b.price).slice(0,6),
+         raw:{...p2,sid:p1.search_id}};
     }
     DET[k]=r&&r.hotel?r:null;
     const lp=DET[k]&&livePick(DET[k].rooms); if(lp&&hotelFor(d)===h) setLivePrice(d,h,lp.price,DET[k].at,"card");
@@ -6252,6 +6262,10 @@ async function wzPeek0(w){
   const d=w.d,h=hotelFor(d); if(!mcp||!h||!h.hid) return null;
   try{
     if(!(w.p&&w.p.hid===h.hid&&w.p.lang===uiLang())){
+      /* the card already ran this search and picked the hotel: reuse it (a minute or two old at most) instead of two more round trips */
+      const dk=detKey(d,h); for(let i=0;i<24&&DET[dk]==="busy";i++) await new Promise(r=>setTimeout(r,250));
+      const dt=DET[dk]; if(dt&&dt!=="busy"&&dt.raw&&dt.raw.pricing_id&&Date.now()-dt.at<6*60000&&wzLive(w)){
+        w.p={...dt.raw,hid:h.hid,lang:uiLang()}; w.sid=dt.raw.sid; w.cur=null; w.pkgPrice=null; w.alts=null; w.flSel="pkg"; w.rate=null; return w.p; }
       const r1=await lmPkg({origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:30,lang:uiLang(),sort:"recommended"},h&&h.hid);
       const p1=r1.payload||{}, hit=(p1.products_summary||[]).find(x=>x.internal_id_hotel===h.hid); if(!hit||!wzLive(w)) return null;
       const r=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:h.hid,...DATES_()});
@@ -6287,7 +6301,6 @@ async function wzAlt0(w,p){
     if(!wzLive(w)||w.step!==4) return;
   }
   const b2=$("wzAlt0"); if(!b2) return;
-  await wzFlP(w); if(!wzLive(w)||w.step!==4) return;
   const all=w.alts.slice().sort((x,y)=>x.price.total-y.price.total);
   const _sh=()=>document.querySelectorAll(".altHint").forEach(e=>e.hidden=!all.length); _sh(); setTimeout(_sh,0); setTimeout(_sh,400);
   if(!all.length){ b2.innerHTML=""; return; }
