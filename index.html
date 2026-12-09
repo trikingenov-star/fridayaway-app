@@ -4402,6 +4402,10 @@ function cardFactsInner(d,h){
     } else if(wait){
       fl=`<div class="pskel" style="height:26px"></div><div class="pskel" style="height:26px"></div>`;
       dfl=`<div class="cdRow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg><div><span class="cdH">Flights</span><div class="cdL"><div class="pskel"></div></div><div class="cdL"><div class="pskel"></div></div></div></div>`;
+    } else if(d.fly){
+      const t=d.fly==="Direct"?L3("Direct flights","Voli diretti","Vuelos directos"):L3("1 stop","1 scalo","1 escala"), c=d.carrier?" · "+esc_(d.carrier):"";
+      fl=`<div class="legsW"><div style="flex:1;min-width:0"><span class="cfT">${L3("Flights in this package","Voli del pacchetto","Vuelos del paquete")}</span><div class="pfl"><span>${dayFrom()} · ${dayTo()}</span><b>${t}${c}</b></div></div></div>`;
+      dfl=`<div class="cdRow"><div><span class="cdH">${L3("Flights","Voli","Vuelos")}</span><div class="cdL"><b>${t}${c}</b> · ${dayFrom()} / ${dayTo()}</div></div></div>`;
     }
   }
   const ci=ok&&det.hotel&&(det.hotel.checkIn||det.hotel.checkOut);
@@ -4447,6 +4451,7 @@ const DET={}, PANEL={code:"",hid:null,photo:0};
 const detKey=(d,h)=>[ORI(),d.code,h.hid,S.trip.from,S.trip.to,S.trip.adults,uiLang()].join("|");
 const durTxt=m=>m?`${Math.floor(m/60)}h ${String(m%60).padStart(2,"0")}m`:"";
 const esc_=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DETR={};
 async function loadDetail(d,h){
   const k=detKey(d,h); if(DET[k]!==undefined||!mcp||!h||!h.hid) return; DET[k]="busy";
   try{
@@ -4466,7 +4471,7 @@ async function loadDetail(d,h){
     }
     DET[k]=r&&r.hotel?r:null;
     const lp=DET[k]&&livePick(DET[k].rooms); if(lp&&hotelFor(d)===h) setLivePrice(d,h,lp.price,DET[k].at,"card");
-  }catch(e){DET[k]=null}
+  }catch(e){DET[k]=null; DETR[k]=(DETR[k]||0)+1; if(DETR[k]<=2){ setTimeout(()=>{ if(DET[k]===null){ DET[k]=undefined; loadDetail(d,h); } },DETR[k]*4000); }}
   refreshCardFacts(d.code);
   if(PANEL.code===d.code) renderPanels();
 }
