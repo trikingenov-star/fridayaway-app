@@ -1117,6 +1117,9 @@ body.v2{--r-card:28px}
 .wzTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wzTop .linkbtn{font-size:14px}
 .wzCity{font-size:16px}
+.fxBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;display:flex;flex-direction:column;gap:8px}.fxHead{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px}.fxHead b{display:block;font-size:14px}.fxHead small{display:block;font-size:11px;color:var(--muted);font-weight:400}.fxHead i{font-style:normal;color:var(--primary);font-weight:800}
+.wzLmNote{text-align:center;font-size:12px;color:var(--muted);margin:2px 0}.lmWord{font-weight:800;color:#E0106E}.wzGoLm{background:#E0106E!important;color:#fff!important;width:100%;justify-content:center}
+.wzdf{font-weight:800;font-size:15px}.wzdf.up{color:#C2185B}.wzdf.dn{color:#15803d}.hrow .pr,.foR{text-align:right}.hrow .pr small,.foR small{display:block;font-size:11px;color:var(--muted);font-weight:500;white-space:nowrap}.wzDet{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.wzDet>summary{cursor:pointer;font-weight:700;color:var(--primary);list-style:none;min-height:32px;display:flex;align-items:center;justify-content:space-between}.wzDet>summary::-webkit-details-marker{display:none}
 .wzSteps{display:flex;gap:4px;position:relative}
 .wzSteps span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--muted);position:relative}
 .wzSteps span:not(:first-child)::before{content:"";position:absolute;top:11px;right:50%;width:100%;height:2px;background:var(--line);z-index:0}
@@ -3380,7 +3383,7 @@ function cardHTML(o,pos){
       ${fcLegs(d.code)?"":S.trip.live||!FL[d.code]?`<div class="leg exactNote" style="grid-template-columns:1fr"><span>Exact flights are shown when you open this weekend</span></div>`:timeIssue(d.code)?`<div class="leg" style="grid-template-columns:1fr"><span>Flights to match your times (${timeTxt()}) are picked when you book</span></div>`:FL[d.code]&&FL[d.code].note?`<div class="warnline">${FL[d.code].note}</div>`:earlyReturn(d.code)?`<div class="warnline">Early flight home on Sunday (${FL[d.code].i[2]})</div>`:""}
       ${pos<2?`<div class="cardFacts" data-cf="${d.code}">${cardFactsInner(d,h)}</div>`:""}
       ${up?`<div class="upg"><span><b>+${eur(up.price-h.price)}</b> for ${starStr(up.stars)} ${up.name.length>26?up.name.slice(0,25)+"…":up.name}${up.rating?` · ${(up.rating/10).toFixed(1)}`:""}</span><button data-up="${d.code}|${up.j}">Step up</button></div>`:""}
-      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price">${eur(h.price)}<button type="button" class="rowGo prGo" data-pd="${d.code}" aria-label="${L3("How the price is made","Come si compone il prezzo","Cómo se forma el precio")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>${pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
+      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price">${eur(h.price)}</div>${pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
     </div></article>`;
 }
 /* Budget margin: what is left of the budget once flight + hotel are paid, and what that is per day there. */
@@ -3922,11 +3925,11 @@ function wzGo(n){
 function wzTotNow(){ const w=WZ; if(!w) return null; const h=hotelFor(w.d); if(!h) return null;
   if(w.step===4&&w.flSel&&w.flSel!=="pkg"){ const a=(w.alts||[]).find(x=>String(x.transport_id)===w.flSel); if(a&&a.price) return +a.price.total; }
   return +h.price; }
-function wzTT(){ const el=$("wzTT"); if(!el) return; const w=WZ; if(!w||w.step===3||w.step===1||w.step===2){ el.hidden=true; return; }
-  const v=wzTotNow(); if(!(v>0)){ el.hidden=true; return; } const ad=Math.max(1,+S.trip.adults||1), pv=el._v;
+function wzTT(){ const el=$("wzTT"); if(!el) return; const w=WZ; if(!w||w.step===1||w.step===2){ el.hidden=true; return; }
+  const v=w.step===3?(w.sumPr>0?w.sumPr:null):wzTotNow(); if(!(v>0)){ el.hidden=true; return; } const ad=Math.max(1,+S.trip.adults||1), pv=el._v;
   el.hidden=false; el._v=v;
   const df=pv!=null&&Math.abs(v-pv)>=1?`<em class="${v>pv?"up":"dn"}">${v>pv?"+":"−"}${eur(Math.abs(v-pv))}</em>`:"";
-  el.innerHTML=`<span>${L3("Total · flight + hotel","Totale · volo + hotel","Total · vuelo + hotel")}${ad>1?`<small>${eur(v/ad)} ${L3("per person","a persona","por persona")}</small>`:""}</span><b>${eur(v)}</b>${df}`;
+  el.innerHTML=`<span>${L3("Weekend total","Totale weekend","Total del finde")}<small>${L3("Return flights + hotel","Voli A/R + hotel","Vuelos + hotel")} · ${wzPeople()}</small>${ad>1?`<small>${eur(v/ad)} ${L3("per person","a persona","por persona")}</small>`:""}</span><b>${eur(v)}</b>${df}`;
   if(df){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
 }
 const wzLive=w=>w&&WZ===w&&w.run===bookCtl.n;
@@ -3935,7 +3938,7 @@ function wzNoMcp(){ $("wzBody").innerHTML+=`<div class="errbox">${mcpMsg({code:"
 
 /* events of the weekend, right under the hotel: names first, tap for the full list */
 function wzEvents(){
-  if(WZ&&(WZ.step===4||WZ.step===0)){wzFlX();return}
+  if(WZ&&(WZ.step===4||WZ.step===0)) return;
   const box=$("wzEv"); if(!box||!WZ) return; const d=WZ.d;
   if(EVT[evKey(d)]===undefined&&mcp&&mcp.events) loadEvents(d);
   if(!vxNow(d)){vxGet(d).then(()=>{try{if(WZ&&WZ.code===d.code&&(WZ.step===0||WZ.step===4)) wzEvents()}catch(e){}}); }
@@ -3974,15 +3977,16 @@ function wzHotelHead(){
 }
 function wzHotel(){
   const w=WZ, d=w.d, code=w.code, cur=hotelFor(d);
-  const rows=d.hotels.slice().sort((a,b)=>a.price-b.price).map(h=>`<div class="hrow" role="button" tabindex="0" data-j="${h.j}" aria-pressed="${h===cur}"><div><div class="n">${esc_(h.name)}</div><div class="d">${starStr(h.stars)} · ${h.rating?(h.rating/10).toFixed(1)+" "+ratingWord(h.rating):"New"} · ${h.km} km</div></div>${wzPrice(h.price)}</div>`).join("");
+  const rows=d.hotels.slice().sort((a,b)=>a.price-b.price).map(h=>`<div class="hrow" role="button" tabindex="0" data-j="${h.j}" aria-pressed="${h===cur}"><div><div class="n">${esc_(h.name)}</div><div class="d">${starStr(h.stars)} · ${h.rating?(h.rating/10).toFixed(1)+" "+ratingWord(h.rating):"New"} · ${h.km} km</div></div><div class="pr wzp" data-hp="${h.j}"></div></div>`).join("");
   $("wzBody").innerHTML=`<div class="wzGal" id="wzGal"></div>
     <div class="wzHd" id="wzHd"></div>
     <p class="muted wzMeta">${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${wzPeople()}${hrsOf(d)>0?` · <span class="hours">${hrsOf(d)} hours there</span>`:""}</p>
 
     ${w.err?`<div class="errbox">${w.err}</div>`:""}
-    <span class="eyebrow">${L3("Choose your hotel · hotel price only (flights excluded), change vs your current choice","Scegli l'hotel · solo prezzo hotel (voli esclusi), differenza rispetto alla scelta attuale","Elige tu hotel · solo precio del hotel (sin vuelos), diferencia con tu elección actual")}</span>${rows}
-    <div id="sheetSplit">${splitHTML(code,cur.price,true)}</div>${S.budgetOn?`<div id="sheetMargin">${marginHTML(cur.price)}</div>`:""}<div id="wzFlX"></div>`;
+    <span class="eyebrow">${L3("Prefer another hotel? · difference on the weekend total","Preferisci un altro hotel? · differenza sul totale weekend","¿Otro hotel? · diferencia sobre el total del finde")}</span>${rows}
+    <div id="sheetSplit">${splitHTML(code,cur.price,true)}</div>${S.budgetOn?`<div id="sheetMargin">${marginHTML(cur.price)}</div>`:""}`;
   w.err="";
+  const hpFill=()=>{ const cu=hotelFor(d); $("wzBody").querySelectorAll("[data-hp]").forEach(e=>{ const h=d.hotels.find(x=>String(x.j)===e.dataset.hp); if(!h||h===cu){ e.innerHTML=""; return; } const x=Math.round(h.price-cu.price); e.innerHTML=`<b class="wzdf ${Math.abs(x)<1?"":x>0?"up":"dn"}">${Math.abs(x)<1?"€0":(x>0?"+":"−")+eur(Math.abs(x))}</b><small>${L3("Weekend total","Totale weekend","Total del finde")} ${eur(h.price)}</small>`; }); }; hpFill();
   wzGalWire(); wzGal(); wzHotelHead(); wzEvents();
   try{ const sel=$("wzBody").querySelector('.hrow[aria-pressed="true"]'); if(sel) requestAnimationFrame(()=>sel.scrollIntoView({block:"nearest"})); }catch(e){}
   const photos=h=>{const p=loadDetail(d,h); if(p&&p.then) p.then(()=>{if(wzLive(w)&&w.step===0&&hotelFor(d)===h) wzGal()});};
@@ -3990,12 +3994,12 @@ function wzHotel(){
   $("wzBody").querySelectorAll(".hrow").forEach(r=>{const pick=()=>{
     S.choice[code]=+r.dataset.j; if(deck[0]&&deck[0].d.code===code) S.pin=code; w.p=null; w.cur=null; w.pkgPrice=null; w.ph=0;
     $("wzBody").querySelectorAll(".hrow").forEach(x=>x.setAttribute("aria-pressed",String(x===r)));
-    const h=hotelFor(d); wzHotelHead(); wzGal(); photos(h);
+    const h=hotelFor(d); wzHotelHead(); wzGal(); photos(h); hpFill();
     const m=$("sheetMargin"); if(m) m.innerHTML=marginHTML(h.price); const sp=$("sheetSplit"); if(sp) sp.innerHTML=splitHTML(code,h.price,true);
     const g=$("wzGal"); if(g) g.scrollIntoView({block:"nearest",behavior:"smooth"});
     renderDeck(); renderSaved(); try{wzTT()}catch(e){}};
     r.onclick=pick; r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}}});
-  $("wzFoot").innerHTML=`<button class="btn ghost wzSave" id="sheetSave">Save</button><button class="btn" id="wzNext">See total price ›</button>`;
+  $("wzFoot").innerHTML=`<button class="btn ghost wzSave" id="sheetSave">Save</button><button class="btn" id="wzNext">${L3("Continue to summary ›","Continua al riepilogo ›","Continuar al resumen ›")}</button>`;
   $("sheetSave").onclick=()=>{const j=hotelFor(d).j;const ex=S.saved.find(s=>s.code===code);if(ex)ex.j=j;else S.saved.push({code,j});S.seen.add(code);updateCount();bookCtl.n++;WZ=null;$("layer").innerHTML="";renderDeck();toast(`Saved ${d.city}`);try{waAfterSave(code)}catch(e){}};
   $("wzNext").onclick=()=>{trk("book",{c:d.city,p:Math.round(hotelFor(d).price)}); wzGo(3);};
   loadSplit(code);
@@ -4122,19 +4126,20 @@ async function wzReview(){
       <div class="wzRow wzRc"><span>🏨</span><div><b>${esc_(w.p.hotel&&w.p.hotel.name||h.name)}</b><small>${starStr(h.stars)} · ${nightsOf()} night${nightsOf()>1?"s":""} · ${dfmt(S.trip.from)} → ${dfmt(S.trip.to)}</small></div></div>
       <div class="wzRow wzRc"><span>🛏️</span><div><b>${esc_(String(room.room_name||"").trim())}</b><small>${MEAL[room.meal_plan]||esc_(room.meal_plan||"")} · ${esc_(wzCanc(room.cancellation))}</small></div></div>
       <div class="wzRow wzRc wzFlRow"><span>✈️</span><div class="legs"><b class="wzRt">${L3("Flights","Voli","Vuelos")}</b>${legs}${!alt&&hasTimes()&&!wzPkgLegs(w.p).fits?`<small class="warn">Doesn't match your times (${timeTxt()}) </small>`:""}</div></div>
-    </div><div id="wzTotal"></div>`;
+    </div><div id="wzTotal"></div><div id="wzFlX"></div>`;
   $("wzBody").querySelectorAll("[data-chg]").forEach(b=>b.onclick=()=>wzGo(+b.dataset.chg));
   $("wzFoot").innerHTML=`<div class="step" id="wzPrep"><span class="spin"></span>Preparing your checkout…</div>`;
   const done=L=>{ if(!wzLive(w)||w.step!==3) return;
     const pr=L.price||(alt?alt.price.total:0);
     const was=w.card!=null?w.card:null, chg=was!=null&&pr>0&&Math.abs(pr-was)>=1;
     if(pr>0&&!w.logged){w.logged=1; try{trk("price_diff",{c:d.city,card:Math.round(was||0),final:Math.round(pr),fl:w.flSel==="pkg"?0:1})}catch(e){}}
-    $("wzTotal").innerHTML=`${planHTML(d,pr,1)}<div class="totalbox"><span>${L3("Flight + hotel · all included","Volo + hotel · tutto incluso","Vuelo + hotel · todo incluido")}</span><b>${eur(pr)}</b><small>${L3("Return flights + hotel","Voli A/R + hotel","Vuelos ida y vuelta + hotel")} · ${wzPeople()}${L.sum&&L.sum.cancellation_policy?` · ${esc_(L.sum.cancellation_policy)}`:""}</small></div><p class="wzExact">${L3("Exact price at lastminute.com","Prezzo esatto su lastminute.com","Precio exacto en lastminute.com")}: ${eur(pr,true)}</p><div id="wzWk">${wkHTML(d.code,pr)}</div>${splitHTML(d.code,pr,true)}`;
+    w.sumPr=pr; try{wzTT()}catch(e){}
+    $("wzTotal").innerHTML=`<p class="wzExact">${L3("Exact price at lastminute.com","Prezzo esatto su lastminute.com","Precio exacto en lastminute.com")}: ${eur(pr,true)}</p><div id="wzWk">${wkHTML(d.code,pr)}</div><details class="wzDet"><summary><span>${L3("Price details and extra costs","Dettaglio prezzo e costi extra","Detalle del precio y costes extra")}</span><i>▾</i></summary>${splitHTML(d.code,pr,true)}</details><p class="wzLmNote">${L3("You complete the purchase on","Completi l'acquisto su","Completas la compra en")} <span class="lmWord">lastminute.com</span></p>${planHTML(d,pr,1)}`;
     WZF={code:d.code,url:awin(L.url,"fa_"+w.code),pr}; wzFootRender();
     const post=`${tqHTML(d)}${esimHTML(d)}${carHTML(d)}`;
     $("wzBody").insertAdjacentHTML("beforeend",`${promoHTML(pr)}${post?`<div class="postBook" id="postBook" hidden><span class="eyebrow">${L3("Booked? Get ready for your trip","Prenotato? Preparati al viaggio","¿Reservado? Prepara tu viaje")}</span>${post}</div>`:""}`);
     const go=$("wzFoot").querySelector(".wzGo"); if(go&&post) go.addEventListener("click",()=>{const pb=$("postBook"); if(!pb||!pb.hidden) return; pb.hidden=false; setTimeout(()=>{try{pb.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}},400)});
-    loadSplit(d.code);
+    loadSplit(d.code); try{wzFlX()}catch(e){}
   };
   if(w.cur&&w.cur.sel===w.flSel){done(w.cur.L);return}
   try{
@@ -4740,9 +4745,8 @@ function kindOf(x){const t=String(x.t||"").toLowerCase();
   if(/museum|palace|monaster|tower|cathedral|castle|entry|ticket|gallery|church|park|oceanar|aquarium|museo|palazzo/.test(t)) return "sight";
   if(/tour|tuk|walk|bike|day trip|sightseeing|excursion/.test(t)) return "tour";
   return "ticket";}
-function wzFootRender(){const f=$("wzFoot"); if(!f||!WZF) return; const {code,url,pr}=WZF, X=planOf(code), it=xpIt();
-  const ex=X.map(x=>{const p=provOf(x.u); return `<a class="wzX" href="${esc_(x.u)}" target="_blank" rel="noopener${x.k==="act"?" sponsored":""}" style="--pc:${p.c}" data-sep="${L3("Book separately","Prenota a parte","Reserva aparte")}" title="${esc_(x.t)}${p.n?` · ${esc_(p.n)}`:""}" aria-label="${L3("Book","Prenota","Reservar")} ${esc_(x.t)}${p.n?` · ${esc_(p.n)}`:""}">${fIco(kindOf(x))}</a>`}).join("");
-  f.innerHTML=`<div class="wzFootTot"><small>${L3("Total","Totale","Total")}</small><b>${eur(pr)}</b></div><div class="wzGoW"><div class="wzBtns${X.length?" has":""}" data-sep="${L3("Book separately","Prenota a parte","Reserva aparte")}"><a class="checkout wzGo" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${X.length?L3("Flight + hotel","Volo + hotel","Vuelo + hotel"):L3("Book flight + hotel","Prenota volo + hotel","Reservar vuelo + hotel")}</span><i>${fIco("plane")}${fIco("bed")}</i></a>${ex}</div></div><small class="wzGoNote">${X.length?L3("Flight + hotel on lastminute.com · extras on partner sites","Volo + hotel su lastminute.com · extra sui siti partner","Vuelo + hotel en lastminute.com · extras en webs socias"):L3("Secure booking on lastminute.com · official partner","Prenoti su lastminute.com · partner ufficiale","Reservas en lastminute.com · socio oficial")}</small>`;}
+function wzFootRender(){const f=$("wzFoot"); if(!f||!WZF) return; const {url,pr}=WZF;
+  f.innerHTML=`<div class="wzGoW"><a class="checkout wzGo wzGoLm" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${L3("Continue on lastminute.com","Continua su lastminute.com","Continuar en lastminute.com")} · ${eur(pr)} ↗</span></a></div><small class="wzGoNote">${L3("The cart opens already filled with flight + hotel · official partner","Si apre il carrello già compilato con volo e hotel · partner ufficiale","Se abre el carrito ya con vuelo y hotel · socio oficial")}</small>`;}
 function xpRefresh(code){const d=DATA.find(x=>x.code===code); if(!d) return; const h=hotelFor(d);
   document.querySelectorAll(`[data-xp="${code}"]`).forEach(el=>{el.innerHTML=xpRowInner(d)});
   if(h) document.querySelectorAll(`[data-xs="${code}"]`).forEach(el=>{el.innerHTML=xpSumInner(d,h)});
@@ -4890,7 +4894,7 @@ function wkHTML(code,pr){ const v=planSum(code); if(!(pr>0&&v>0)) return "";
 function planHTML(d,pr,nt){const L=planOf(d.code), it=xpIt();
   if(!L.length) return `<button class="planEmpty" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}"${nt?' data-nt="1"':""} data-ac="${d.code}">🎟️ ${it?"+ Aggiungi attività ed eventi al weekend":"+ Add activities and events to your weekend"}</button>`;
   const v=planSum(d.code), ad=planAdults();
-  return `<div class="plan" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}"${nt?' data-nt="1"':""}><h4><span>🎟️ ${it?"Il tuo piano":"Your plan"}</span><button data-ac="${d.code}">${it?"Cambia":"Change"}</button></h4>${L.map(x=>`<div class="planRow"><div><b translate="no">${x.u?`<a class="planLk" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored">${esc_(x.t)} <span aria-hidden="true">↗</span></a>`:esc_(x.t)}</b><small>${x.k==="act"?(x.p?`${eur(x.p*ad)}${ad>1?` (${ad} × ${eur(x.p)})`:""}`:(it?"prezzo sul sito":"price on site")):esc_(x.when||"")+" · "+(it?"prezzo sul sito":"price on site")}</small></div><button data-prm="${esc_(x.id)}" aria-label="${it?"Rimuovi":"Remove"}">✕</button></div>`).join("")}${pr>0&&v>0&&!nt?`<div class="planTot"><span>${it?"Viaggio + attività":"Trip + activities"}<small>${it?"Stima: volo e hotel su lastminute.com, attività sui siti partner":"Estimate: flight + hotel on lastminute.com, activities on partner sites"}</small></span><b>≈ ${eur(pr+v)}</b></div>`:""}${ad>1?`<p class="planNote">👥 ${it?`Su Viator e Ticketmaster scegli ${ad} persone: il prezzo qui è già per ${ad}.`:`On Viator and Ticketmaster pick ${ad} people: the price here is already for ${ad}.`}</p>`:""}</div>`;
+  return `<div class="plan" id="wzPlan" data-code="${d.code}" data-pr="${pr||0}"${nt?' data-nt="1"':""}><h4><span>🎟️ ${it?"Il tuo piano":"Your plan"}</span><button data-ac="${d.code}">${it?"Cambia":"Change"}</button></h4>${L.map(x=>`<div class="planRow"><div><b translate="no">${x.u?`<a class="planLk" href="${esc_(x.u)}" target="_blank" rel="noopener sponsored">${esc_(x.t)} <span aria-hidden="true">↗</span></a>`:esc_(x.t)}</b><small>${x.k==="act"?(x.p?`${eur(x.p*ad)}${ad>1?` (${ad} × ${eur(x.p)})`:""}`:(it?"prezzo sul sito":"price on site")):esc_(x.when||"")+" · "+(it?"prezzo sul sito":"price on site")}</small></div><button data-prm="${esc_(x.id)}" aria-label="${it?"Rimuovi":"Remove"}">✕</button></div>`).join("")}${pr>0&&v>0&&!nt?`<div class="planTot"><span>${it?"Attività, a parte":"Activities, separate"}<small>${it?"Si prenotano dopo, sul sito di ogni partner: non sono nel totale weekend":"Booked after, on each partner site: not in the weekend total"}</small></span><b>${eur(v)}</b></div>`:""}${ad>1?`<p class="planNote">👥 ${it?`Su Viator e Ticketmaster scegli ${ad} persone: il prezzo qui è già per ${ad}.`:`On Viator and Ticketmaster pick ${ad} people: the price here is already for ${ad}.`}</p>`:""}</div>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-prm]"); if(!b) return; const P=b.closest("#wzPlan"); if(!P) return; const c=P.dataset.code, x=planOf(c).find(y=>y.id===b.dataset.prm); if(x) planToggle(c,x);});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-pl]"); if(a){try{trk("vx_click",{c:a.dataset.pl,src:"plan_book"})}catch(x){}}});
@@ -6148,14 +6152,19 @@ const fxBadge=on=>`<i class="fxPlus" aria-hidden="true">${on?"✓":"+"}</i>`;
 function wzFlX(){
   const box=$("wzFlX"); if(!box||!WZ) return; const d=WZ.d, it=xpIt();
   if(EVT[evKey(d)]===undefined&&mcp&&mcp.events) loadEvents(d);
-  if(!vxNow(d)){vxGet(d).then(()=>{try{if(WZ&&WZ.code===d.code&&(WZ.step===4||WZ.step===0)) wzFlX()}catch(e){}})}
+  if(!vxNow(d)){vxGet(d).then(()=>{try{if(WZ&&WZ.code===d.code&&WZ.step===3) wzFlX()}catch(e){}})}
   const acts=actList(d), ev=Array.isArray(EVT[evKey(d)])?EVT[evKey(d)]:[];
   const loading=!acts.length&&!ev.length&&(!vxNow(d)||EVT[evKey(d)]==="busy");
   if(loading){box.innerHTML=`<div class="fxRow">${'<div class="fxC pskel" style="height:170px"></div>'.repeat(3)}</div>`;return}
   const inP=id=>planOf(d.code).some(y=>y.id===id);
   const aC=acts.slice(0,10).map((x,i)=>`<button type="button" class="fxC fxAdd${inP("a:"+(x.id||x.u))?" on":""}" data-fxk="act" data-fi="${i}"><span class="fxI">${fxBadge(inP("a:"+(x.id||x.u)))}🎟️<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${x.r?`<em>★ ${x.r.toFixed(1)}</em>`:""}${srcBadge(x)}</span><b translate="no">${esc_(x.t)}</b><small>${x.p?`${it?"da":"from"} ${eur(x.p)} ${it?"a persona":"per person"}`:""}${x.n?` · ${(+x.n).toLocaleString(it?"it-IT":"en-GB")} ${it?"recensioni":"reviews"}`:""}${actKm(x)}</small></button>`).join("");
   const eC=ev.slice(0,10).map((e,i)=>`<button type="button" class="fxC fxAdd${inP("e:"+(e.url||e.name))?" on":""}" data-fxk="ev" data-fi="${i}"><span class="fxI">${fxBadge(inP("e:"+(e.url||e.name)))}${EV_ICON[e.seg]||"🎫"}${e.img?`<img src="${esc_(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<em>${esc_(evDay(e))}${e.time?" · "+esc_(e.time):""}</em></span><b translate="no">${esc_(e.name)}</b><small translate="no">${esc_(e.venue||e.genre||"")}</small></button>`).join("");
-  box.innerHTML=(aC?`<span class="eyebrow">🎟️ ${it?"Attività a":"Things to do in"} ${esc_(d.city)}</span><div class="fxRow">${aC}${moreCard(d,acts,"fxC")}</div>${mapRow(acts.slice(0,10),"flight_step")}`:"")+(eC?`<span class="eyebrow">🎫 ${it?"Eventi durante il viaggio":"Events during your trip"}</span><div class="fxRow">${eC}</div>`:"");
+  const near=!!(acts.length&&acts[0]&&acts[0]._src==="h"), nA=acts.length, mn=acts.reduce((m,x)=>x&&x.p&&(m==null||x.p<m)?x.p:m,null), open=!!WZ.fxOpen;
+  const ttl=near?(it?"Vicino al tuo hotel":"Near your hotel"):(it?"Idee per il tuo weekend":"Ideas for your weekend");
+  const sub=(nA?`${nA} ${it?"attività":"activities"}`:"")+(mn?` ${it?"da":"from"} ${eur(mn)}`:"")+` · ${it?"da prenotare dopo, su Viator e Tiqets":"book after, on Viator and Tiqets"}`;
+  const inner=(aC?`<div class="fxRow">${aC}${moreCard(d,acts,"fxC")}</div>${mapRow(acts.slice(0,10),"summary_step")}`:"")+(eC?`<span class="eyebrow">🎫 ${it?"Eventi durante il viaggio":"Events during your trip"}</span><div class="fxRow">${eC}</div>`:"");
+  box.innerHTML=`<div class="fxBox"><button type="button" class="fxHead" id="fxTg" aria-expanded="${open}"><span><b>🎟️ ${ttl}</b><small>${sub}</small></span><i>${open?"▴":"▾"}</i></button>${open?inner:""}</div>`;
+  const tg=box.querySelector("#fxTg"); if(tg) tg.onclick=()=>{ WZ.fxOpen=!WZ.fxOpen; if(WZ.fxOpen){try{trk("plan_open",{c:d.city,src:"summary_step"})}catch(e){}} wzFlX(); };
   box.querySelectorAll("[data-xpmore]").forEach(b=>b.addEventListener("click",()=>{try{openXP(b.dataset.xpmore,"act")}catch(e){}}));
   box.querySelectorAll(".fxAdd").forEach(b=>b.addEventListener("click",ev2=>{ev2.preventDefault(); const i=+b.dataset.fi;
     if(b.dataset.fxk==="act"){const x=acts[i]; planToggle(d.code,{k:"act",id:"a:"+(x.id||x.u),t:x.t,p:x.p||0,u:x.u,img:x.img});}
@@ -6199,7 +6208,7 @@ async function wzFlP(w){
   return w.flP }
 const flPOf=x=>{const f=(typeof WZ!=="undefined"&&WZ&&WZ.flP)||{}, p=String(x.transport_id).split("SCHv01")[1]; let v=p!=null?f["k"+p]:null; if(v==null&&x.outbound&&x.inbound&&x.outbound.departure&&x.inbound.departure) v=f["t"+x.outbound.departure.time+"-"+x.inbound.departure.time]; return v==null?null:v};
 function altCard(x,name,on,base){const v=String(x.transport_id), ca=x.outbound.carrier&&x.outbound.carrier.code, cb=x.inbound.carrier&&x.inbound.carrier.code, a=airN(ca), b=airN(cb), d=base==null?null:Math.round(x.price.total-base);
-  return `<label class="fopt foS" title="${esc_(a)}${b&&b!==a?" + "+esc_(b):""}"><input type="radio" name="${name}" value="${esc_(v)}" ${on?"checked":""}><span class="foLegs">${altLegLine(dayFrom(),x.outbound)}${altLegLine(dayTo(),x.inbound)}</span><span class="foR"><b>${flPOf(x)!=null?eur(flPOf(x)):eur(x.price.total)}</b>${d==null?"":`<small class="${Math.abs(d)<1?"":d>0?"up":"dn"}">${Math.abs(d)<1?L3("same","uguale","igual"):(d>0?"+":"−")+eur(Math.abs(d))}</small>`}<span class="foAir">${airLogo(ca)}${cb&&cb!==ca?airLogo(cb):`<u>${esc_(a)}</u>`}</span></span></label>`}
+  return `<label class="fopt foS" title="${esc_(a)}${b&&b!==a?" + "+esc_(b):""}"><input type="radio" name="${name}" value="${esc_(v)}" ${on?"checked":""}><span class="foLegs">${altLegLine(dayFrom(),x.outbound)}${altLegLine(dayTo(),x.inbound)}</span><span class="foR">${on?"":(d==null?`<b>${eur(x.price.total)}</b>`:`<b class="wzdf ${Math.abs(d)<1?"":d>0?"up":"dn"}">${Math.abs(d)<1?"€0":(d>0?"+":"−")+eur(Math.abs(d))}</b><small>${L3("Weekend total","Totale weekend","Total del finde")} ${eur(x.price.total)}</small>`)}<span class="foAir">${airLogo(ca)}${cb&&cb!==ca?airLogo(cb):`<u>${esc_(a)}</u>`}</span></span></label>`}
 async function wzAlt0(w,p){
   const box=$("wzAlt0"); if(!box||!p||!p.pricing_id) return;
   const rp=(p.room_options||[]).map(r=>+r.price).filter(v=>v>0), base=rp.length?Math.min(...rp):null;
@@ -6220,20 +6229,22 @@ async function wzAlt0(w,p){
   const fd=w.flDep||null, fr=w.flRet||null, showF=!hasTimes();
   const alts=all.filter(x=>(!fd||part(x.outbound.departure.time)===fd)&&(!fr||part(x.inbound.departure.time)===fr)).slice(0,6);
   const sel=w.flSel&&w.flSel!=="pkg"?all.find(x=>String(x.transport_id)===w.flSel):null;
+  const selTot=sel?sel.price.total:base;
   const open=!!w.flOpen;
   const btn=all.length>3||open?`<button type="button" class="flChg" data-flchg="${open?0:1}"><b>${open?L3("Hide filters","Nascondi filtri","Ocultar filtros"):L3("More times & filters","Altri orari e filtri","Más horarios y filtros")}</b><i>${open?"▴":`${all.length-3>0?"+"+(all.length-3)+" ":""}▾`}</i></button>`:"";
   const chip=(k,v,l,cur)=>`<button type="button" class="flF${cur===v?" on":""}" data-flf="${k}" data-v="${v}">${l}</button>`;
   const T={m:L3("Morning","Mattina","Mañana"),a:L3("Afternoon","Pomeriggio","Tarde"),e:L3("Evening","Sera","Noche")};
   const filters=showF?`<div class="flFl"><span>${L3("Departure","Partenza","Salida")} ${esc_(dayFrom())}</span><div>${["m","a","e"].map(v=>chip("dep",v,T[v],fd)).join("")}</div></div><div class="flFl"><span>${L3("Return","Ritorno","Regreso")} ${esc_(dayTo())}</span><div>${["m","a","e"].map(v=>chip("ret",v,T[v],fr)).join("")}</div></div>`:"";
-  const pkgRow=`<label class="fopt"><input type="radio" name="fl0" value="pkg" ${w.flSel==="pkg"?"checked":""}><span class="fo-h"><b>${L3("The flights above","I voli qui sopra","Los vuelos de arriba")}</b><small>${L3("Included in your price","Inclusi nel tuo prezzo","Incluidos en tu precio")}</small></span>${(()=>{try{const fo=p.flight_details; const v=(w.flP||{})["t"+String(fo.outbound.departure_time).slice(11,16)+"-"+String(fo.inbound.departure_time).slice(11,16)]; return v!=null?`<span class="fo-p">${eur(v)}</span>`:""}catch(e){return ""}})()}</label>`;
-  const hdr=`<span class="eyebrow">${L3("Other times · total flight + hotel","Altri orari · totale volo + hotel","Otros horarios · total vuelo + hotel")}</span>`;
+  const pkgOn=w.flSel==="pkg", pkD=base==null?null:Math.round(base-selTot);
+  const pkgRow=`<label class="fopt"><input type="radio" name="fl0" value="pkg" ${pkgOn?"checked":""}><span class="fo-h"><b>${L3("Your flights","I tuoi voli","Tus vuelos")}</b><small>${L3("Included in the weekend total","Inclusi nel totale weekend","Incluidos en el total del finde")}</small></span>${pkgOn||pkD==null?"":`<span class="foR"><b class="wzdf ${Math.abs(pkD)<1?"":pkD>0?"up":"dn"}">${Math.abs(pkD)<1?"€0":(pkD>0?"+":"−")+eur(Math.abs(pkD))}</b><small>${L3("Weekend total","Totale weekend","Total del finde")} ${eur(base)}</small></span>`}</label>`;
+  const hdr=`<span class="eyebrow">${L3("Prefer other times? · difference on the weekend total","Preferisci altri orari? · differenza sul totale weekend","¿Otros horarios? · diferencia sobre el total del finde")}</span>`;
   if(!open){
     const top=all.slice(0,3); if(sel&&!top.includes(sel)) top[top.length-1]=sel;
-    b2.innerHTML=hdr+pkgRow+top.map(x=>altCard(x,"fl0",w.flSel===String(x.transport_id),base)).join("")+btn;
+    b2.innerHTML=hdr+pkgRow+top.map(x=>altCard(x,"fl0",w.flSel===String(x.transport_id),selTot)).join("")+btn;
   }else{
-    b2.innerHTML=hdr+btn+filters+`<div class="flCnt">${alts.length} ${L3(alts.length===1?"flight":"flights",alts.length===1?"volo":"voli",alts.length===1?"vuelo":"vuelos")} · ${L3("cheapest first","dal più economico","del más barato")}</div>`+pkgRow+(alts.length?alts.map(x=>altCard(x,"fl0",w.flSel===String(x.transport_id),base)).join(""):`<p class="flNone">${L3("No flights at these times.","Nessun volo a questi orari.","No hay vuelos a estas horas.")} <button type="button" class="flClr">${L3("Remove filters","Togli i filtri","Quitar filtros")}</button></p>`);
+    b2.innerHTML=hdr+btn+filters+`<div class="flCnt">${alts.length} ${L3(alts.length===1?"flight":"flights",alts.length===1?"volo":"voli",alts.length===1?"vuelo":"vuelos")} · ${L3("cheapest first","dal più economico","del más barato")}</div>`+pkgRow+(alts.length?alts.map(x=>altCard(x,"fl0",w.flSel===String(x.transport_id),selTot)).join(""):`<p class="flNone">${L3("No flights at these times.","Nessun volo a questi orari.","No hay vuelos a estas horas.")} <button type="button" class="flClr">${L3("Remove filters","Togli i filtri","Quitar filtros")}</button></p>`);
   }
-  b2.querySelectorAll('input[name="fl0"]').forEach(i=>i.onchange=()=>{ w.flSel=i.value; try{wzTT()}catch(e){} try{trk("book_step",{c:w.d.city,s:i.value==="pkg"?"flight_pkg":"flight_alt0"})}catch(e){} });
+  b2.querySelectorAll('input[name="fl0"]').forEach(i=>i.onchange=()=>{ w.flSel=i.value; try{wzTT()}catch(e){} try{wzAlt0(w,p)}catch(e){} try{trk("book_step",{c:w.d.city,s:i.value==="pkg"?"flight_pkg":"flight_alt0"})}catch(e){} });
   const bt=b2.querySelector("[data-flchg]"); if(bt) bt.onclick=()=>{ w.flOpen=bt.dataset.flchg==="1"; try{trk("book_step",{c:w.d.city,s:w.flOpen?"flight_open":"flight_close"})}catch(e){} wzAlt0(w,p) };
   b2.querySelectorAll("[data-flf]").forEach(b=>b.onclick=()=>{ const k=b.dataset.flf==="dep"?"flDep":"flRet"; w[k]=w[k]===b.dataset.v?null:b.dataset.v; try{trk("book_step",{c:w.d.city,s:"flight_filter"})}catch(e){} wzAlt0(w,p) });
   const cl=b2.querySelector(".flClr"); if(cl) cl.onclick=()=>{ w.flDep=null; w.flRet=null; wzAlt0(w,p) };
@@ -6246,9 +6257,7 @@ function wzFlight0(){
     ${legs?`<span class="eyebrow">Your flights</span>${legs}${F&&F.note?`<div class="warnline">${F.note}</div>`:""}`:""}
     ${legs?"":`<div id="wzFl0"><span class="eyebrow">Your flights</span><div class="step"><span class="spin"></span>Checking flights…</div></div>`}
     <div id="wzAlt0"></div>
-    <div id="wzFlX"></div>
     <div class="wzFrom"><span>Flight + hotel from</span><b>${eur(h.price)}</b></div>`;
-  try{wzFlX()}catch(e){}
   wzPeekFlights(w).then(p=>{ if(!p||!wzLive(w)) return; try{
       if(w.card==null) w.card=h.price; const lp=livePick(wzRooms(w));
       if(lp&&!w.noted){ w.noted=1; const was=w.card;
