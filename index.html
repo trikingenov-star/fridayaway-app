@@ -1118,7 +1118,7 @@ body.v2{--r-card:28px}
 .wzTop .linkbtn{font-size:14px}
 .wzCity{font-size:16px}
 .fxBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;display:flex;flex-direction:column;gap:8px}.fxHead{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px}.fxHead b{display:block;font-size:14px}.fxHead small{display:block;font-size:11px;color:var(--muted);font-weight:400}.fxHead i{font-style:normal;color:var(--primary);font-weight:800}
-.wzLmNote{text-align:center;font-size:12px;color:var(--muted);margin:2px 0}.lmWord{font-weight:800;color:#E0106E}.wzGoLm{background:#E0106E!important;color:#fff!important;width:100%;justify-content:center}
+.wzGoW{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.wzGoW .wzGoLm{width:100%;display:flex;justify-content:center;text-align:center;margin:0}.wzGoW .wzGoNote{text-align:center;font-size:11.5px;color:var(--muted)}.wzLmNote{text-align:center;font-size:12px;color:var(--muted);margin:2px 0}.lmWord{font-weight:800;color:#E0106E}.wzGoLm{background:#E0106E!important;color:#fff!important;width:100%;justify-content:center}
 .wzdf{font-weight:800;font-size:15px}.wzdf.up{color:#C2185B}.wzdf.dn{color:#15803d}.hrow .pr,.foR{text-align:right}.hrow .pr small,.foR small{display:block;font-size:11px;color:var(--muted);font-weight:500;white-space:nowrap}.wzDet{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.wzDet>summary{cursor:pointer;font-weight:700;color:var(--primary);list-style:none;min-height:32px;display:flex;align-items:center;justify-content:space-between}.wzDet>summary::-webkit-details-marker{display:none}
 .wzSteps{display:flex;gap:4px;position:relative}
 .wzSteps span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--muted);position:relative}
@@ -4179,7 +4179,7 @@ async function wzReview(){
     const was=w.card!=null?w.card:null, chg=was!=null&&pr>0&&Math.abs(pr-was)>=1;
     if(pr>0&&!w.logged){w.logged=1; try{trk("price_diff",{c:d.city,card:Math.round(was||0),final:Math.round(pr),fl:w.flSel==="pkg"?0:1})}catch(e){}}
     w.sumPr=pr; try{wzTT()}catch(e){}
-    $("wzTotal").innerHTML=`<p class="wzExact">${L3("Exact price at lastminute.com","Prezzo esatto su lastminute.com","Precio exacto en lastminute.com")}: ${eur(pr,true)}</p><div id="wzWk">${wkHTML(d.code,pr)}</div><details class="wzDet"><summary><span>${L3("Price details and extra costs","Dettaglio prezzo e costi extra","Detalle del precio y costes extra")}</span><i>▾</i></summary>${splitHTML(d.code,pr,true)}</details><p class="wzLmNote">${L3("You complete the purchase on","Completi l'acquisto su","Completas la compra en")} <span class="lmWord">lastminute.com</span></p>${planHTML(d,pr,1)}`;
+    $("wzTotal").innerHTML=`<p class="wzExact">${L3("Exact price at lastminute.com","Prezzo esatto su lastminute.com","Precio exacto en lastminute.com")}: ${eur(pr,true)}</p><div id="wzWk">${wkHTML(d.code,pr)}</div><details class="wzDet"><summary><span>${L3("Price details and extra costs","Dettaglio prezzo e costi extra","Detalle del precio y costes extra")}</span><i>▾</i></summary>${splitHTML(d.code,pr,true)}</details>${planOf(d.code).length?planHTML(d,pr,1):""}`;
     WZF={code:d.code,url:awin(L.url,"fa_"+w.code),pr}; wzFootRender();
     const post=`${tqHTML(d)}${esimHTML(d)}${carHTML(d)}`;
     $("wzBody").insertAdjacentHTML("beforeend",`${promoHTML(pr)}${post?`<div class="postBook" id="postBook" hidden><span class="eyebrow">${L3("Booked? Get ready for your trip","Prenotato? Preparati al viaggio","¿Reservado? Prepara tu viaje")}</span>${post}</div>`:""}`);
@@ -4794,7 +4794,7 @@ function kindOf(x){const t=String(x.t||"").toLowerCase();
   if(/tour|tuk|walk|bike|day trip|sightseeing|excursion/.test(t)) return "tour";
   return "ticket";}
 function wzFootRender(){const f=$("wzFoot"); if(!f||!WZF) return; const {url,pr}=WZF;
-  f.innerHTML=`<div class="wzGoW"><a class="checkout wzGo wzGoLm" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${L3("Continue on lastminute.com","Continua su lastminute.com","Continuar en lastminute.com")} · ${eur(pr)} ↗</span></a></div><small class="wzGoNote">${L3("The cart opens already filled with flight + hotel · official partner","Si apre il carrello già compilato con volo e hotel · partner ufficiale","Se abre el carrito ya con vuelo y hotel · socio oficial")}</small>`;}
+  f.innerHTML=`<div class="wzGoW"><a class="checkout wzGo wzGoLm" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${L3("Continue on lastminute.com","Continua su lastminute.com","Continuar en lastminute.com")} · ${eur(pr)} ↗</span></a><small class="wzGoNote">${L3("The cart opens already filled with flight + hotel","Si apre il carrello già compilato con volo e hotel","Se abre el carrito ya con vuelo y hotel")}</small></div>`;}
 function xpRefresh(code){const d=DATA.find(x=>x.code===code); if(!d) return; const h=hotelFor(d);
   document.querySelectorAll(`[data-xp="${code}"]`).forEach(el=>{el.innerHTML=xpRowInner(d)});
   if(h) document.querySelectorAll(`[data-xs="${code}"]`).forEach(el=>{el.innerHTML=xpSumInner(d,h)});
