@@ -109,7 +109,7 @@ const chosen=()=>OUT.filter((_,i)=>SEL[i]);
 function selUp(){ const n=SEL.filter(Boolean).length; $("dl").textContent=`Scarica selezionate (${n}/${OUT.length})`; $("dl").disabled=!n; }
 $("cats").innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${c.k}" ${c.on?"checked":""}>${c.l}</label>`).join("");
 const sel=()=>CATS.filter(c=>document.querySelector(`#cats input[value=${c.k}]`).checked);
-document.getElementById("cats").onchange=()=>{const s=sel(); if(s.length) $("head").value=s.length>1?s.map(c=>c.l.split(" ")[0]).join(" & ")+" & avventura":s[0].h};
+document.getElementById("cats").onchange=()=>{const s=sel(); if(s.length) $("head").value=s.length>1?"Attività":s[0].h};
 $("load").onclick=async()=>{
   const cats=sel(); if(!cats.length) return; $("load").disabled=true; POOL=[]; PICK=[]; $("grid").innerHTML=""; $("make").disabled=true; let done=0;
   const q=CITIES.slice();
