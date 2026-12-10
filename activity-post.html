@@ -23,7 +23,7 @@ h1{font-size:22px;font-weight:800}p,.mute{color:var(--mute);font-size:14px;line-
 .c div{padding:8px 10px;font-size:12.5px;line-height:1.3}.c b{display:block;font-size:13px}
 .c .n{position:absolute;top:8px;left:8px;background:var(--violet);color:#fff;border-radius:50%;width:26px;height:26px;display:none;place-items:center;font-weight:800;font-size:13px}
 .c.on .n{display:grid}
-.prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.prev img{width:100%;border-radius:12px;box-shadow:0 4px 18px rgba(38,35,58,.15)}
+.prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.prev img{width:100%;border-radius:12px;box-shadow:0 4px 18px rgba(38,35,58,.15);display:block}.pv{position:relative;cursor:pointer;opacity:.45;transition:opacity .15s}.pv.on{opacity:1}.pv input{position:absolute;top:8px;right:8px;width:26px;height:26px;accent-color:#6D5DE6}
 textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:14px Inter,sans-serif}
 textarea{min-height:170px}
 .sch{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}.sch h2{font-size:16px;font-weight:800}.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px}.f input,#skey{border:1px solid var(--line);border-radius:12px;padding:12px;font:15px Inter,sans-serif}.q{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--ink)}.q small{color:var(--mute);display:block}.q button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:700 13px Inter,sans-serif;cursor:pointer}.ok{color:#0f766e;font-weight:700}.ko{color:#b91c1c;font-weight:700}
@@ -40,7 +40,8 @@ textarea{min-height:170px}
   <div class="grid" id="grid"></div>
   <div class="row"><button class="btn" id="make" disabled>Crea slide</button></div>
   <div class="prev" id="prev"></div>
-  <button class="btn alt" id="dl" hidden>Scarica tutte (PNG)</button>
+  <p class="mute" id="selh" hidden>Togli la spunta alle slide che non vuoi: scarichi, programmi e crei il video solo con quelle selezionate.</p>
+  <button class="btn alt" id="dl" hidden>Scarica selezionate (PNG)</button>
   <button class="btn alt" id="vid" hidden>Crea video TikTok (verticale)</button> <span class="mute" id="vst"></span>
   <textarea id="cap" hidden></textarea>
   <section class="sch" id="sch" hidden>
@@ -103,7 +104,9 @@ function xmas(cx,seedStr,kind,H=800){
   /* santa hat on the city pill (activity slides only) */
   if(kind!=="cover"&&kind!=="li"){ const hx=70+R()*20,hy=700;cx.fillStyle="#E63946";cx.beginPath();cx.moveTo(hx,hy+34);cx.quadraticCurveTo(hx+40,hy-34,hx+88,hy+4);cx.lineTo(hx+84,hy+34);cx.closePath();cx.fill();cx.fillStyle="#fff";cx.beginPath();cx.roundRect(hx-6,hy+26,100,22,11);cx.fill();cx.beginPath();cx.arc(hx+90,hy+2,12,0,7);cx.fill(); }
   cx.restore()}
-let POOL=[], PICK=[], OUT=[], LI=null;
+let POOL=[], PICK=[], OUT=[], LI=null, SEL=[];
+const chosen=()=>OUT.filter((_,i)=>SEL[i]);
+function selUp(){ const n=SEL.filter(Boolean).length; $("dl").textContent=`Scarica selezionate (${n}/${OUT.length})`; $("dl").disabled=!n; }
 $("cats").innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${c.k}" ${c.on?"checked":""}>${c.l}</label>`).join("");
 const sel=()=>CATS.filter(c=>document.querySelector(`#cats input[value=${c.k}]`).checked);
 document.getElementById("cats").onchange=()=>{const s=sel(); if(s.length) $("head").value=s.length>1?s.map(c=>c.l.split(" ")[0]).join(" & ")+" & avventura":s[0].h};
@@ -143,8 +146,8 @@ async function make(){
     cx.fillStyle="#6D5DE6"; cx.font="700 28px Inter"; cx.fillText(`${i+1}/${items.length}`,960,1222); if(xmOn()){ const k=(CATS.find(c=>c.rx.test(x.t))||{}).k; xmas(cx,x.t+x.city,XTHEME[k]||"lights") } OUT.push(c) });
   OUT.push(await FASocial.last());
   { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); LI=await FASocial.cover(ci,$("head").value,"Scopri tutto su fridayaway.vercel.app",""); if(xmOn()) xmas(LI.getContext("2d"),$("head").value+"li","li",1350); }
-  $("prev").innerHTML=""; OUT.forEach(c=>{const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}); {const t=document.createElement("div"); t.textContent="Copertina LinkedIn (solo questa immagine):"; t.style.cssText="margin:14px 0 6px;font-weight:700"; $("prev").appendChild(t); const i=new Image(); i.src=LI.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}
-  $("dl").hidden=false; $("vid").hidden=false; $("cap").hidden=false; $("sch").hidden=false;
+  $("prev").innerHTML=""; SEL=OUT.map(()=>true); OUT.forEach((c,n)=>{const w=document.createElement("label"); w.className="pv on"; const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); const k=document.createElement("input"); k.type="checkbox"; k.checked=true; k.onchange=()=>{SEL[n]=k.checked; w.classList.toggle("on",k.checked); selUp()}; w.append(i,k); $("prev").appendChild(w)}); selUp(); {const t=document.createElement("div"); t.textContent="Copertina LinkedIn (solo questa immagine):"; t.style.cssText="margin:14px 0 6px;font-weight:700"; $("prev").appendChild(t); const i=new Image(); i.src=LI.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}
+  $("dl").hidden=false; $("selh").hidden=false; $("vid").hidden=false; $("cap").hidden=false; $("sch").hidden=false;
   $("cap").value=`${$("head").value} ✨\n\n${items.map(x=>`📍 ${x.city} · da €${x.p} a persona`).join("\n")}\n\nTrovi tutte queste attività nell'app, insieme a volo + hotel per il weekend. Link in bio.\n\nFoto: Viator\n\n${xmOn()?"🎄 Idee per le feste: ":""}#weekend #viaggi #avventura ${xmOn()?"#natale #natale2026 ":""}#${sel().map(c=>c.tag||c.k).join(" #")} #fridayaway`;
 }
 $("make").onclick=async()=>{ $("make").disabled=true; $("make").textContent="Creo…"; try{await make()}catch(e){alert("Errore foto: "+e.message)} $("make").disabled=false; $("make").textContent="Crea slide" };
@@ -155,7 +158,7 @@ $("vid").onclick=async()=>{
   try{
     if(!window.MediaRecorder) throw new Error("Questo browser non sa registrare video: usa Chrome.");
     const W=1080,H=1920,per=3000,fade=500, cvs=document.createElement("canvas"); cvs.width=W; cvs.height=H; const x=cvs.getContext("2d");
-    const slides=OUT.slice(); const total=slides.length*per;
+    const slides=chosen(); if(!slides.length) throw new Error("Seleziona almeno una slide."); const total=slides.length*per;
     const draw=(i,a)=>{ const c=slides[i]; x.save(); x.globalAlpha=a; x.fillStyle="#1A1550"; x.fillRect(0,0,W,H); x.globalAlpha=a*.35; x.drawImage(c,-420,0,H*c.width/c.height,H); x.globalAlpha=a; const h=W*c.height/c.width, y=(H-h)/2; x.shadowColor="rgba(0,0,0,.4)"; x.shadowBlur=40; x.drawImage(c,0,y,W,h); x.restore() };
     const types=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm"]; const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
     const rec=new MediaRecorder(cvs.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:6e6}:{videoBitsPerSecond:6e6}); const parts=[]; rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
@@ -166,7 +169,7 @@ $("vid").onclick=async()=>{
     st.textContent=`Video pronto (${(blob.size/1e6).toFixed(1)} MB, ${Math.round(total/1000)} s, .${ext}). Caricalo su TikTok con la didascalia qui sopra.`;
   }catch(e){ st.textContent="Errore video: "+e.message }
   b.disabled=false };
-$("dl").onclick=()=>OUT.forEach((c,i)=>{const a=document.createElement("a"); a.download=`attivita-${i+1}.png`; a.href=c.toDataURL("image/png"); setTimeout(()=>a.click(),i*400)});
+$("dl").onclick=()=>chosen().forEach((c,i)=>{const a=document.createElement("a"); a.download=`attivita-${i+1}.png`; a.href=c.toDataURL("image/png"); setTimeout(()=>a.click(),i*400)});
 
 /* scheduling: save the slides + time on the site; an automation publishes at that time */
 const KEYS="fa_social_key"; try{ $("skey").value=localStorage.getItem(KEYS)||"" }catch(e){}
@@ -183,12 +186,12 @@ async function qload(){ if(!skey()){ $("qlist").textContent="Inserisci la chiave
 $("skey").addEventListener("change",qload); qload();
 const d0=new Date(Date.now()+864e5); d0.setHours(12,30,0,0); const lt=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16); $("when").value=lt(d0);
 $("sched").onclick=async()=>{
-  if(!OUT.length) return; if(!skey()){ $("sst").textContent="Inserisci la chiave qui sotto."; return }
+  if(!chosen().length) return; if(!skey()){ $("sst").textContent="Inserisci la chiave qui sotto."; return }
   const when=new Date($("when").value).getTime(); if(!when||when<Date.now()+120000){ $("sst").textContent="Scegli un orario futuro."; return }
   if(!$("tIg").checked&&!$("tLi").checked){ $("sst").textContent="Scegli almeno un social."; return }
   $("sched").disabled=true;
   try{ const jobs=[]; // Instagram: whole carousel. LinkedIn: only the cover (with the app link), caption with the link
-    if($("tIg").checked) jobs.push({imgs:OUT,caption:$("cap").value,ig:true,li:false,title:$("head").value});
+    if($("tIg").checked) jobs.push({imgs:chosen(),caption:$("cap").value,ig:true,li:false,title:$("head").value});
     if($("tLi").checked) jobs.push({imgs:[LI],caption:$("cap").value.replace(/Link in bio\.?/i,"Scopri l'app: https://fridayaway.vercel.app"),ig:false,li:true,title:$("head").value+" (LinkedIn)"});
     for(const jb of jobs){ $("sst").textContent="Preparo…"; const j=await api("add","",{when,n:jb.imgs.length,caption:jb.caption,ig:jb.ig,li:jb.li,title:jb.title});
       for(let i=0;i<jb.imgs.length;i++){ $("sst").textContent=`Carico slide ${i+1}/${jb.imgs.length}…`; await api("upload",`&id=${j.id}&n=${i+1}`,{data:jb.imgs[i].toDataURL("image/jpeg",.92)}) }
