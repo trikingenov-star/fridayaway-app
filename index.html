@@ -24,6 +24,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/apple-touch-icon-precomposed.png?v=3">
 <link rel="manifest" href="/manifest.webmanifest?v=3">
+<script>/* Modalità leggera per telefoni vecchi o lenti: niente sfocature in tempo reale, animazioni infinite ferme. Forzabile con ?lite=1 / ?lite=0 */
+(function(){try{var q=(location.search.match(/[?&]lite=([01])/)||[])[1],k="fa_lite";if(q!=null)localStorage.setItem(k,q);var f=localStorage.getItem(k),m=navigator.deviceMemory,c=navigator.hardwareConcurrency,on=f!=null?f==="1":((m&&m<=3)||(c&&c<=4));if(on)document.documentElement.classList.add("lite")}catch(e){}})();</script>
+<style>.lite *,.lite *::before,.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;text-shadow:none!important;animation-iteration-count:1!important;scroll-behavior:auto!important}.lite .card,.lite .sheet{will-change:auto}</style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
