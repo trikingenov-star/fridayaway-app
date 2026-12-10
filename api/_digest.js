@@ -44,4 +44,18 @@ module.exports = async (req, res) => {
   }
   return res.status(200).json(await snapshot());
 };
+// daily summary email to the team (replaces the Make scenario). DIGEST_TO = comma-separated recipients (default: Daniele)
+function fmt(label, b) {
+  if (!b) return label + ": no data";
+  const f = b.funnel || {};
+  return `${label}: ${b.sessions} sessions, ${b.users} users, swipe ${b.swipeRatePct}%, avg ${b.avgSessionSec}s (median ${b.medianSessionSec}s), under 30s ${b.shortUnder30sPct}%, returned ${b.returnedPct}%\n  funnel: opened ${f.opened}, searched ${f.searched}, swiped ${f.swiped}, details ${f.openedDetails}, book ${f.pressedBook}, checkout ${f.checkout}\n  sources: ${(b.sources || []).join(", ") || "-"}\n  top cities: ${(b.topCities || []).map((c) => `${c.c} (saved ${c.saved}, opened ${c.opened})`).join(", ") || "-"}`;
+}
+async function email(out) {
+  const mail = require("./_mail"); if (!mail.canSend()) return { ok: false, off: true };
+  const to = String(process.env.DIGEST_TO || "daniele00casale@gmail.com").split(",").map((x) => x.trim()).filter(Boolean);
+  const text = [`Yesterday (${out.day}): ${(out.yesterday || {}).sessions || 0} sessions`, "", fmt("Yesterday", out.yesterday), "", fmt("Day before", out.dayBefore), "", fmt("Last 7 days", out.last7), "", fmt("Previous 7 days", out.previous7), "", out.text].join("\n");
+  const html = "<pre style=\"font:14px/1.5 monospace;white-space:pre-wrap\">" + text.replace(/[&<>]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[m]) + "</pre>";
+  return mail.sendPlain(to, `Fridayaway – daily summary ${out.day}`, text, html);
+}
 module.exports.snapshot = snapshot;
+module.exports.email = email;
