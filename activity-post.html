@@ -81,14 +81,24 @@ function xmas(cx,seedStr,kind,H=800){
   const lights=()=>{cx.strokeStyle="rgba(38,35,58,.55)";cx.lineWidth=4;cx.beginPath();const dy=18+R()*14;cx.moveTo(0,dy);for(let x=0;x<=W;x+=20)cx.lineTo(x,dy+Math.sin(x/W*Math.PI*4)*22+30);cx.stroke();
     for(let x=40,i=0;x<W;x+=78,i++){const y=dy+Math.sin(x/W*Math.PI*4)*22+30,c=XCOL[(i+Math.floor(R()*3))%XCOL.length];cx.fillStyle="rgba(255,255,255,.35)";cx.beginPath();cx.arc(x,y+22,26,0,7);cx.fill();cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y+20,11,16,0,0,7);cx.fill()}};
   const snow=n=>{for(let i=0;i<n;i++){const r=6+R()*16;cx.fillStyle="rgba(255,255,255,"+(.55+R()*.4)+")";cx.beginPath();cx.arc(R()*W,R()*(H-40),r*.5,0,7);cx.fill();if(R()<.25)flake(cx,R()*W,R()*(H-60),14+R()*14,.9)}};
-  if(kind==="lights"){lights();snow(26)}
+  const bauble=(x,y,r,col,txt)=>{cx.strokeStyle="rgba(38,35,58,.6)";cx.lineWidth=4;cx.beginPath();cx.moveTo(x,y-r-70);cx.lineTo(x,y-r+4);cx.stroke();
+    cx.fillStyle="#E9B949";cx.beginPath();cx.roundRect(x-r*.28,y-r-18,r*.56,28,6);cx.fill();
+    const g=cx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,"#FF8A8F");g.addColorStop(.35,col);g.addColorStop(1,"#8E1B27");cx.fillStyle=g;cx.shadowColor="rgba(0,0,0,.35)";cx.shadowBlur=24;cx.shadowOffsetY=10;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.shadowColor="transparent";
+    cx.strokeStyle="rgba(255,255,255,.55)";cx.lineWidth=7;cx.lineCap="round";cx.beginPath();cx.arc(x,y,r*.82,Math.PI*1.05,Math.PI*1.4);cx.stroke();
+    if(txt){cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";cx.font="800 "+Math.round(r*.36)+"px Inter,sans-serif";cx.fillText(txt,x,y-r*.06);cx.font="800 "+Math.round(r*.4)+"px Inter,sans-serif";cx.fillText("\u2192",x,y+r*.36);cx.textAlign="start";cx.textBaseline="alphabetic"}};
+  if(kind==="cover"){lights();snow(30);bauble(W-150,H*.5,115,"#E63946","Scorri")}
+  else if(kind==="li"){lights();snow(48);for(let i=0;i<12;i++)star5(cx,R()*W,60+R()*(H-120),8+R()*16,XCOL[Math.floor(R()*XCOL.length)]);
+    for(const sx of [0,W]){cx.save();cx.translate(sx,0);cx.scale(sx?-1:1,1);for(let i=0;i<8;i++){cx.strokeStyle=i%2?"#1F6B45":"#2E8B57";cx.lineWidth=24;cx.lineCap="round";const a=.2+i*.11;cx.beginPath();cx.moveTo(0,70+i*8);cx.lineTo(Math.cos(a)*260,Math.sin(a)*260+70);cx.stroke()}for(let i=0;i<6;i++){cx.fillStyle=XCOL[i%4];cx.beginPath();cx.arc(50+i*34+R()*12,100+i*32,11,0,7);cx.fill()}cx.restore()}
+    bauble(W-130,H-300,95,"#E63946","");bauble(130,H-260,80,"#2FD3C6","");
+    cx.fillStyle="#E63946";cx.beginPath();cx.roundRect(W/2-380,H-150,760,92,46);cx.fill();cx.fillStyle="#fff";cx.font="800 44px Inter,sans-serif";cx.textAlign="center";cx.fillText("\uD83C\uDF84 Buone feste da Fridayaway",W/2,H-90);cx.textAlign="start"}
+  else if(kind==="lights"){lights();snow(26)}
   else if(kind==="snow"){snow(60)}
   else if(kind==="stars"){for(let i=0;i<14;i++)star5(cx,R()*W,R()*(H-60),10+R()*20,XCOL[Math.floor(R()*XCOL.length)]);snow(18)}
   else if(kind==="candy"){snow(28);const x=W-130-R()*40,y=30;cx.lineCap="round";cx.lineWidth=26;cx.strokeStyle="#fff";cx.beginPath();cx.moveTo(x,y+200);cx.lineTo(x,y+50);cx.arc(x-45,y+50,45,0,-Math.PI,true);cx.stroke();cx.lineWidth=26;cx.strokeStyle="#E63946";cx.setLineDash([22,34]);cx.beginPath();cx.moveTo(x,y+200);cx.lineTo(x,y+50);cx.arc(x-45,y+50,45,0,-Math.PI,true);cx.stroke();cx.setLineDash([])}
   else if(kind==="pine"){snow(34);for(const sx of [0,W]){cx.save();cx.translate(sx,0);cx.scale(sx?-1:1,1);for(let i=0;i<7;i++){cx.strokeStyle=i%2?"#1F6B45":"#2E8B57";cx.lineWidth=18;cx.lineCap="round";const a=.25+i*.12;cx.beginPath();cx.moveTo(0,20+i*6);cx.lineTo(Math.cos(a)*190,Math.sin(a)*190+20);cx.stroke()}for(let i=0;i<5;i++){cx.fillStyle=XCOL[i%3];cx.beginPath();cx.arc(40+i*28+R()*12,50+i*26,9,0,7);cx.fill()}cx.restore()}}
   else if(kind==="hat"){snow(30)}
-  /* santa hat on the city pill (always, small) */
-  const hx=70+R()*20,hy=700;cx.fillStyle="#E63946";cx.beginPath();cx.moveTo(hx,hy+34);cx.quadraticCurveTo(hx+40,hy-34,hx+88,hy+4);cx.lineTo(hx+84,hy+34);cx.closePath();cx.fill();cx.fillStyle="#fff";cx.beginPath();cx.roundRect(hx-6,hy+26,100,22,11);cx.fill();cx.beginPath();cx.arc(hx+90,hy+2,12,0,7);cx.fill();
+  /* santa hat on the city pill (activity slides only) */
+  if(kind!=="cover"&&kind!=="li"){ const hx=70+R()*20,hy=700;cx.fillStyle="#E63946";cx.beginPath();cx.moveTo(hx,hy+34);cx.quadraticCurveTo(hx+40,hy-34,hx+88,hy+4);cx.lineTo(hx+84,hy+34);cx.closePath();cx.fill();cx.fillStyle="#fff";cx.beginPath();cx.roundRect(hx-6,hy+26,100,22,11);cx.fill();cx.beginPath();cx.arc(hx+90,hy+2,12,0,7);cx.fill(); }
   cx.restore()}
 let POOL=[], PICK=[], OUT=[], LI=null;
 $("cats").innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${c.k}" ${c.on?"checked":""}>${c.l}</label>`).join("");
@@ -120,7 +130,7 @@ const cv=()=>{const c=document.createElement("canvas");c.width=1080;c.height=135
 async function make(){
   await document.fonts.load("800 40px Inter"); await document.fonts.load("600 30px Inter"); OUT=[]; const items=PICK.map(i=>POOL[i]); const ims=await Promise.all(items.map(x=>img(x))); $("st").textContent="Risoluzione foto: "+ims.map(i=>i.width+"×"+i.height).join(" · ");
   const minP=Math.min(...items.map(x=>x.p||999));
-  { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); { const cc=await FASocial.cover(ci,$("head").value,`${items.length} esperienze reali da provare`); if(xmOn()) xmas(cc.getContext("2d"),$("head").value,"lights",1350); OUT.push(cc); } }
+  { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); { const cc=await FASocial.cover(ci,$("head").value,`${items.length} esperienze reali da provare`); if(xmOn()) xmas(cc.getContext("2d"),$("head").value,"cover",1350); OUT.push(cc); } }
   items.forEach((x,i)=>{ const c=cv(),cx=c.getContext("2d"); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
     cx.save(); rr(cx,0,0,1080,800,0); cx.clip(); cover(cx,ims[i],0,0,1080,800); const g=cx.createLinearGradient(0,0,0,300); g.addColorStop(0,"rgba(0,0,0,.4)");g.addColorStop(1,"rgba(0,0,0,0)"); cx.fillStyle=g; cx.fillRect(0,0,1080,300); cx.restore(); brand(cx,80,110,"#fff");
     cx.font="800 30px Inter"; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,80,700,0,0,0); const ct="📍 "+x.city, cw=cx.measureText(ct).width+56; rr(cx,80,716,cw,68,34); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(ct,108,762);
@@ -129,7 +139,7 @@ async function make(){
     cx.fillStyle="#FFE27A"; rr(cx,80,1130,520,130,65); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 70px Inter"; cx.fillText("€"+x.p,126,1222); cx.font="600 30px Inter"; const pw=cx.measureText("€"+x.p).width; cx.font="800 70px Inter"; const w2=cx.measureText("€"+x.p).width; cx.font="600 30px Inter"; cx.fillText("a persona",126+w2+18,1220);
     cx.fillStyle="#6D5DE6"; cx.font="700 28px Inter"; cx.fillText(`${i+1}/${items.length}`,960,1222); if(xmOn()){ const k=(CATS.find(c=>c.rx.test(x.t))||{}).k; xmas(cx,x.t+x.city,XTHEME[k]||"lights") } OUT.push(c) });
   OUT.push(await FASocial.last());
-  { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); LI=await FASocial.cover(ci,$("head").value,"Scopri tutto su fridayaway.vercel.app",""); }
+  { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); LI=await FASocial.cover(ci,$("head").value,"Scopri tutto su fridayaway.vercel.app",""); if(xmOn()) xmas(LI.getContext("2d"),$("head").value+"li","li",1350); }
   $("prev").innerHTML=""; OUT.forEach(c=>{const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}); {const t=document.createElement("div"); t.textContent="Copertina LinkedIn (solo questa immagine):"; t.style.cssText="margin:14px 0 6px;font-weight:700"; $("prev").appendChild(t); const i=new Image(); i.src=LI.toDataURL("image/jpeg",.92); $("prev").appendChild(i)}
   $("dl").hidden=false; $("vid").hidden=false; $("cap").hidden=false; $("sch").hidden=false;
   $("cap").value=`${$("head").value} ✨\n\n${items.map(x=>`📍 ${x.city} · da €${x.p} a persona`).join("\n")}\n\nTrovi tutte queste attività nell'app, insieme a volo + hotel per il weekend. Link in bio.\n\nFoto: Viator\n\n${xmOn()?"🎄 Idee per le feste: ":""}#weekend #viaggi #avventura ${xmOn()?"#natale #natale2026 ":""}#${sel().map(c=>c.tag||c.k).join(" #")} #fridayaway`;
