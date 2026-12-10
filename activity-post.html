@@ -36,6 +36,7 @@ textarea{min-height:170px}
   <div class="chips" id="cats"></div>
   <div class="chips"><label><input type="checkbox" id="xm" checked>🎄 Versione natalizia (decorazioni diverse per ogni attività)</label></div>
   <input type="text" id="head" value="Quad & avventura" aria-label="Titolo copertina">
+  <input type="text" id="city" placeholder="Città (facoltativa): appare solo in copertina, es. Barcellona" aria-label="Città in copertina">
   <div class="row"><button class="btn" id="load">Cerca attività</button> <span class="mute" id="st"></span></div>
   <div class="grid" id="grid"></div>
   <div class="row"><button class="btn" id="make" disabled>Crea slide</button></div>
@@ -133,10 +134,11 @@ function rr(cx,x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
 function wrap(cx,t,x,y,w,lh,max){const ws=t.split(" "); let l="",n=0; for(const wd of ws){const tt=l?l+" "+wd:wd; if(cx.measureText(tt).width>w&&l){ if(++n>=max){l=l+"…";break} cx.fillText(l,x,y); y+=lh; l=wd } else l=tt } cx.fillText(l,x,y); return y+lh}
 function brand(cx,x,y,col){cx.font="800 40px Inter";cx.fillStyle=col;cx.textBaseline="alphabetic";cx.fillText("Friday",x,y); const w=cx.measureText("Friday").width; cx.fillStyle="#2FD3C6"; cx.fillText("away",x+w,y)}
 const cv=()=>{const c=document.createElement("canvas");c.width=1080;c.height=1350;return c};
+const headC=()=>{const h=$("head").value.trim(),c=$("city").value.trim();return c?h+" a "+c:h};
 async function make(){
   await document.fonts.load("800 40px Inter"); await document.fonts.load("600 30px Inter"); OUT=[]; const items=PICK.map(i=>POOL[i]); const ims=await Promise.all(items.map(x=>img(x))); $("st").textContent="Risoluzione foto: "+ims.map(i=>i.width+"×"+i.height).join(" · ");
   const minP=Math.min(...items.map(x=>x.p||999));
-  { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); { const cc=await FASocial.cover(ci,$("head").value,`${items.length} esperienze reali da provare`); if(xmOn()) xmas(cc.getContext("2d"),$("head").value,"cover",1350); OUT.push(cc); } }
+  { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); { const cc=await FASocial.cover(ci,headC(),`${items.length} esperienze reali da provare`); if(xmOn()) xmas(cc.getContext("2d"),$("head").value,"cover",1350); OUT.push(cc); } }
   items.forEach((x,i)=>{ const c=cv(),cx=c.getContext("2d"); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
     cx.save(); rr(cx,0,0,1080,800,0); cx.clip(); cover(cx,ims[i],0,0,1080,800); const g=cx.createLinearGradient(0,0,0,300); g.addColorStop(0,"rgba(0,0,0,.4)");g.addColorStop(1,"rgba(0,0,0,0)"); cx.fillStyle=g; cx.fillRect(0,0,1080,300); cx.restore(); brand(cx,80,110,"#fff");
     cx.font="800 30px Inter"; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,80,700,0,0,0); const ct="📍 "+x.city, cw=cx.measureText(ct).width+56; rr(cx,80,716,cw,68,34); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(ct,108,762);
@@ -145,7 +147,7 @@ async function make(){
     cx.fillStyle="#FFE27A"; rr(cx,80,1130,520,130,65); cx.fill(); cx.fillStyle="#26233A"; cx.font="800 70px Inter"; cx.fillText("€"+x.p,126,1222); cx.font="600 30px Inter"; const pw=cx.measureText("€"+x.p).width; cx.font="800 70px Inter"; const w2=cx.measureText("€"+x.p).width; cx.font="600 30px Inter"; cx.fillText("a persona",126+w2+18,1220);
     cx.fillStyle="#6D5DE6"; cx.font="700 28px Inter"; cx.fillText(`${i+1}/${items.length}`,960,1222); if(xmOn()){ const k=(CATS.find(c=>c.rx.test(x.t))||{}).k; xmas(cx,x.t+x.city,XTHEME[k]||"lights") } OUT.push(c) });
   OUT.push(await FASocial.last());
-  { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); LI=await FASocial.cover(ci,$("head").value,"Scopri tutto su fridayaway.vercel.app",""); if(xmOn()) xmas(LI.getContext("2d"),$("head").value+"li","li",1350); }
+  { const ci=items.map((x,i)=>({city:x.city,lat:(GEO[x.code]||[40,10])[0],lon:(GEO[x.code]||[40,10])[1],im:ims[i]})); LI=await FASocial.cover(ci,headC(),"Scopri tutto su fridayaway.vercel.app",""); if(xmOn()) xmas(LI.getContext("2d"),$("head").value+"li","li",1350); }
   $("prev").innerHTML=""; SEL=OUT.map(()=>true); OUT.forEach((c,n)=>{const w=document.createElement("label"); w.className="pv on"; const i=new Image(); i.src=c.toDataURL("image/jpeg",.92); const k=document.createElement("input"); k.type="checkbox"; k.checked=true; k.onchange=()=>{SEL[n]=k.checked; w.classList.toggle("on",k.checked); selUp()}; w.append(i,k); $("prev").appendChild(w)}); selUp(); {const t=document.createElement("div"); t.textContent="Copertina LinkedIn (solo questa immagine):"; t.style.cssText="margin:14px 0 6px;font-weight:700"; $("prev").appendChild(t); const i=new Image(); i.src=LI.toDataURL("image/jpeg",.92); $("prev").appendChild(i); const lb=document.createElement("button"); lb.className="btn"; lb.style.cssText="margin-top:10px;grid-column:1/-1"; lb.textContent="Scarica solo la copertina LinkedIn (PNG)"; lb.onclick=()=>{const d=document.createElement("a"); d.download="linkedin-copertina.png"; d.href=LI.toDataURL("image/png"); d.click()}; $("prev").appendChild(lb)}
   $("dl").hidden=false; $("selh").hidden=false; $("vid").hidden=false; $("cap").hidden=false; $("sch").hidden=false;
   $("cap").value=`${$("head").value} ✨\n\n${items.map(x=>`📍 ${x.city} · da €${x.p} a persona`).join("\n")}\n\nTrovi tutte queste attività nell'app, insieme a volo + hotel per il weekend. Link in bio.\n\nFoto: Viator\n\n${xmOn()?"🎄 Idee per le feste: ":""}#weekend #viaggi #avventura ${xmOn()?"#natale #natale2026 ":""}#${sel().map(c=>c.tag||c.k).join(" #")} #fridayaway`;
