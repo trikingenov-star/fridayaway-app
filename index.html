@@ -3395,7 +3395,7 @@ function buildDeck(){applyFcPrices();const p=pool();S.poolN=p.length;deck=p.filt
 /* ===== illustration ===== */
 function hash(str){let h=0;for(const c of str)h=(h*31+c.charCodeAt(0))>>>0;return h}
 /* short looping clips instead of the still photo (muted, only the visible card plays; photo stays as poster and fallback) */
-const VID={TFS:1,RAK:1,VLC:1,MAD:1,FUE:1,LPA:1,SVQ:1,PMI:1,BUD:1,AGP:1,NAP:1,ATH:1,CAG:1,PMO:1,GRX:1,KRK:1,ACE:1,BER:1,NCE:1,OTP:1,IBZ:1,HAM:1,BRI:1};
+const VID={TFS:1,RAK:1,VLC:1,MAD:1,FUE:1,LPA:1,SVQ:1,PMI:1,BUD:1,AGP:1,NAP:1,ATH:1,CAG:1,PMO:1,GRX:1,KRK:1,ACE:1,BER:1,NCE:1,OTP:1,IBZ:1,HAM:1,BRI:1,MAH:1};
 const VIDOK=(()=>{try{const c=navigator.connection||{}; return !c.saveData&&!/(^|-)2g$/.test(c.effectiveType||"")&&!matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return true}})();
 let _vio=null,_vmt=0; try{ new MutationObserver(()=>{ if(_vmt) return; _vmt=setTimeout(()=>{_vmt=0; vidWire()},150) }).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
 function vidWire(root){ if(!VIDOK||!("IntersectionObserver" in window)) return;
