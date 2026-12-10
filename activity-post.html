@@ -88,9 +88,12 @@ function xmas(cx,seedStr,kind,H=800){
     if(txt){cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";cx.font="800 "+Math.round(r*.36)+"px Inter,sans-serif";cx.fillText(txt,x,y-r*.06);cx.font="800 "+Math.round(r*.4)+"px Inter,sans-serif";cx.fillText("\u2192",x,y+r*.36);cx.textAlign="start";cx.textBaseline="alphabetic"}};
   if(kind==="cover"){lights();snow(30);bauble(W-150,H*.5,115,"#E63946","Scorri")}
   else if(kind==="li"){lights();snow(48);for(let i=0;i<12;i++)star5(cx,R()*W,60+R()*(H-120),8+R()*16,XCOL[Math.floor(R()*XCOL.length)]);
-    for(const sx of [0,W]){cx.save();cx.translate(sx,0);cx.scale(sx?-1:1,1);for(let i=0;i<8;i++){cx.strokeStyle=i%2?"#1F6B45":"#2E8B57";cx.lineWidth=24;cx.lineCap="round";const a=.2+i*.11;cx.beginPath();cx.moveTo(0,70+i*8);cx.lineTo(Math.cos(a)*260,Math.sin(a)*260+70);cx.stroke()}for(let i=0;i<6;i++){cx.fillStyle=XCOL[i%4];cx.beginPath();cx.arc(50+i*34+R()*12,100+i*32,11,0,7);cx.fill()}cx.restore()}
     bauble(W-130,H-300,95,"#E63946","");bauble(130,H-260,80,"#2FD3C6","");
-    cx.fillStyle="#E63946";cx.beginPath();cx.roundRect(W/2-380,H-150,760,92,46);cx.fill();cx.fillStyle="#fff";cx.font="800 44px Inter,sans-serif";cx.textAlign="center";cx.fillText("\uD83C\uDF84 Buone feste da Fridayaway",W/2,H-90);cx.textAlign="start"}
+    /* mistletoe, top right: two leaf pairs, white berries, red bow */
+    const mx=W-150,my=120;cx.save();cx.translate(mx,my+60);cx.rotate(-.35);cx.scale(1.5,1.5);
+    for(const [a,l] of [[-.9,150],[-.3,170],[.3,170],[.9,150]]){cx.save();cx.rotate(a+Math.PI/2);cx.fillStyle="#2E8B57";cx.beginPath();cx.moveTo(0,0);cx.quadraticCurveTo(34,l*.45,0,l);cx.quadraticCurveTo(-34,l*.45,0,0);cx.fill();cx.strokeStyle="#1F6B45";cx.lineWidth=3;cx.beginPath();cx.moveTo(0,8);cx.lineTo(0,l*.85);cx.stroke();cx.restore()}
+    for(const [bx,by] of [[-16,12],[14,16],[0,36]]){cx.fillStyle="#fff";cx.shadowColor="rgba(0,0,0,.3)";cx.shadowBlur=6;cx.beginPath();cx.arc(bx,by,14,0,7);cx.fill();cx.shadowColor="transparent"}
+    cx.fillStyle="#E63946";cx.beginPath();cx.moveTo(0,-4);cx.lineTo(-44,-26);cx.lineTo(-40,14);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(0,-4);cx.lineTo(44,-26);cx.lineTo(40,14);cx.closePath();cx.fill();cx.beginPath();cx.arc(0,-4,12,0,7);cx.fill();cx.restore()}
   else if(kind==="lights"){lights();snow(26)}
   else if(kind==="snow"){snow(60)}
   else if(kind==="stars"){for(let i=0;i<14;i++)star5(cx,R()*W,R()*(H-60),10+R()*20,XCOL[Math.floor(R()*XCOL.length)]);snow(18)}
