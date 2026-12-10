@@ -99,6 +99,7 @@ textarea{flex:1;min-width:0;resize:none;height:62px;font:inherit;font-size:15px;
 .card{position:absolute;inset:0;background:var(--surface);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform;cursor:grab}
 .card.dragging{cursor:grabbing;transition:none}
 .card.anim{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.artV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.artV.on{opacity:1}
 .art{position:relative;flex:1 1 0;min-height:120px;overflow:hidden}
 .art svg{position:absolute;inset:0;width:100%;height:100%}
 .art .city{position:absolute;left:16px;bottom:12px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
@@ -3393,8 +3394,15 @@ function buildDeck(){applyFcPrices();const p=pool();S.poolN=p.length;deck=p.filt
 
 /* ===== illustration ===== */
 function hash(str){let h=0;for(const c of str)h=(h*31+c.charCodeAt(0))>>>0;return h}
+/* short looping clips instead of the still photo (muted, only the visible card plays; photo stays as poster and fallback) */
+const VID={TFS:1};
+const VIDOK=(()=>{try{const c=navigator.connection||{}; return !c.saveData&&!/(^|-)2g$/.test(c.effectiveType||"")&&!matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return true}})();
+let _vio=null,_vmt=0; try{ new MutationObserver(()=>{ if(_vmt) return; _vmt=setTimeout(()=>{_vmt=0; vidWire()},150) }).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+function vidWire(root){ if(!VIDOK||!("IntersectionObserver" in window)) return;
+  _vio=_vio||new IntersectionObserver(es=>es.forEach(e=>{const v=e.target; if(e.isIntersecting){ if(!v.getAttribute("src")) v.src=v.dataset.src; const p=v.play(); if(p&&p.catch) p.catch(()=>{}); } else { try{v.pause()}catch(_){} }}),{threshold:.5});
+  (root||document).querySelectorAll("video.artV:not([data-w])").forEach(v=>{v.dataset.w=1; v.addEventListener("playing",()=>v.classList.add("on")); _vio.observe(v)}); }
 function art(d,small){
-  const u=PHOTO[d.code]||null; if(u) return `<img src="${u}" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div>`;
+  const u=PHOTO[d.code]||null; if(u) return `<img src="${u}" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">${VID[d.code]&&VIDOK&&!small?`<video class="artV" data-src="videos/${d.code}.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>`:""}<div class="shade"></div>`;
   const r=hash(d.code), warm=Math.min(1,Math.max(0,(d.temp-11)/15));
   const top=warm>0.6?["#FFD3C2","#FFB8C8"]:warm>0.35?["#CFE4FF","#FFD9C7"]:["#D7DDF7","#E9ECFA"];
   const id="g"+d.code+(small?"s":"");
