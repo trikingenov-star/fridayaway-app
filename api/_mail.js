@@ -142,4 +142,17 @@ async function send(to, type, lang, data) {
   return { ok: r.ok, status: r.status, id: j.id, error: r.ok ? undefined : j.name || j.message || "send failed" };
 }
 
-module.exports = { render, send, canSend, via, unsubOk, unsubUrl, city, TYPES: Object.keys(T) };
+// plain internal email (daily stats summary to the team), no template, no unsubscribe
+async function sendPlain(to, subject, text, html) {
+  if (!canSend()) return { ok: false, off: true };
+  if (GPASS) {
+    if (!smtp) smtp = require("nodemailer").createTransport({ service: "gmail", auth: { user: GUSER, pass: GPASS }, pool: true, maxConnections: 1 });
+    try { const info = await smtp.sendMail({ from: FROM, to, replyTo: REPLY, subject, text, html }); return { ok: true, id: info.messageId }; }
+    catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 200) }; }
+  }
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + KEY }, body: JSON.stringify({ from: FROM, to: Array.isArray(to) ? to : [to], subject, text, html }) });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok, id: j.id, error: r.ok ? undefined : j.name || j.message || "send failed" };
+}
+
+module.exports = { render, send, sendPlain, canSend, via, unsubOk, unsubUrl, city, TYPES: Object.keys(T) };
