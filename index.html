@@ -3130,8 +3130,9 @@ function timeIssue(code){
   return `Package flight ${a?`leaves ${dayFrom()} ${f.o[2]}`:""}${a&&b?" and ":""}${b?`returns ${dayTo()} ${f.i[2]}`:""}. At booking Fridayaway looks for flights that match your times.`;
 }
 /* ===== flight-time check: a city is shown only if a real flight leaves after the chosen times ===== */
-const FC={key:"",busy:false,res:{},done:0,total:0,src:"",err:""};
-const fcOn=()=>hasTimes();
+const FC={key:"",busy:false,res:{},done:0,total:0,src:"",err:"",softKey:""};
+const fcSoft=()=>!!FC.softKey&&FC.softKey===fcKey(); /* no city matched the times: show all cities anyway, with a notice */
+const fcOn=()=>hasTimes()&&!fcSoft();
 const fcKey=()=>[ORI(),S.trip.from,S.trip.to,S.trip.tOut,S.trip.tIn,S.trip.adults,S.trip.live,S.budgetOn?S.budget:0].join("|");
 const fcCand=()=>DATA.filter(d=>d.hotels.length&&(!S.filterOn||fits(d)));
 const fcReady=()=>!fcOn()||(FC.key===fcKey()&&!FC.busy&&!LIVE.busy&&fcCand().every(d=>FC.res[d.code]!==undefined));
@@ -3463,6 +3464,10 @@ function marginPill(price){
 }
 function renderMatches(){
   const m=$("matches"); const t=fcOn()&&fcReady();
+  if(hasTimes()&&fcSoft()){ m.hidden=false;
+    m.innerHTML=`<span>${L3("No city has a flight "+timeTxt()+" for these dates: showing all cities. Flights get matched when you book.","Nessuna città ha un volo "+timeTxt().replace("leave after","in partenza dopo le").replace("fly home after","ritorno dopo le")+" per queste date: ti mostro tutte le città. Gli orari si scelgono in prenotazione.","Ninguna ciudad tiene vuelo "+timeTxt().replace("leave after","con salida después de las").replace("fly home after","vuelta después de las")+" para estas fechas: te enseño todas las ciudades. Los horarios se eligen al reservar.")}</span><button class="linkbtn" id="softClr">${L3("Clear times","Togli orari","Quitar horarios")}</button>`;
+    $("softClr").onclick=()=>{$("tOut").value="";$("tIn").value="";S.trip.tOut="";S.trip.tIn="";FC.softKey="";S.seen.clear();checkTimes();try{pillSync()}catch(e){}};
+    return }
   if(!S.filterOn&&!t){m.hidden=true;return}
   m.hidden=false;
   m.innerHTML=`<span><b>${S.poolN}</b> destination${S.poolN===1?"":"s"} ${t?`with flights for your times (${timeTxt()})`:`match${S.poolN===1?"es":""}`}</span>${S.filterOn?`<button class="linkbtn" id="showAll">Show all</button>`:""}`;
@@ -3477,6 +3482,7 @@ function renderDeck(){
     w.innerHTML=`<div class="empty"><span class="spin" style="width:22px;height:22px"></span><h3>Checking flights</h3><p class="muted">${LIVE.busy?"Waiting for live prices…":`Checking real package flights · <span id="fcProg">${FC.done}/${FC.total||"…"}</span>`}</p></div>`;
     renderLearned();return}
   if(fcOn()&&!DATA.some(d=>d.hotels.length&&FC.res[d.code])){
+    if(DATA.some(d=>d.hotels.length)){ FC.softKey=fcKey(); renderDeck(); return }
     w.innerHTML=`<div class="empty"><h3>No flights at those times</h3><p class="muted">${FC.err||`No city has flights that match your times (${timeTxt()}). Try earlier times.`}</p><button class="btn" id="clrT">Clear times</button></div>`;
     $("clrT").onclick=()=>{$("tOut").value="";$("tIn").value="";S.trip.tOut="";S.trip.tIn="";S.seen.clear();checkTimes();try{pillSync()}catch(e){}};renderLearned();return}
   if(!deck.length){
