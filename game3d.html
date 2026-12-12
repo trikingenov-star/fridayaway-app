@@ -16,7 +16,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(109,93,230,.9)}
 #carBtn{position:absolute;right:22px;bottom:calc(50px + env(safe-area-inset-bottom));padding:14px 16px;border-radius:99px;border:0;background:#6D5DE6;color:#fff;font-weight:700;font-size:15px;pointer-events:auto;display:none}
 #card{position:fixed;left:12px;right:12px;bottom:12px;background:#fff;color:#0a1030;border-radius:18px;padding:16px;z-index:10;display:none;box-shadow:0 10px 40px rgba(0,0,0,.4);max-height:70%;overflow:auto;max-width:520px;margin:0 auto}
-#card h3{margin:0 0 6px;font-size:18px}#card p{margin:6px 0;line-height:1.4;font-size:15px}#card .q{font-weight:700;margin-top:10px}
+#card img{display:block;width:100%;max-height:38vh;object-fit:cover;border-radius:12px;margin:0 0 10px}#card h3{margin:0 0 6px;font-size:18px}#card p{margin:6px 0;line-height:1.4;font-size:15px}#card .q{font-weight:700;margin-top:10px}
 .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:2px solid #e3e6f5;background:#f6f7fd;border-radius:12px;font-size:15px;color:#0a1030}
 .opt.ok{background:#d7f5e1;border-color:#2fb360}.opt.no{background:#fde0e0;border-color:#e05050}
 .btn{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;background:#6D5DE6;color:#fff;font-weight:700;font-size:16px;text-align:center;text-decoration:none}
@@ -44,10 +44,10 @@ const LAND=[[22.6,58.6,22.7,58.6,22.8,58.6,23,58.6,23.3,58.5,23.1,58.4,23,58.4,2
 const ORIGIN={name:"Milan",ll:[45.46,9.19]};
 const DEST={
 AGP:{city:"Málaga",stops:[
- {n:"Your hotel",lat:36.7196,lon:-4.4203,hotel:true,s:"We checked in, dropped the bags and went straight out to explore."},
- {n:"Alcazaba",lat:36.7213,lon:-4.4157,s:"We started with the Alcazaba, and the view over the port was worth every step.",q:"How did we get to the top?",o:["On foot, the slow way","By taxi","By cable car"],a:0},
- {n:"Atarazanas Market",lat:36.7167,lon:-4.4262,s:"Lunch at the market: fresh seafood, tapas and way too many olives.",q:"What did we order first?",o:["Fried anchovies","Pizza","Ice cream"],a:0},
- {n:"La Malagueta beach",lat:36.7205,lon:-4.4075,s:"We ended the day on the beach, feet in the water, sunset on the horizon.",q:"What was the best moment?",o:["The sunset","The traffic","The queue"],a:0}]},
+ {n:"Your hotel",img:"img/game3d/agp-hotel.jpg",lat:36.7196,lon:-4.4203,hotel:true,s:"We checked in, dropped the bags and went straight out to explore."},
+ {n:"Alcazaba",img:"img/game3d/agp-alcazaba.jpg",lat:36.7213,lon:-4.4157,s:"We started with the Alcazaba, and the view over the port was worth every step.",q:"How did we get to the top?",o:["On foot, the slow way","By taxi","By cable car"],a:0},
+ {n:"Atarazanas Market",img:"img/game3d/agp-market.jpg",lat:36.7167,lon:-4.4262,s:"Lunch at the market: fresh seafood, tapas and way too many olives.",q:"What did we order first?",o:["Fried anchovies","Pizza","Ice cream"],a:0},
+ {n:"La Malagueta beach",img:"img/game3d/agp-beach.jpg",lat:36.7205,lon:-4.4075,s:"We ended the day on the beach, feet in the water, sunset on the horizon.",q:"What was the best moment?",o:["The sunset","The traffic","The queue"],a:0}]},
 BCN:{city:"Barcelona",stops:[
  {n:"Your hotel",lat:41.3874,lon:2.1700,hotel:true,s:"We checked in and left the bags at the desk."},
  {n:"Sagrada Família",lat:41.4036,lon:2.1744,s:"We stood in front of the Sagrada Família for ten minutes without talking.",q:"What did we notice first?",o:["The light through the windows","The gift shop","The queue"],a:0},
@@ -63,6 +63,7 @@ LIS:{city:"Lisbon",stops:[
  {n:"Tram 28 · Alfama",lat:38.7110,lon:-9.1300,s:"We rode Tram 28 through Alfama, holding on to the wooden seats.",q:"How was the ride?",o:["Bumpy and perfect","Empty and silent","Very fast"],a:0},
  {n:"Time Out Market",lat:38.7068,lon:-9.1458,s:"Pastéis de nata at the market, three each, no regrets.",q:"How many did we eat?",o:["Three each","One","None"],a:0},
  {n:"Miradouro",lat:38.7194,lon:-9.1325,s:"Sunset from a viewpoint over the red roofs and the river.",q:"What colour was the sky?",o:["Orange and pink","Grey","Green"],a:0}]}};
+DEST.AGP.carImg='img/game3d/agp-car.jpg';
 const TIMES=["Day 1 · 11:00","Day 1 · 15:00","Day 2 · 13:00","Day 2 · 19:30"];
 for(const k in DEST)DEST[k].stops.forEach((x,i)=>x.t=TIMES[i]||"Day 3");
 const $=id=>document.getElementById(id);
@@ -176,7 +177,7 @@ J.addEventListener('pointerdown',e=>{jid=e.pointerId;J.setPointerCapture(jid);jo
 const up=e=>{if(e.pointerId===jid){jid=null;joy={x:0,y:0};K.style.left='35px';K.style.top='35px'}};J.addEventListener('pointerup',up);J.addEventListener('pointercancel',up);
 function mv(e){const cx=jo.left+60,cy=jo.top+60;let dx=e.clientX-cx,dy=e.clientY-cy;const m=Math.hypot(dx,dy),mx=50;if(m>mx){dx*=mx/m;dy*=mx/m}joy={x:dx/mx,y:dy/mx};K.style.left=(35+dx)+'px';K.style.top=(35+dy)+'px'}
 $('carBtn').onclick=toggleCar;
-function toggleCar(){if(mode!=='city')return;if(P1.inCar){P1.inCar=false;P1.x=car.x+3*Math.cos(car.h);P1.z=car.z-3*Math.sin(car.h);P1.h=car.h;P1.v=0;car.v=0}else if(Math.hypot(P1.x-car.x,P1.z-car.z)<8){P1.inCar=true;P1.v=0}}
+function toggleCar(){if(mode!=='city')return;if(P1.inCar){P1.inCar=false;P1.x=car.x+3*Math.cos(car.h);P1.z=car.z-3*Math.sin(car.h);P1.h=car.h;P1.v=0;car.v=0}else if(Math.hypot(P1.x-car.x,P1.z-car.z)<8){P1.inCar=true;P1.v=0;if(D.carImg&&!D.carShown&&!locked){D.carShown=true;locked=true;card(`<img src="${D.carImg}" alt=""><h3>🚗 Between stops</h3><p>We rented a red convertible and drove along Paseo del Parque, with the harbor on one side and the cathedral ahead.</p><button class="btn" id="dr">Drive on</button>`);$('dr').onclick=()=>{$('card').style.display='none';locked=false}}}}
 // ---------- Flow
 let done=0,locked=false,camH=0,camPos=new THREE.Vector3();
 function ui(){const so=OS.stops,nxi=so.findIndex(x=>!x.done);$('score').textContent=done+" / "+so.length;
@@ -185,11 +186,11 @@ function ui(){const so=OS.stops,nxi=so.findIndex(x=>!x.done);$('score').textCont
  OS.segs.forEach((r,k)=>r.mat.color.set(so[k+1].done?'#2fb360':(k+1===nxi?'#6D5DE6':'#cfc8f7')))}
 function card(h){$('card').innerHTML=h;$('card').style.display='block'}
 function arrive(o){locked=true;P1.v=0;car.v=0;
- if(o.s.hotel){o.done=true;done++;ui();card(`<h3>🏨 ${o.s.t} — ${o.s.n}</h3><p>${o.s.s}</p><p>Follow the purple path: it retraces your trip along the real streets.</p><button class="btn" id="st">Start the trip</button>`);$('st').onclick=()=>{$('card').style.display='none';locked=false};return}
- card(`<h3>📍 ${o.s.t} — ${o.s.n}</h3><p>${o.s.s}</p><div class="q">${o.s.q}</div>`+o.s.o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join(''));
+ if(o.s.hotel){o.done=true;done++;ui();card(`${o.s.img?`<img src="${o.s.img}" alt="">`:''}<h3>🏨 ${o.s.t} — ${o.s.n}</h3><p>${o.s.s}</p><p>Follow the purple path: it retraces your trip along the real streets.</p><button class="btn" id="st">Start the trip</button>`);$('st').onclick=()=>{$('card').style.display='none';locked=false};return}
+ card(`${o.s.img?`<img src="${o.s.img}" alt="">`:''}<h3>📍 ${o.s.t} — ${o.s.n}</h3><p>${o.s.s}</p><div class="q">${o.s.q}</div>`+o.s.o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join(''));
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===o.s.a;b.classList.add(ok?'ok':'no');document.querySelectorAll('.opt').forEach(x=>x.disabled=true);if(!ok)document.querySelectorAll('.opt')[o.s.a].classList.add('ok');
   o.done=true;done++;ui();setTimeout(()=>{$('card').style.display='none';locked=false;if(done===OS.stops.length)finish()},900)})}
-function finish(){locked=true;card(`<h3>🎉 That was your weekend in ${D.city}!</h3><p>${OS.stops.map(x=>'✓ '+x.s.t+' · '+x.s.n).join('<br>')}</p><p>Send it to your friends and let them live it too.</p><a class="btn" href="https://fridayaway.vercel.app/?g=memory-demo">Plan your next weekend · from €149</a><button class="btn" style="background:#e9ebf7;color:#0a1030" onclick="navigator.share&&navigator.share({title:'My weekend in ${D.city}',url:location.href})">Share</button>`)}
+function finish(){locked=true;card(`<h3>🎉 That was your weekend in ${D.city}!</h3><p>${OS.stops.map(x=>'✓ '+x.s.t+' · '+x.s.n).join('<br>')}</p><div style="display:flex;gap:6px;overflow-x:auto;margin:8px 0">${OS.stops.filter(x=>x.s.img).map(x=>`<img src="${x.s.img}" style="width:120px;height:80px;margin:0;flex:none">`).join('')}</div><p>Send it to your friends and let them live it too.</p><a class="btn" href="https://fridayaway.vercel.app/?g=memory-demo">Plan your next weekend · from €149</a><button class="btn" style="background:#e9ebf7;color:#0a1030" onclick="navigator.share&&navigator.share({title:'My weekend in ${D.city}',url:location.href})">Share</button>`)}
 // ---------- Intro flight
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 function startFlight(){mode='intro';T0=performance.now();$('skip').style.display='block';$('cap').textContent=ORIGIN.name+' → '+D.city}
