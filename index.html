@@ -1040,6 +1040,7 @@ body.v2{--r-card:28px}
 .xcC{flex:0 0 52%;max-width:210px}
 .xcWrap{position:relative}
 .xcNv{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:0 0 3px}
+.xcWrap.noscroll .xcNv{display:none}
 .xcNv.l{left:4px}.xcNv.r{right:4px}
 .xcC:nth-child(2){animation-delay:.05s}.xcC:nth-child(3){animation-delay:.1s}
 @keyframes xcIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
@@ -4515,7 +4516,7 @@ async function loadDetail(d,h){
   const k=detKey(d,h); if(DET[k]!==undefined||!mcp||!h||!h.hid) return; DET[k]="busy";
   try{
     let r;
-    if(mcp.detail) r=await mcp.detail({o:ORI(),d:d.code,f:S.trip.from,t:S.trip.to,a:S.trip.adults,h:h.hid});
+    if(mcp.detail) r=await mcp.detail({o:ORI(),d:d.code,f:S.trip.from,t:S.trip.to,a:S.trip.adults,h:h.hid,n:h.name});
     else{
       const r1=await lmPkg({origin:ORI(),destination:d.code,date_from:S.trip.from,date_to:S.trip.to,adults:String(S.trip.adults),max_results:30,lang:"it",sort:"recommended"},h&&h.hid);
       const p1=(r1&&r1.payload)||{}; if(!p1.search_id) throw {};
@@ -4708,6 +4709,7 @@ function renderHC(d){
     <button class="xcGo" type="button" data-hcgo>${xpIt()?"Prenota":"Book"} ›</button></div>`;
   o.querySelector(".xcX").onclick=()=>{o.hidden=true};
   o.querySelectorAll(".xcWrap").forEach(w=>{const row=w.querySelector(".xcRow"); w.querySelectorAll(".xcNv").forEach(b=>b.onclick=e=>{e.stopPropagation(); row.scrollBy({left:(b.classList.contains("l")?-1:1)*row.clientWidth*0.7,behavior:"smooth"})})});
+  xcFit(o);
   const gal=photos.map(u=>({img:u,name:h.name}));
   o.querySelectorAll("[data-hp]").forEach(b=>b.onclick=()=>openGal(gal,+b.dataset.hp,d.city));
   o.querySelectorAll(".hcO").forEach(b=>b.onclick=()=>{ if(!b.classList.contains("on")){ try{trk("hotel_switch",{c:d.city})}catch(e){} S.choice[d.code]=+b.dataset.j; S.pin=d.code; renderDeck(); renderSaved(); const nh=hotelFor(d); if(nh) loadDetail(d,nh); } renderHC(d); const r=$("hcOt"); if(r){ const on=r.querySelector(".on"); if(on) on.scrollIntoView({inline:"center",block:"nearest"}) } });
@@ -4953,6 +4955,7 @@ function mapRow(acts,from,cls){
   if(!L.length) return ""; const it=xpIt();
   return `<div class="mapRow ${cls||""}"><span>🗺️ ${it?"Vedi sulla mappa dove altro":"See on the map where else"}</span>${L.map(c=>`<button type="button" class="mapGo" data-mc="${c.k}" data-mf="${from}">${c.e} ${esc_(c.l)}</button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".mapGo"); if(!b) return; e.stopPropagation(); e.preventDefault(); window.faMapShow&&window.faMapShow({cat:b.dataset.mc,from:b.dataset.mf})},true);
+const xcFit=root=>requestAnimationFrame(()=>root.querySelectorAll(".xcWrap").forEach(w=>{const r=w.querySelector(".xcRow"); w.classList.toggle("noscroll",!r||r.scrollWidth<=r.clientWidth+4)}));
 let XCT="act";
 async function openXC(code){
   const d=DATA.find(x=>x.code===code); if(!d) return; XCT="act";
@@ -4973,7 +4976,7 @@ function renderXC(d){
   o.innerHTML=`<div class="xcIn"><div class="xcTop"><h3>${it?"Cosa fare a":"What to do in"} ${esc_(d.city)}</h3><button class="xcX" aria-label="Close">✕</button></div>${tabs}<div class="xcWrap"><button type="button" class="xcNv l" aria-label="${it?"Precedente":"Previous"}">‹</button><button type="button" class="xcNv r" aria-label="${it?"Successiva":"Next"}">›</button><div class="xcRow">${cards?cards+(XCT==="act"?moreCard(d,acts,"xcC"):""):`<p class="xcNone">${it?"Niente da mostrare per ora.":"Nothing to show right now."}</p>`}</div></div>${XCT==="act"?mapRow(acts,"card_carousel","dk"):""}<button class="xcGo" data-xcgo="${d.code}">${it?"Apri il weekend per aggiungerle":"Open the weekend to add them"} ›</button></div>`;
   o.querySelectorAll("[data-xpmore]").forEach(b=>b.onclick=()=>{o.hidden=true;try{openXP(b.dataset.xpmore,"act")}catch(e){}});
   o.querySelector(".xcX").onclick=()=>{o.hidden=true};
-  { const row=o.querySelector(".xcRow"); o.querySelectorAll(".xcNv").forEach(b=>b.onclick=e=>{e.stopPropagation(); row.scrollBy({left:(b.classList.contains("l")?-1:1)*row.clientWidth*0.7,behavior:"smooth"})}); }
+  { const row=o.querySelector(".xcRow"); o.querySelectorAll(".xcNv").forEach(b=>b.onclick=e=>{e.stopPropagation(); row.scrollBy({left:(b.classList.contains("l")?-1:1)*row.clientWidth*0.7,behavior:"smooth"})}); xcFit(o); }
   o.querySelectorAll("[data-xct]").forEach(b=>b.onclick=()=>{XCT=b.dataset.xct;renderXC(d)});
   o.querySelector("[data-xcgo]").onclick=()=>{o.hidden=true; try{openSheet(d.code)}catch(e){}};
   o.querySelectorAll(".xcC").forEach(a=>a.addEventListener("click",()=>{try{trk(a.dataset.xck==="act"?"vx_click":"events_open",{c:d.city,src:"card_carousel"})}catch(e){}}));
@@ -5711,7 +5714,7 @@ function restMcp(){
     callTool:async(server,tool,args)=>call(tool,args),
     sights:(city)=>getJSON(`/api/sights?v=3&city=${encodeURIComponent(city)}`),
     events:(o)=>getJSON(`/api/events?lat=${o.lat}&lon=${o.lon}&city=${encodeURIComponent(o.city)}&from=${o.from}&to=${o.to}`),
-    detail:(q)=>getJSON(`/api/detail?o=${q.o}&d=${q.d}&f=${q.f}&t=${q.t}&a=${q.a}&h=${q.h}&l=${uiLang()}`),
+    detail:(q)=>getJSON(`/api/detail?o=${q.o}&d=${q.d}&f=${q.f}&t=${q.t}&a=${q.a}&h=${encodeURIComponent(q.h)}&n=${encodeURIComponent(q.n||"")}&l=${uiLang()}`),
     snapshot:(q)=>getJSON(`/api/snapshot?o=${q.o}&f=${q.f}&t=${q.t}&a=${q.a}`),
     batchSearch:(o,f,t,a,ds)=>getJSON(`/api/search?o=${o}&f=${f}&t=${t}&a=${a}&d=${ds.join(",")}`),
     verify:(q)=>getJSON(`/api/verify?v=2&o=${q.o}&f=${q.f}&t=${q.t}&a=${q.a}&tOut=${encodeURIComponent(q.tOut||"")}&tIn=${encodeURIComponent(q.tIn||"")}&b=${Math.round(q.b||0)}&d=${q.d.join(",")}`)

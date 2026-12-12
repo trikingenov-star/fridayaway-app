@@ -9,16 +9,23 @@ const link = (s) => { const m = /\((https:\/\/[^)\s]+)\)/.exec(String(s || ""));
 module.exports = async (req, res) => {
   const q = req.query || {};
   const o = String(q.o || "").toUpperCase(), d = String(q.d || "").toUpperCase(), f = String(q.f || ""), t = String(q.t || ""), a = String(q.a || "2");
-  const hid = Number(q.h);
+  const hidRaw = String(q.h || ""), tokH = /^Q[A-Za-z0-9_-]{20,}$/.test(hidRaw), hid = Number(hidRaw);
+  const nm = String(q.n || "").slice(0, 120), nz = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   const lang = q.l === "en" ? "en" : "it";
-  if (!IATA.test(o) || !IATA.test(d) || !DATE.test(f) || !DATE.test(t) || !/^[1-4]$/.test(a) || !(hid > 0))
+  if (!IATA.test(o) || !IATA.test(d) || !DATE.test(f) || !DATE.test(t) || !/^[1-4]$/.test(a) || !(tokH || hid > 0))
     return res.status(400).json({ error: { code: "bad_request", message: "Invalid parameters" } });
   try {
-    const r1 = await callTool("search_flight_and_hotel_package", { origin: o, destination: d, date_from: f, date_to: t, adults: a, max_results: 20, lang, sort: "recommended" });
-    const p1 = r1.payload || {};
-    if (!p1.search_id) throw new Error("no search");
-    const hit = (p1.products_summary || []).find((x) => x.internal_id_hotel === hid);
-    const r2 = await callTool("select_hotel_options", { search_id: p1.search_id, hotel_internal_id: hid, date_from: f, date_to: t }, r1.sid);
+    let r1 = null, p1 = {}, hit = null, sel = tokH ? hidRaw : hid;
+    if (!tokH) {
+      r1 = await callTool("search_flight_and_hotel_package", { origin: o, destination: d, date_from: f, date_to: t, adults: a, max_results: 20, lang, sort: "recommended" });
+      p1 = r1.payload || {};
+      if (!p1.search_id) throw new Error("no search");
+      const L = p1.products_summary || [];
+      hit = L.find((x) => x.internal_id_hotel === hid) || (nm && L.find((x) => nz(x.name) === nz(nm))) || null;
+      if (hit && hit.internal_id_hotel) sel = hit.internal_id_hotel;
+      else if (!(L.some((x) => x.internal_id_hotel === hid))) { if (typeof L[0]?.internal_id_hotel === "string") throw new Error("hotel not in results"); }
+    }
+    const r2 = await callTool("select_hotel_options", { search_id: p1.search_id || "", hotel_internal_id: sel, date_from: f, date_to: t }, r1 && r1.sid);
     const p2 = r2.payload || {};
     if (!p2.success) throw new Error(p2.message || "hotel unavailable");
     const H = p2.hotel || {};
