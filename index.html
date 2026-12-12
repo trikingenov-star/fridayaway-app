@@ -3938,7 +3938,7 @@ let PDOPEN=null;
 function goHotel(){
   const M=$("dMedia"); if(!M||M.hidden) return;
   try{trk("hotel_section",{c:deck[0]?cityOf(deck[0].d.code):""})}catch(e){}
-  if(matchMedia("(min-width:960px)").matches){ M.scrollTo({top:0,behavior:"smooth"}); }
+  if(matchMedia("(min-width:960px)").matches){ if(deck[0]) openSheet(deck[0].d.code); return }
   else{ const top=M.getBoundingClientRect().top+scrollY-((document.querySelector(".top")||{}).offsetHeight||60)-8; window.scrollTo({top,behavior:"smooth"}); }
   M.classList.remove("flash"); void M.offsetWidth; M.classList.add("flash");
 }
@@ -4587,6 +4587,8 @@ function renderPanels(){
   else left=`<div class="pdest">${art(d)}<div class="pdest-t"><h3>${esc_(d.city)}</h3><span>${esc_(d.country)}</span></div></div>`;
   const evs=EVT[evKey(d)], evHTML=Array.isArray(evs)&&evs.length?`<div class="spEv"><div class="spHead"><b>🎫 What's on in ${esc_(d.city)}</b></div>${evRows(evs,3)}${evs.length>3?`<button class="linkbtn" style="align-self:flex-start" onclick="openEvents('${d.code}')">See all ${evs.length} events</button>`:""}</div>`:"";
   I.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} trip details">${evHTML}${left}</div>`;
+  /* desktop right panel: things to do in the city (hotels are in the booking steps); phone keeps the hotel section */
+  if(matchMedia("(min-width:960px)").matches){ I.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>openSight(d,+b.dataset.sg)); renderActPanel(d,M); return }
   /* right: where you sleep */
   const photos=ok?(det.hotel.photos||[]).slice(0,8):[];
   if(!photos.length){const one=(ok&&det.hotel.image)||h.img; if(one) photos.push(one);}
@@ -4611,6 +4613,21 @@ function renderPanels(){
   M.querySelectorAll(".pother").forEach(b=>b.onclick=()=>{trk("hotel_switch",{c:d.city});S.choice[d.code]=+b.dataset.j;S.pin=d.code;renderDeck();renderSaved();});
 }
 
+
+/* desktop home, right panel: top activities of the card's city */
+function renderActPanel(d,M){
+  const it=xpIt(), ad=planAdults(), j=vxNow(d);
+  const head=`<div class="spHead"><b>🎟️ ${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</b><small>${it?"Tocca per i dettagli · + per aggiungere al weekend":"Tap for details · + to add to your weekend"}</small></div>`;
+  if(j===undefined){ vxGet(d).then(()=>{ if(PANEL.code===d.code) panelsSoon() }); M.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} activities">${head}<div class="evCard"><div class="pskel" style="height:60px"></div><div class="pskel" style="height:60px"></div><div class="pskel" style="height:60px"></div></div></div>`; return }
+  if(!vxOk(j)){ M.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} activities">${head}<p class="pnote">${it?"Nessuna attività per ora.":"No activities yet."}</p></div>`; return }
+  const L=actList(d).filter(x=>x&&x.u).slice(0,8); L.forEach(x=>{ ACTREG[x.u]={code:d.code,x} });
+  M.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} activities">${head}<div class="evCard acAll">${L.map((x,i)=>{const id="a:"+(x.id||x.u), on=planOf(d.code).some(y=>y.id===id); return `<div class="xpIt xpOpen${on?" on":""}" data-ai="${i}"><span class="evImg"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><div class="xpMid"><a href="${esc_(x.u)}" target="_blank" rel="noopener sponsored"><b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)}`:""}${x.p?`${x.r?" · ":""}${it?"da":"from"} ${eur(x.p)}${ad>1?` · ${eur(x.p*ad)} ${it?"per":"for"} ${ad}`:""}`:""}</small></a></div><button class="xpAdd">${on?(it?"✓ Aggiunta":"✓ Added"):(it?"+ Aggiungi":"+ Add")}</button></div>`}).join("")}</div></div>`;
+  M.querySelectorAll(".xpIt").forEach(r=>{ const x=L[+r.dataset.ai];
+    r.querySelector(".xpAdd").onclick=e=>{ e.stopPropagation(); planToggle(d.code,{k:"act",id:"a:"+(x.id||x.u),t:x.t,p:x.p||0,u:x.u,img:x.img}); renderActPanel(d,M); try{trk("plan_tap",{c:d.city,src:"home_panel"})}catch(_){} };
+    r.addEventListener("click",e=>{ if(e.target.closest("button,a")) return; try{trk("act_open",{c:d.city,src:"home_panel"})}catch(_){} actDetail(d.code,x,"home_panel",L.map(q=>({code:d.code,x:q}))); }); });
+  try{trk("home_acts_shown",{c:d.city})}catch(_){}
+}
+matchMedia("(min-width:960px)").addEventListener("change",()=>{ try{PANEL.code="";renderPanels()}catch(e){} });
 /* logo → home */
 function goHome(){
   try{bookCtl.n++}catch(e){}
