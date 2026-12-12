@@ -831,7 +831,9 @@ header.top .brand,#setupBrand{cursor:pointer}
 .xgoB svg{flex:none;width:18px;height:18px;animation:xgoB 1.6s ease-in-out infinite}
 @keyframes xgoB{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 @media (max-width:959px){.xgoB{display:flex}}
-.actTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.actTiles{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}.actTiles::-webkit-scrollbar{display:none}
+.actTiles .atl{flex:0 0 34%;max-width:150px;scroll-snap-align:start}
+.atlM{flex:0 0 30%;max-width:120px;aspect-ratio:1/1;align-self:flex-start;border:1.5px solid var(--primary);border-radius:14px;background:var(--c-soft,transparent);color:var(--primary);font:inherit;font-weight:800;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:6px;cursor:pointer;scroll-snap-align:start}.atlM i{font-style:normal;font-size:22px;line-height:1}
 .atl{border:0;padding:0;background:none;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0}
 .atl .acImg{width:100%;height:auto;aspect-ratio:1/1}
 .atl b{font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -4666,8 +4668,8 @@ function renderActPanel(d,M){
   const head=`<div class="spHead"><b>🎟️ ${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</b><small>${it?"Tocca per i dettagli · + per aggiungere al weekend":"Tap for details · + to add to your weekend"}</small></div>`;
   if(j===undefined){ vxGet(d).then(()=>{ if(PANEL.code===d.code) panelsSoon() }); M.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} activities">${head}<div class="evCard"><div class="pskel" style="height:60px"></div><div class="pskel" style="height:60px"></div><div class="pskel" style="height:60px"></div></div></div>`; return }
   if(!vxOk(j)){ M.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} activities">${head}<p class="pnote">${it?"Nessuna attività per ora.":"No activities yet."}</p></div>`; return }
-  const L=actList(d).filter(x=>x&&x.u).slice(0,3); L.forEach(x=>{ ACTREG[x.u]={code:d.code,x} });
-  M.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} activities"><div class="spHead"><b>🎟️ ${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</b></div><div class="actTiles">${L.map((x,i)=>`<button type="button" class="atl" data-ati="${i}"><span class="acImg"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)}`:""}${x.p?`${x.r?" · ":""}${it?"da":"from"} ${eur(x.p)}`:""}</small></button>`).join("")}</div><button type="button" class="linkbtn" style="align-self:flex-start" id="atlAll">${it?"Vedi tutte le attività":"See all activities"} ›</button></div>`;
+  const L=actList(d).filter(x=>x&&x.u).slice(0,10); L.forEach(x=>{ ACTREG[x.u]={code:d.code,x} });
+  M.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} activities"><div class="spHead"><b>🎟️ ${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</b></div><div class="actTiles">${L.map((x,i)=>`<button type="button" class="atl" data-ati="${i}"><span class="acImg"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)}`:""}${x.p?`${x.r?" · ":""}${it?"da":"from"} ${eur(x.p)}`:""}</small></button>`).join("")}<button type="button" class="atlM" id="atlAll"><span>${it?"Vedi tutte le attività":"See all activities"}</span><i>›</i></button></div></div>`;
   const open=src=>{ try{trk("act_open",{c:d.city,src})}catch(_){} openXC(d.code) };
   const LL=actList(d).filter(x=>x&&x.u).slice(0,20); LL.forEach(x=>{ ACTREG[x.u]={code:d.code,x} });
   M.querySelectorAll(".atl").forEach(b=>b.onclick=()=>{ try{trk("act_open",{c:d.city,src:"home_tile"})}catch(_){} openXC(d.code) });
