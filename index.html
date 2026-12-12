@@ -845,6 +845,8 @@ header.top .brand,#setupBrand{cursor:pointer}
 .hcP{flex:0 0 66%;max-width:260px;scroll-snap-align:center;border:0;padding:0;border-radius:16px;overflow:hidden;background:var(--surface);aspect-ratio:4/3;box-shadow:0 14px 32px rgba(0,0,0,.3);cursor:zoom-in}
 .hcP img{width:100%;height:100%;object-fit:cover;display:block}
 .hcP.ph{display:grid;place-items:center;font-size:40px}
+.hcPrice{margin:6px 0 4px;padding:0 16px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}.hcPrice b{font-size:26px;font-weight:800}.hcPrice span{font-size:13px;opacity:.9}.hcPrice small{display:block;font-size:11.5px;opacity:.75;margin-top:1px}
+.xcC.hcO .xcB small b{font-size:inherit;color:var(--primary)}
 .xcC.hcO{cursor:pointer;text-align:left;border:0;font:inherit;padding:0}
 .xcC.hcO.on{outline:3px solid var(--primary)}
 .xcC.hcO .xcImg{aspect-ratio:4/3}
@@ -4696,22 +4698,29 @@ function openHC(code){
   try{trk("hotel_section",{c:d.city})}catch(e){}
   let o=$("hcOv"); if(!o){o=document.createElement("div");o.id="hcOv";o.className="xcOv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.addEventListener("click",e=>{if(e.target===o||e.target.classList.contains("xcIn"))o.hidden=true});document.body.appendChild(o);}
   o.dataset.code=code; o.hidden=false; loadDetail(d,h); renderHC(d);
+  (d.hotels||[]).slice().sort((a,b)=>a.price-b.price).filter(x=>x.hid&&!x.img&&x.hid!==h.hid).slice(0,5).forEach((x,i)=>setTimeout(()=>{ const q=$("hcOv"); if(q&&!q.hidden&&q.dataset.code===code) loadDetail(d,x) },450*(i+1)));
 }
 function renderHC(d){
   const o=$("hcOv"); if(!o||o.hidden) return; const h=hotelFor(d); if(!h) return;
   const det=DET[detKey(d,h)], ok=det&&det!=="busy", wait=det==="busy"||det===undefined;
   let photos=ok?(det.hotel.photos||[]).slice(0,10):[]; if(!photos.length){const one=(ok&&det.hotel.image)||h.img; if(one) photos.push(one)}
   const others=(d.hotels||[]).slice().sort((a,b)=>a.price-b.price);
+  const ad=S.trip.adults||1, ppT=L3("per person","a persona","por persona"), totT=L3("total","totale","total");
+  const th=x=>{ if(x.img) return x.img; const dd=DET[detKey(d,x)]; return (dd&&dd!=="busy"&&dd.hotel)?(dd.hotel.image||(dd.hotel.photos||[])[0]||""):"" };
+  const keepP=o.querySelector("#hcPh"), keepO=o.querySelector("#hcOt"), kp=(keepP&&o.dataset.hid===String(h.hid))?keepP.scrollLeft:0, ko=keepO?keepO.scrollLeft:0;
   const pics=photos.length?photos.map((u,k)=>`<button type="button" class="hcP" data-hp="${k}" aria-label="${esc_(h.name)}"><img src="${esc_(u)}" alt="" ${k?'loading="lazy" ':""}referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>`).join(""):wait?'<div class="xcC pskel" style="height:190px"></div><div class="xcC pskel" style="height:190px"></div>':'<div class="hcP ph">🏨</div>';
   o.innerHTML=`<div class="xcIn"><div class="xcTop"><h3>${esc_(h.name)}</h3><button class="xcX" aria-label="Close">✕</button></div>
     <div class="hcMeta"><span>${starStr(h.stars)}</span>${h.rating?`<span class="rt">${(h.rating/10).toFixed(1)} ${ratingWord(h.rating)}</span>`:""}${h.km!=null?`<span>${h.km} km from centre</span>`:""}<span class="badge ${h.flex?"mint":"rose"}">${h.flex?"Free cancellation":"Non-refundable"}</span>${(h.fac||[]).filter(f=>/Pool|Spa|Beach|Seafront|Gym|Fitness/i.test(f)).slice(0,3).map(f=>`<span class="badge">${esc_(f)}</span>`).join("")}</div>
+    <div class="hcPrice"><b>${eur(h.price/ad)}</b> <span>${ppT}${ad>1?` · ${eur(h.price)} ${totT}`:""}</span><small>${L3("Return flights + hotel","Voli A/R + hotel","Vuelos + hotel")}${h.live?"":" · "+L3("indicative price","prezzo indicativo","precio indicativo")}</small></div>
     ${ok&&det.hotel.address?`<p class="hcSub">📍 ${esc_(det.hotel.address)}</p>`:""}
     <div class="xcWrap"><button type="button" class="xcNv l" aria-label="Previous">‹</button><button type="button" class="xcNv r" aria-label="Next">›</button><div class="xcRow" id="hcPh">${pics}</div></div>
-    ${others.length>1?`<p class="hcSub">Other hotels in ${esc_(d.city)} · tap to switch</p><div class="xcWrap"><button type="button" class="xcNv l" aria-label="Previous">‹</button><button type="button" class="xcNv r" aria-label="Next">›</button><div class="xcRow" id="hcOt">${others.map(x=>`<button type="button" class="xcC hcO${x.hid===h.hid?" on":""}" data-j="${x.j}"><span class="xcImg">🏨${x.img?`<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${x.hid===h.hid?`<span class="svDate">✓ Selected</span>`:""}</span><span class="xcB"><b translate="no">${esc_(x.name)}</b><small>${starStr(x.stars)}${x.km!=null?` · ${x.km} km`:""}</small><small>${x.hid===h.hid?"":(x.price>=h.price?"+":"−")+eur(Math.abs(x.price-h.price))}</small></span></button>`).join("")}</div></div>`:""}
+    ${others.length>1?`<p class="hcSub">Other hotels in ${esc_(d.city)} · tap to switch</p><div class="xcWrap"><button type="button" class="xcNv l" aria-label="Previous">‹</button><button type="button" class="xcNv r" aria-label="Next">›</button><div class="xcRow" id="hcOt">${others.map(x=>`<button type="button" class="xcC hcO${x.hid===h.hid?" on":""}" data-j="${x.j}"><span class="xcImg">🏨${th(x)?`<img src="${esc_(th(x))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${x.hid===h.hid?`<span class="svDate">✓ Selected</span>`:""}</span><span class="xcB"><b translate="no">${esc_(x.name)}</b><small>${starStr(x.stars)}${x.km!=null?` · ${x.km} km`:""}</small><small><b>${eur(x.price/ad)}</b> ${ppT}${x.hid===h.hid?"":" · "+(x.price>=h.price?"+":"−")+eur(Math.abs(x.price-h.price)/ad)}</small></span></button>`).join("")}</div></div>`:""}
     <button class="xcGo" type="button" data-hcgo>${xpIt()?"Prenota":"Book"} ›</button></div>`;
   o.querySelector(".xcX").onclick=()=>{o.hidden=true};
   o.querySelectorAll(".xcWrap").forEach(w=>{const row=w.querySelector(".xcRow"); w.querySelectorAll(".xcNv").forEach(b=>b.onclick=e=>{e.stopPropagation(); row.scrollBy({left:(b.classList.contains("l")?-1:1)*row.clientWidth*0.7,behavior:"smooth"})})});
   xcFit(o);
+  o.dataset.hid=String(h.hid);
+  {const np=o.querySelector("#hcPh"), no=o.querySelector("#hcOt"); if(np&&kp) np.scrollLeft=kp; if(no&&ko) no.scrollLeft=ko}
   const gal=photos.map(u=>({img:u,name:h.name}));
   o.querySelectorAll("[data-hp]").forEach(b=>b.onclick=()=>openGal(gal,+b.dataset.hp,d.city));
   o.querySelectorAll(".hcO").forEach(b=>b.onclick=()=>{ if(!b.classList.contains("on")){ try{trk("hotel_switch",{c:d.city})}catch(e){} S.choice[d.code]=+b.dataset.j; S.pin=d.code; renderDeck(); renderSaved(); const nh=hotelFor(d); if(nh) loadDetail(d,nh); } renderHC(d); const r=$("hcOt"); if(r){ const on=r.querySelector(".on"); if(on) on.scrollIntoView({inline:"center",block:"nearest"}) } });
