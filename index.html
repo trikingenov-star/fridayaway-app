@@ -4648,7 +4648,8 @@ function renderActPanel(d,M){
   const L=actList(d).filter(x=>x&&x.u).slice(0,3); L.forEach(x=>{ ACTREG[x.u]={code:d.code,x} });
   M.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} activities"><div class="spHead"><b>🎟️ ${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</b></div><div class="actTiles">${L.map((x,i)=>`<button type="button" class="atl" data-ati="${i}"><span class="acImg"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)}`:""}${x.p?`${x.r?" · ":""}${it?"da":"from"} ${eur(x.p)}`:""}</small></button>`).join("")}</div><button type="button" class="linkbtn" style="align-self:flex-start" id="atlAll">${it?"Vedi tutte le attività":"See all activities"} ›</button></div>`;
   const open=src=>{ try{trk("act_open",{c:d.city,src})}catch(_){} openXP(d.code,"act") };
-  M.querySelectorAll(".atl").forEach(b=>b.onclick=()=>open("home_tile"));
+  const LL=actList(d).filter(x=>x&&x.u).slice(0,20); LL.forEach(x=>{ ACTREG[x.u]={code:d.code,x} });
+  M.querySelectorAll(".atl").forEach(b=>b.onclick=()=>{ const x=L[+b.dataset.ati]; try{trk("act_open",{c:d.city,src:"home_tile"})}catch(_){} actDetail(d.code,x,"home_tile",LL.map(q=>({code:d.code,x:q}))) });
   const all=M.querySelector("#atlAll"); if(all) all.onclick=()=>open("home_all");
   try{trk("home_acts_shown",{c:d.city})}catch(_){}
 }
