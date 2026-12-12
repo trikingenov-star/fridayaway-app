@@ -776,8 +776,9 @@ header.top .brand,#setupBrand{cursor:pointer}
 .sbNav.l{left:10px}.sbNav.r{right:10px}
 
 /* simple card: only price, flights and hotel (no facts block, step-up, deal %, notes) */
-article.card .cardFacts .cf4,article.card .cardFacts .cdRow,article.card .upg,article.card .xpSum,article.card .dealTag,article.card .dealNote,article.card .pver,article.card .exactNote,article.card .warnline{display:none!important}
+article.card .cardFacts .cf4 div+div,article.card .cardFacts .cdRow,article.card .upg,article.card .xpSum,article.card .dealTag,article.card .dealNote,article.card .pver,article.card .exactNote,article.card .warnline{display:none!important}
 
+.hotelCi{font-size:13px;color:var(--muted);margin:6px 0 0}.hcSub.hotelCi{color:#fff}
 /* ===== max flight time ===== */
 .flyrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
 .flyrow>span{font-size:13px;font-weight:700;color:var(--muted);flex-basis:100%}
@@ -4087,9 +4088,10 @@ function wzGalWire(){
   g.addEventListener("pointerdown",e=>{if(!e.target.closest("[data-mv]")) sx=e.clientX});
   g.addEventListener("pointerup",e=>{if(sx==null) return; const dx=e.clientX-sx; sx=null; if(Math.abs(dx)>40){mv(dx<0?1:-1); e.preventDefault();}});
 }
+function ciLine(d,h,cls){ const det=DET[detKey(d,h)]; if(!det||det==="busy"||!det.hotel||!(det.hotel.checkIn||det.hotel.checkOut)) return ""; return `<p class="${cls||"hotelCi"}">🕑 Check-in ${esc_(det.hotel.checkIn||"—")} · Check-out ${esc_(det.hotel.checkOut||"—")}</p>`; }
 function wzHotelHead(){
   const d=WZ.d, h=hotelFor(d), hd=$("wzHd"); if(!hd) return;
-  hd.innerHTML=`<h3>${esc_(h.name)}</h3><span class="muted">${starStr(h.stars)}${h.rating?` · ${(h.rating/10).toFixed(1)} ${ratingWord(h.rating)}`:""} · ${h.km} km from centre · ${h.flex?"Free cancellation":"Non-refundable"}</span>${wzInfoHTML(d,h)}`;
+  hd.innerHTML=`<h3>${esc_(h.name)}</h3><span class="muted">${starStr(h.stars)}${h.rating?` · ${(h.rating/10).toFixed(1)} ${ratingWord(h.rating)}`:""} · ${h.km} km from centre · ${h.flex?"Free cancellation":"Non-refundable"}</span>${wzInfoHTML(d,h)}${ciLine(d,h)}`;
 }
 function wzInfoHTML(d,h){ const det=DET[detKey(d,h)]; if(!det||det==="busy"||!det.rooms) return ""; const lp=livePick(det.rooms); if(!lp) return "";
   const fl=/Free/i.test(lp.cancellation||""), M={ROOM_ONLY:L3("Room only","Solo pernottamento","Solo alojamiento"),BED_BREAKFAST:L3("Breakfast included","Colazione inclusa","Desayuno incluido"),HALF_BOARD:L3("Half board","Mezza pensione","Media pensión"),FULL_BOARD:L3("Full board","Pensione completa","Pensión completa"),ALL_INCLUSIVE:L3("All inclusive","All inclusive","Todo incluido")};
@@ -4718,6 +4720,7 @@ function renderHC(d){
     <div class="hcMeta"><span>${starStr(h.stars)}</span>${h.rating?`<span class="rt">${(h.rating/10).toFixed(1)} ${ratingWord(h.rating)}</span>`:""}${h.km!=null?`<span>${h.km} km from centre</span>`:""}<span class="badge ${h.flex?"mint":"rose"}">${h.flex?"Free cancellation":"Non-refundable"}</span>${(h.fac||[]).filter(f=>/Pool|Spa|Beach|Seafront|Gym|Fitness/i.test(f)).slice(0,3).map(f=>`<span class="badge">${esc_(f)}</span>`).join("")}</div>
     <div class="hcPrice"><b>${eur(h.price/ad)}</b> <span>${ppT}${ad>1?` · ${eur(h.price)} ${totT}`:""}</span><small>${L3("Return flights + hotel","Voli A/R + hotel","Vuelos + hotel")}${h.live?"":" · "+L3("indicative price","prezzo indicativo","precio indicativo")}</small></div>
     ${ok&&det.hotel.address?`<p class="hcSub">📍 ${esc_(det.hotel.address)}</p>`:""}
+    ${ciLine(d,h,"hcSub hotelCi")}
     <div class="xcWrap"><button type="button" class="xcNv l" aria-label="Previous">‹</button><button type="button" class="xcNv r" aria-label="Next">›</button><div class="xcRow" id="hcPh">${pics}</div></div>
     ${others.length>1?`<p class="hcSub">Other hotels in ${esc_(d.city)} · tap to switch</p><div class="xcWrap"><button type="button" class="xcNv l" aria-label="Previous">‹</button><button type="button" class="xcNv r" aria-label="Next">›</button><div class="xcRow" id="hcOt">${others.map(x=>`<button type="button" class="xcC hcO${x.hid===h.hid?" on":""}" data-j="${x.j}"><span class="xcImg">🏨${th(x)?`<img src="${esc_(th(x))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${x.hid===h.hid?`<span class="svDate">✓ Selected</span>`:""}</span><span class="xcB"><b translate="no">${esc_(x.name)}</b><small>${starStr(x.stars)}${x.km!=null?` · ${x.km} km`:""}</small><small><b>${eur(x.price/ad)}</b> ${ppT}${x.hid===h.hid?"":" · "+(x.price>=h.price?"+":"−")+eur(Math.abs(x.price-h.price)/ad)}</small></span></button>`).join("")}</div></div>`:""}
     <button class="xcGo" type="button" data-hcgo>${xpIt()?"Prenota":"Book"} ›</button></div>`;
