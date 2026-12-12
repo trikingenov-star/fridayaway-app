@@ -93,10 +93,13 @@ function mapFor(d){const h=d.stops[0];const a=new THREE.Vector3(wx(ORIGIN.ll[1])
  pinO=pin(0x8577FF,.9);pinO.position.copy(a);mapScene.add(pinO);pinD=pin(0xFF5A7A,1.1);pinD.position.copy(b);mapScene.add(pinD);d.a=a;d.b=b}
 // ---------- OpenStreetMap → 3D city
 const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+async function ovp(q){let err;for(let round=0;round<2;round++)for(const u of OVP){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),40000);const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),signal:ctl.signal});clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j.elements))throw new Error(j.remark||'empty answer');return j.elements}catch(e){err=e}}throw err}
 async function fetchOSM(d){
- const pts=d.stops.flatMap(s=>[s.lat.toFixed(5),s.lon.toFixed(5)]).join(',');const A=r=>`(around:${r},${pts})`;
- const q=`[out:json][timeout:45];(way["building"]${A(230)};way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|service|footway|path|steps|cycleway)$"]${A(300)};way["natural"="water"]${A(400)};way["leisure"~"^(park|garden)$"]${A(250)};way["natural"="coastline"]${A(1800)};);out geom;`;
- let err;for(const u of OVP){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){err=e}}throw err}
+ const pts=d.stops.flatMap(s=>[s.lat.toFixed(5),s.lon.toFixed(5)]).join(',');const A=r=>`(around:${r},${pts})`;const H='[out:json][timeout:40];';
+ const parts=[`${H}way["building"]${A(200)};out geom;`,
+  `${H}way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|service|footway|path|cycleway)$"]${A(250)};out geom;`,
+  `${H}(way["natural"="water"]${A(300)};way["leisure"~"^(park|garden)$"]${A(200)};way["natural"="coastline"]${A(900)};);out geom;`];
+ const res=await Promise.all(parts.map(ovp));return {elements:res.flat()}}
 const HW={motorway:11,trunk:10,primary:9,secondary:8,tertiary:7,unclassified:6,residential:6,living_street:5,service:4,pedestrian:5,footway:2,path:1.8,steps:2,cycleway:2};
 let FTEX;function facade(){if(FTEX)return FTEX;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,128,128);
  for(let fy=0;fy<2;fy++)for(let fx=0;fx<2;fx++){const x=10+fx*60,y=10+fy*60;g.fillStyle='#e9e4da';g.fillRect(x-3,y+40,40,5);g.fillStyle='#5f7fa8';g.fillRect(x,y,34,40);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(x,y,34,12);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+16,y,2,40)}
