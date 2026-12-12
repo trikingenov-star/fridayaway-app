@@ -835,7 +835,17 @@ header.top .brand,#setupBrand{cursor:pointer}
 .atl b{font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .atl small{font-size:11px;color:var(--muted)}
 /* phone: the hotel name on the card is plain text (the hotel is chosen in the booking steps) */
-@media (max-width:959px){.hotelGo{pointer-events:none;cursor:default}.hotelGo .hgo{display:none}}
+#sightBox{z-index:90}
+.hcMeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 16px;color:#fff;font-size:13px}
+.hcMeta .rt{background:rgba(255,255,255,.92);color:#111;border-radius:10px;padding:3px 8px;font-weight:800}
+.hcMeta .badge{background:rgba(255,255,255,.92);color:#111}
+.hcSub{padding:0 16px;margin:0;color:#fff;font-size:13px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.hcP{flex:0 0 66%;max-width:260px;scroll-snap-align:center;border:0;padding:0;border-radius:16px;overflow:hidden;background:var(--surface);aspect-ratio:4/3;box-shadow:0 14px 32px rgba(0,0,0,.3);cursor:zoom-in}
+.hcP img{width:100%;height:100%;object-fit:cover;display:block}
+.hcP.ph{display:grid;place-items:center;font-size:40px}
+.xcC.hcO{cursor:pointer;text-align:left;border:0;font:inherit;padding:0}
+.xcC.hcO.on{outline:3px solid var(--primary)}
+.xcC.hcO .xcImg{aspect-ratio:4/3}
 /* ===== desktop layout v2: trip details on the card, sights collage left, hotel collage right ===== */
 .cfD{display:none}
 .cfM{display:flex;flex-direction:column;gap:6px;min-height:0}
@@ -3963,7 +3973,8 @@ function openPriceSheet(code){
 }
 let PDOPEN=null;
 function goHotel(){
-  const M=$("dMedia"); if(!M||M.hidden||!matchMedia("(min-width:960px)").matches) return;
+  if(!matchMedia("(min-width:960px)").matches){ if(deck[0]) openHC(deck[0].d.code); return }
+  const M=$("dMedia"); if(!M||M.hidden) return;
   try{trk("hotel_section",{c:deck[0]?cityOf(deck[0].d.code):""})}catch(e){}
   if(matchMedia("(min-width:960px)").matches){ M.scrollTo({top:0,behavior:"smooth"}); }
   else{ const top=M.getBoundingClientRect().top+scrollY-((document.querySelector(".top")||{}).offsetHeight||60)-8; window.scrollTo({top,behavior:"smooth"}); }
@@ -4523,6 +4534,7 @@ async function loadDetail(d,h){
   }catch(e){DET[k]=null}
   refreshCardFacts(d.code);
   if(PANEL.code===d.code) renderPanels();
+  try{const o=$("hcOv"); if(o&&!o.hidden&&o.dataset.code===d.code) renderHC(d)}catch(e){}
 }
 
 
@@ -4673,6 +4685,33 @@ function bindActCar(I,d,L){
     r.querySelector(".xpAdd").onclick=e=>{ e.stopPropagation(); planToggle(d.code,{k:"act",id:"a:"+(x.id||x.u),t:x.t,p:x.p||0,u:x.u,img:x.img}); panelsSoon(); try{trk("plan_tap",{c:d.city,src:"home_car"})}catch(_){} };
     r.addEventListener("click",e=>{ if(e.target.closest("button")) return; try{trk("act_open",{c:d.city,src:"home_car"})}catch(_){} actDetail(d.code,x,"home_car",L.map(q=>({code:d.code,x:q}))); }); });
   if(L.length) try{trk("home_acts_shown",{c:d.city})}catch(_){}
+}
+
+/* phone: tap the hotel name on the card -> blurred overlay with this hotel's photos and the other hotels to switch to (same look as the activities carousel) */
+function openHC(code){
+  const d=DATA.find(x=>x.code===code); if(!d) return; const h=hotelFor(d); if(!h) return;
+  try{trk("hotel_section",{c:d.city})}catch(e){}
+  let o=$("hcOv"); if(!o){o=document.createElement("div");o.id="hcOv";o.className="xcOv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.addEventListener("click",e=>{if(e.target===o||e.target.classList.contains("xcIn"))o.hidden=true});document.body.appendChild(o);}
+  o.dataset.code=code; o.hidden=false; loadDetail(d,h); renderHC(d);
+}
+function renderHC(d){
+  const o=$("hcOv"); if(!o||o.hidden) return; const h=hotelFor(d); if(!h) return;
+  const det=DET[detKey(d,h)], ok=det&&det!=="busy", wait=det==="busy"||det===undefined;
+  let photos=ok?(det.hotel.photos||[]).slice(0,10):[]; if(!photos.length){const one=(ok&&det.hotel.image)||h.img; if(one) photos.push(one)}
+  const others=(d.hotels||[]).slice().sort((a,b)=>a.price-b.price);
+  const pics=photos.length?photos.map((u,k)=>`<button type="button" class="hcP" data-hp="${k}" aria-label="${esc_(h.name)}"><img src="${esc_(u)}" alt="" ${k?'loading="lazy" ':""}referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>`).join(""):wait?'<div class="xcC pskel" style="height:190px"></div><div class="xcC pskel" style="height:190px"></div>':'<div class="hcP ph">🏨</div>';
+  o.innerHTML=`<div class="xcIn"><div class="xcTop"><h3>${esc_(h.name)}</h3><button class="xcX" aria-label="Close">✕</button></div>
+    <div class="hcMeta"><span>${starStr(h.stars)}</span>${h.rating?`<span class="rt">${(h.rating/10).toFixed(1)} ${ratingWord(h.rating)}</span>`:""}${h.km!=null?`<span>${h.km} km from centre</span>`:""}<span class="badge ${h.flex?"mint":"rose"}">${h.flex?"Free cancellation":"Non-refundable"}</span>${(h.fac||[]).filter(f=>/Pool|Spa|Beach|Seafront|Gym|Fitness/i.test(f)).slice(0,3).map(f=>`<span class="badge">${esc_(f)}</span>`).join("")}</div>
+    ${ok&&det.hotel.address?`<p class="hcSub">📍 ${esc_(det.hotel.address)}</p>`:""}
+    <div class="xcWrap"><button type="button" class="xcNv l" aria-label="Previous">‹</button><button type="button" class="xcNv r" aria-label="Next">›</button><div class="xcRow" id="hcPh">${pics}</div></div>
+    ${others.length>1?`<p class="hcSub">Other hotels in ${esc_(d.city)} · tap to switch</p><div class="xcWrap"><button type="button" class="xcNv l" aria-label="Previous">‹</button><button type="button" class="xcNv r" aria-label="Next">›</button><div class="xcRow" id="hcOt">${others.map(x=>`<button type="button" class="xcC hcO${x.hid===h.hid?" on":""}" data-j="${x.j}"><span class="xcImg">🏨${x.img?`<img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${x.hid===h.hid?`<span class="svDate">✓ Selected</span>`:""}</span><span class="xcB"><b translate="no">${esc_(x.name)}</b><small>${starStr(x.stars)}${x.km!=null?` · ${x.km} km`:""}</small><small>${x.hid===h.hid?"":(x.price>=h.price?"+":"−")+eur(Math.abs(x.price-h.price))}</small></span></button>`).join("")}</div></div>`:""}
+    <button class="xcGo" type="button" data-hcgo>${xpIt()?"Prenota":"Book"} ›</button></div>`;
+  o.querySelector(".xcX").onclick=()=>{o.hidden=true};
+  o.querySelectorAll(".xcWrap").forEach(w=>{const row=w.querySelector(".xcRow"); w.querySelectorAll(".xcNv").forEach(b=>b.onclick=e=>{e.stopPropagation(); row.scrollBy({left:(b.classList.contains("l")?-1:1)*row.clientWidth*0.7,behavior:"smooth"})})});
+  const gal=photos.map(u=>({img:u,name:h.name}));
+  o.querySelectorAll("[data-hp]").forEach(b=>b.onclick=()=>openGal(gal,+b.dataset.hp,d.city));
+  o.querySelectorAll(".hcO").forEach(b=>b.onclick=()=>{ if(!b.classList.contains("on")){ try{trk("hotel_switch",{c:d.city})}catch(e){} S.choice[d.code]=+b.dataset.j; S.pin=d.code; renderDeck(); renderSaved(); const nh=hotelFor(d); if(nh) loadDetail(d,nh); } renderHC(d); const r=$("hcOt"); if(r){ const on=r.querySelector(".on"); if(on) on.scrollIntoView({inline:"center",block:"nearest"}) } });
+  const go=o.querySelector("[data-hcgo]"); if(go) go.onclick=()=>{o.hidden=true; try{openSheet(d.code)}catch(e){}};
 }
 /* logo → home */
 function goHome(){
