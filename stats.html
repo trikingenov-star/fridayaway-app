@@ -130,6 +130,12 @@ function timeDayCard(j){const days=Object.entries(j.byDay||{}).sort((a,b)=>b[0].
    <div class="td"><div><h3>Time per session</h3>${bars(j.time.buckets)}</div>
    <div><h3>Sessions per day <span class="muted">sessions · avg time</span></h3>${days.length?days.map(([d,n])=>`<div class="bar click" data-day="${d}"><span class="l">${fmtD(d)}</span><i style="width:${Math.max(n/mx*100,2)}%"></i><span class="v">${n} · ${dt[d]?dur(dt[d]):"–"}</span></div>`).join(""):'<p class="empty">No data yet</p>'}</div></div>
    <p class="empty" style="font-size:12px;margin:8px 0 0">Active time on screen, measured precisely in ${j.time.measured} of ${j.sessions} sessions; older ones are estimated. Max 30 min per session; your own devices are excluded.</p></div>`}
+function exclCard(j){const L=j.excludedList||[]; if(!L.length) return "";
+  return `<div class="card"><h2>Excluded devices · restore one if it was a mistake</h2><p class="empty" style="font-size:12.5px;margin:0 0 6px">Most recently seen first. Restoring brings its past and future visits back into every number.</p>
+   <table><tr><th>Id</th><th>Device</th><th class="n">Sessions</th><th>Last seen</th><th></th></tr>
+   ${L.map(u=>`<tr><td>${esc(String(u.uid).slice(0,6))}</td><td>${u.dev?esc(u.dev)+" · "+esc(u.os)+" · "+esc(u.country||"?"):"–"}</td><td class="n">${u.sessions||0}</td><td>${u.last?fmtD(u.last.slice(0,10)):"–"}</td><td><button type="button" class="xr" data-u="${esc(u.uid)}">Restore</button></td></tr>`).join("")}</table></div>`}
+document.addEventListener("click",async e=>{const x=e.target.closest&&e.target.closest("button.xr"); if(!x) return; x.disabled=true; x.textContent="…";
+  try{const r=await fetch("/api/stats?key="+encodeURIComponent(key)+"&exclude="+encodeURIComponent(x.dataset.u)+"&undo=1",{cache:"no-store"}); if(!r.ok) throw 0; load()}catch(err){x.textContent="Error";x.disabled=false}});
 function usersCard(j){const U=j.topUsers||[];if(!U.length)return "";
   return `<div class="card"><h2>Heaviest users · is one of them you?</h2><p class="empty" style="font-size:12.5px;margin:0 0 6px">Anonymous browser ids, sorted by total time. If one looks like your own phone or computer, exclude it: its past and future visits disappear from every number. ${j.excludedDevices||0} device(s) already excluded.</p>
    <table><tr><th>Id</th><th>Device</th><th class="n">Sessions</th><th class="n">Total time</th><th>Last seen</th><th></th></tr>
@@ -210,6 +216,7 @@ function render({ok,j},pj,per,prev){
     ${actsCard(j)}
   </div>
   ${usersCard(j)}
+  ${exclCard(j)}
   <div class="card"><h2>All events</h2>${bars(j.byType)}</div>`;
 }
 load();
