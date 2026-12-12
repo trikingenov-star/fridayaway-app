@@ -25,7 +25,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #intro select{margin:12px 0;padding:10px 14px;border-radius:12px;border:2px solid #c9c2f5;font-size:16px;background:#fff;color:#1a1450}
 .tag{font-size:12px;opacity:.65;margin-top:14px}
 #fade{position:fixed;inset:0;background:#F6F4FF;opacity:0;pointer-events:none;z-index:8;transition:opacity .9s}
-#cap{position:fixed;left:0;right:0;bottom:70px;text-align:center;z-index:6;font-weight:800;font-size:26px;color:#1a1450;text-shadow:0 2px 12px #fff;pointer-events:none}
+#cap{position:fixed;left:0;right:0;bottom:70px;text-align:center;z-index:12;font-weight:800;font-size:26px;color:#1a1450;text-shadow:0 2px 12px #fff;pointer-events:none}
 #skip{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:9;background:#ffffffcc;color:#1a1450;border:0;border-radius:99px;padding:6px 12px;font-weight:700;display:none}
 </style></head><body>
 <canvas id="gl"></canvas>
@@ -100,7 +100,7 @@ async function fetchOSM(d){
  const parts=[`${H}way["building"]${A(200)};out geom;`,
   `${H}way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|service|footway|path|cycleway)$"]${A(250)};out geom;`,
   `${H}(way["natural"="water"]${A(300)};way["leisure"~"^(park|garden)$"]${A(200)};way["natural"="coastline"]${A(900)};);out geom;`];
- const k='osm:'+d.city;try{const c=sessionStorage.getItem(k);if(c)return JSON.parse(c)}catch(e){}const out=[];for(const p of parts)out.push(...await ovp(p));const j={elements:out};try{sessionStorage.setItem(k,JSON.stringify(j))}catch(e){}return j}
+ const k='osm:'+d.city;try{const c=sessionStorage.getItem(k);if(c)return JSON.parse(c)}catch(e){}const out=[];let pi=0;for(const p of parts){pi++;window.LOADMSG='Loading the real streets… '+pi+'/'+parts.length;if(mode==='switch')$('cap').textContent=window.LOADMSG;out.push(...await ovp(p))}const j={elements:out};try{sessionStorage.setItem(k,JSON.stringify(j))}catch(e){}return j}
 const HW={motorway:11,trunk:10,primary:9,secondary:8,tertiary:7,unclassified:6,residential:6,living_street:5,service:4,pedestrian:5,footway:2,path:1.8,steps:2,cycleway:2};
 let FTEX;function facade(){if(FTEX)return FTEX;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,128,128);
  for(let fy=0;fy<2;fy++)for(let fx=0;fx<2;fx++){const x=10+fx*60,y=10+fy*60;g.fillStyle='#e9e4da';g.fillRect(x-3,y+40,40,5);g.fillStyle='#5f7fa8';g.fillRect(x,y,34,40);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(x,y,34,12);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+16,y,2,40)}
@@ -195,7 +195,7 @@ const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 function startFlight(){mode='intro';T0=performance.now();$('skip').style.display='block';$('cap').textContent=ORIGIN.name+' → '+D.city}
 function flight(now){const t=Math.min(1,(now-T0)/6500),e=ease(t);const tg=D.a.clone().lerp(D.b,e);const back=120-90*e,hgt=95-72*e;cam.position.set(tg.x+back*.12,hgt,tg.z+back);cam.lookAt(tg);if(t>.86)$('fade').style.opacity=1;if(t>=1)enterCity()}
 let waiting=false;
-async function enterCity(){if(mode!=='intro')return;mode='switch';$('skip').style.display='none';$('fade').style.opacity=1;$('cap').textContent='Loading the real streets…';
+async function enterCity(){if(mode!=='intro')return;mode='switch';$('skip').style.display='none';$('fade').style.opacity=1;$('cap').textContent=window.LOADMSG||'Loading the real streets…';
  try{await osmPromise}catch(e){$('cap').textContent='';card(`<h3>Couldn't load the map data</h3><p>${String(e.message||e)}</p><button class="btn" id="rt">Try again</button>`);$('rt').onclick=()=>{$('card').style.display='none';osmPromise=fetchOSM(D).then(j=>buildOSM(D,j));mode='intro';enterCity()};return}
  startCity();$('fade').style.opacity=0}
 function startCity(){mode='city';$('cap').textContent=D.city;setTimeout(()=>{if(mode==='city')$('cap').textContent=''},2200);$('hud').style.display='block';J.style.display=touch?'block':'none';$('carBtn').style.display='block';
