@@ -814,6 +814,18 @@ header.top .brand,#setupBrand{cursor:pointer}
 .instPerks{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .instPerks span{background:var(--bg);border-radius:999px;padding:4px 9px}
 
+
+.spAct{display:flex;flex-direction:column;gap:8px}
+.acCar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.acCar::-webkit-scrollbar{display:none}
+.acC{flex:none;width:150px;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.acImg{display:block;width:150px;height:92px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#FF5A7A,#FF9F45)}
+.acImg img{width:100%;height:100%;object-fit:cover;display:block}
+.acC b{font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acC small{font-size:11px;color:var(--muted)}
+.acC .xpAdd{align-self:flex-start;margin-top:2px}
+/* phone: the hotel name on the card is plain text (the hotel is chosen in the booking steps) */
+@media (max-width:959px){.hotelGo{pointer-events:none;cursor:default}.hotelGo .hgo{display:none}}
 /* ===== desktop layout v2: trip details on the card, sights collage left, hotel collage right ===== */
 .cfD{display:none}
 .cfM{display:flex;flex-direction:column;gap:6px;min-height:0}
@@ -3440,7 +3452,7 @@ function cardHTML(o,pos){
     <div class="art">${art(d)}<span class="temp">☀ ${d.temp}°C</span>${promoFor(h.price)?`<span class="offerTag">🎟️ Offer</span>`:""}${pos===0&&o.s>8?`<span class="match">Top match</span>`:""}<div class="city"><h2>${d.city}</h2><span>${d.country}</span></div></div>
     <div class="body">
 
-      ${pos<2?`<div class="xpRow" data-xp="${d.code}">${xpRowInner(d)}</div>`:""}
+      
       ${pos<2?"":hotelLine(h)}
       ${fcLegs(d.code)?`<div class="legsW">${fcBlock(d.code,1)}</div>`:FL[d.code]&&!S.trip.live&&!timeIssue(d.code)?`<div class="legs"><div class="leg"><span>${dayFrom()}</span><b>${FL[d.code].o[2]} → ${FL[d.code].o[3]}</b></div><div class="leg"><span>${dayTo()}</span><b>${FL[d.code].i[2]} → ${FL[d.code].i[3]}</b></div></div>`:""}
       ${fcLegs(d.code)?"":S.trip.live||!FL[d.code]?`<div class="leg exactNote" style="grid-template-columns:1fr"><span>Exact flights are shown when you open this weekend</span></div>`:timeIssue(d.code)?`<div class="leg" style="grid-template-columns:1fr"><span>Flights to match your times (${timeTxt()}) are picked when you book</span></div>`:FL[d.code]&&FL[d.code].note?`<div class="warnline">${FL[d.code].note}</div>`:earlyReturn(d.code)?`<div class="warnline">Early flight home on Sunday (${FL[d.code].i[2]})</div>`:""}
@@ -3936,9 +3948,9 @@ function openPriceSheet(code){
 }
 let PDOPEN=null;
 function goHotel(){
-  const M=$("dMedia"); if(!M||M.hidden) return;
+  const M=$("dMedia"); if(!M||M.hidden||!matchMedia("(min-width:960px)").matches) return;
   try{trk("hotel_section",{c:deck[0]?cityOf(deck[0].d.code):""})}catch(e){}
-  if(matchMedia("(min-width:960px)").matches){ if(deck[0]) openSheet(deck[0].d.code); return }
+  if(matchMedia("(min-width:960px)").matches){ M.scrollTo({top:0,behavior:"smooth"}); }
   else{ const top=M.getBoundingClientRect().top+scrollY-((document.querySelector(".top")||{}).offsetHeight||60)-8; window.scrollTo({top,behavior:"smooth"}); }
   M.classList.remove("flash"); void M.offsetWidth; M.classList.add("flash");
 }
@@ -4586,9 +4598,11 @@ function renderPanels(){
   else if(sg==="busy") left=`<div class="spHead"><b>📸 Top sights in ${esc_(d.city)}</b></div>${bentoSkel(6)}`;
   else left=`<div class="pdest">${art(d)}<div class="pdest-t"><h3>${esc_(d.city)}</h3><span>${esc_(d.country)}</span></div></div>`;
   const evs=EVT[evKey(d)], evHTML=Array.isArray(evs)&&evs.length?`<div class="spEv"><div class="spHead"><b>🎫 What's on in ${esc_(d.city)}</b></div>${evRows(evs,3)}${evs.length>3?`<button class="linkbtn" style="align-self:flex-start" onclick="openEvents('${d.code}')">See all ${evs.length} events</button>`:""}</div>`:"";
-  I.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} trip details">${evHTML}${left}</div>`;
-  /* desktop right panel: things to do in the city (hotels are in the booking steps); phone keeps the hotel section */
-  if(matchMedia("(min-width:960px)").matches){ I.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>openSight(d,+b.dataset.sg)); renderActPanel(d,M); return }
+  const car=actCarHTML(d);
+  I.innerHTML=`<div class="sidePane" aria-label="${esc_(d.city)} trip details">${evHTML}${car.html}${left}</div>`;
+  bindActCar(I,d,car.L);
+  /* phone: below the cards, things to do in the card's city instead of the hotel (hotel is in the booking steps); desktop keeps the hotel on the right */
+  if(!matchMedia("(min-width:960px)").matches){ renderActPanel(d,M); return }
   /* right: where you sleep */
   const photos=ok?(det.hotel.photos||[]).slice(0,8):[];
   if(!photos.length){const one=(ok&&det.hotel.image)||h.img; if(one) photos.push(one);}
@@ -4628,6 +4642,22 @@ function renderActPanel(d,M){
   try{trk("home_acts_shown",{c:d.city})}catch(_){}
 }
 matchMedia("(min-width:960px)").addEventListener("change",()=>{ try{PANEL.code="";renderPanels()}catch(e){} });
+
+/* desktop home, left panel: carousel of the city's top activities, above the sights photos */
+function actCarHTML(d){
+  const it=xpIt(), ad=planAdults(), j=vxNow(d);
+  const head=`<div class="spHead"><b>🎟️ ${it?"Cosa fare a":"Things to do in"} ${esc_(d.city)}</b><small>${it?"Tocca per i dettagli · + per aggiungere al weekend":"Tap for details · + to add to your weekend"}</small></div>`;
+  if(j===undefined){ vxGet(d).then(()=>{ if(PANEL.code===d.code) panelsSoon() }); return {html:`<div class="spAct">${head}<div class="acCar"><div class="pskel" style="height:130px;width:150px;flex:none"></div><div class="pskel" style="height:130px;width:150px;flex:none"></div></div></div>`,L:[]} }
+  if(!vxOk(j)) return {html:"",L:[]};
+  const L=actList(d).filter(x=>x&&x.u).slice(0,10); L.forEach(x=>{ ACTREG[x.u]={code:d.code,x} });
+  return {L,html:`<div class="spAct">${head}<div class="acCar">${L.map((x,i)=>{const id="a:"+(x.id||x.u), on=planOf(d.code).some(y=>y.id===id); return `<div class="acC${on?" on":""}" data-aci="${i}"><span class="acImg"><img src="${esc_(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><b translate="no">${esc_(x.t)}</b><small>${x.r?`★ ${x.r.toFixed(1)}`:""}${x.p?`${x.r?" · ":""}${it?"da":"from"} ${eur(x.p)}`:""}</small><button type="button" class="xpAdd">${on?(it?"✓ Aggiunta":"✓ Added"):(it?"+ Aggiungi":"+ Add")}</button></div>`}).join("")}</div></div>`};
+}
+function bindActCar(I,d,L){
+  I.querySelectorAll(".acC").forEach(r=>{ const x=L[+r.dataset.aci]; if(!x) return;
+    r.querySelector(".xpAdd").onclick=e=>{ e.stopPropagation(); planToggle(d.code,{k:"act",id:"a:"+(x.id||x.u),t:x.t,p:x.p||0,u:x.u,img:x.img}); panelsSoon(); try{trk("plan_tap",{c:d.city,src:"home_car"})}catch(_){} };
+    r.addEventListener("click",e=>{ if(e.target.closest("button")) return; try{trk("act_open",{c:d.city,src:"home_car"})}catch(_){} actDetail(d.code,x,"home_car",L.map(q=>({code:d.code,x:q}))); }); });
+  if(L.length) try{trk("home_acts_shown",{c:d.city})}catch(_){}
+}
 /* logo → home */
 function goHome(){
   try{bookCtl.n++}catch(e){}
