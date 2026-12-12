@@ -775,17 +775,6 @@ header.top .brand,#setupBrand{cursor:pointer}
 .sbNav{position:absolute;top:calc(min(52vh,320px)/2 - 18px);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:18px;cursor:pointer}
 .sbNav.l{left:10px}.sbNav.r{right:10px}
 
-
-/* phone layout B: photos carousel on top, card in the middle, activities below, fixed price + Book bar */
-@media (max-width:959px){
-.msRow button{width:68%;max-width:260px}.msRow img{width:100%;height:150px;border-radius:14px}
-.bkBar{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:460px;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(38,35,58,.12)}
-.bkBar[hidden]{display:none}
-.bkBar .bkP b{font-size:20px;font-weight:800;display:block;line-height:1.1}.bkBar .bkP small{font-size:11.5px;color:var(--muted)}
-.bkBar button{border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-weight:800;padding:12px 26px;cursor:pointer}
-body.hasBk main[data-s="discover"]{padding-bottom:84px}
-}
-@media (min-width:960px){.bkBar{display:none!important}}
 /* ===== max flight time ===== */
 .flyrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
 .flyrow>span{font-size:13px;font-weight:700;color:var(--muted);flex-basis:100%}
@@ -2485,7 +2474,6 @@ html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!importan
    </div>
    <div class="dright">
 
-    <div class="msights" id="mSights" hidden aria-label="Top sights"></div>
     <div class="actions">
       
       <button class="act nope" id="bNope" aria-label="Skip"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="lid"><path d="M3 6h18"/><path d="M8 6V4h8v2"/></g><path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14"/><path d="M10 11v6M14 11v6"/></svg></span>Skip</button>
@@ -2498,6 +2486,7 @@ html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!importan
     <button class="swh r" id="swR" aria-label="Save" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
     </div>
     <div class="bin" id="bin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="lid"><path d="M3 6h18"/><path d="M9 6V4h6v2"/></g><path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14"/><path d="M10 11v6M14 11v6"/></svg></div>
+    <div class="msights" id="mSights" hidden aria-label="Top sights"></div>
    </div>
    <aside class="dinfo" id="dInfo" hidden aria-live="polite"></aside>
    <aside class="dmedia" id="dMedia" hidden></aside>
@@ -2633,7 +2622,6 @@ html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!importan
     </div>
   </main>
 
-  <div class="bkBar" id="bkBar" hidden></div>
   <nav class="tabbar" aria-label="App">
     <button data-tab="acts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>Activities</button>
     <button data-tab="discover" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6"/></svg>Discover</button>
@@ -4738,23 +4726,6 @@ function renderHC(d){
   o.querySelectorAll(".hcO").forEach(b=>b.onclick=()=>{ if(!b.classList.contains("on")){ try{trk("hotel_switch",{c:d.city})}catch(e){} S.choice[d.code]=+b.dataset.j; S.pin=d.code; renderDeck(); renderSaved(); const nh=hotelFor(d); if(nh) loadDetail(d,nh); } renderHC(d); const r=$("hcOt"); if(r){ const on=r.querySelector(".on"); if(on) on.scrollIntoView({inline:"center",block:"nearest"}) } });
   const go=o.querySelector("[data-hcgo]"); if(go) go.onclick=()=>{o.hidden=true; try{openSheet(d.code)}catch(e){}};
 }
-
-/* phone layout B: fixed bar with price + Book for the top card */
-function renderBkBar(){
-  const b=document.getElementById("bkBar"); if(!b) return;
-  const ds=document.querySelector('main[data-s="discover"]'), c=(typeof deck!=="undefined"&&deck[0])?deck[0].d:null;
-  const h=c&&hotelFor(c);
-  if(!c||!h||!ds||ds.hidden||matchMedia("(min-width:960px)").matches){b.hidden=true;document.body.classList.remove("hasBk");return}
-  const ad=S.trip.adults||1, tb=document.querySelector(".tabbar");
-  b.style.bottom=(tb?tb.offsetHeight:0)+"px";
-  b.innerHTML=`<span class="bkP"><b>${eur(h.price/ad)}</b><small>${L3("per person","a persona","por persona")} · ${esc_(c.city)}</small></span><button type="button">${L3("Book","Prenota","Reservar")} ›</button>`;
-  b.querySelector("button").onclick=()=>{try{trk("book_bar",{c:c.city})}catch(e){} openSheet(c.code)};
-  b.hidden=false; document.body.classList.add("hasBk");
-}
-{ const _rd=renderDeck; renderDeck=function(){ const r=_rd.apply(this,arguments); try{renderBkBar()}catch(e){} return r };
-  const _sl=setLivePrice; setLivePrice=function(){ const r=_sl.apply(this,arguments); try{renderBkBar()}catch(e){} return r };
-  const _st=showTab; showTab=function(){ const r=_st.apply(this,arguments); try{renderBkBar()}catch(e){} return r };
-  addEventListener("resize",()=>{try{renderBkBar()}catch(e){}}); }
 /* logo → home */
 function goHome(){
   try{bookCtl.n++}catch(e){}
