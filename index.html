@@ -4755,6 +4755,7 @@ const cityOf=code=>{const d=DATA.find(x=>x.code===code);return d?d.city:code};
 const TRK_OFF=(()=>{ let off=false; try{ const m=new URLSearchParams(location.search).get("me");
   if(m==="1"){try{let u=localStorage.getItem("fa_uid")||"";if(u)fetch("/api/track",{method:"POST",body:JSON.stringify({excl:1,uid:u}),keepalive:true}).catch(()=>{})}catch(e){} localStorage.setItem("fa_notrack","1");setTimeout(()=>toast("This device is no longer counted in the stats."),800)}
   if(m==="0"){localStorage.removeItem("fa_notrack");setTimeout(()=>toast("This device is counted in the stats again."),800)}
+  if(/^\/videos\/?$/.test(location.pathname)){try{let u=localStorage.getItem("fa_uid")||"";if(u)fetch("/api/track",{method:"POST",body:JSON.stringify({excl:1,uid:u}),keepalive:true}).catch(()=>{}); localStorage.setItem("fa_notrack","1")}catch(e){}}
   if(m!=null) history.replaceState(null,"",location.pathname+location.hash);
   off=localStorage.getItem("fa_notrack")==="1"; }catch(e){}
   return off||navigator.webdriver===true||/HeadlessChrome|Playwright|Puppeteer/i.test(navigator.userAgent||""); })();
