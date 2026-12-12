@@ -122,6 +122,8 @@ textarea{flex:1;min-width:0;resize:none;height:62px;font:inherit;font-size:15px;
 .hotelGo .hgo{margin-left:auto;flex:none;width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;align-self:center}
 .hotelGo .hgo svg{width:14px;height:14px}
 @media (min-width:960px){.hotelGo .hgo{transform:rotate(-90deg)}}
+/* phone: the hotel name opens a popup, so no arrow: a thin purple outline says it is a button */
+@media (max-width:959px){html body .hotelGo{border:1.5px solid var(--primary)!important;cursor:pointer}.hotelGo .hgo{display:none}}
 @keyframes hflash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
 #dMedia.flash .spHotel{animation:hflash .9s ease-out 1;border-radius:12px}
 #dMedia.flash .sidePane{opacity:1}
