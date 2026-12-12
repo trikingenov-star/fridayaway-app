@@ -37,6 +37,7 @@ textarea{min-height:170px}
   <div class="chips"><label><input type="checkbox" id="xm" checked>🎄 Versione natalizia (decorazioni diverse per ogni attività)</label></div>
   <input type="text" id="head" value="Quad & avventura" aria-label="Titolo copertina">
   <input type="text" id="city" placeholder="Città (facoltativa): appare solo in copertina, es. Barcellona" aria-label="Città in copertina">
+  <input type="text" id="lnk" placeholder="Link collezione Viator/Tiqets (facoltativo): va nella didascalia LinkedIn; su Instagram resta Link in bio" aria-label="Link collezione">
   <div class="row"><button class="btn" id="load">Cerca attività</button> <span class="mute" id="st"></span></div>
   <div class="grid" id="grid"></div>
   <div class="row"><button class="btn" id="make" disabled>Crea slide</button></div>
@@ -194,7 +195,7 @@ $("sched").onclick=async()=>{
   $("sched").disabled=true;
   try{ const jobs=[]; // Instagram: whole carousel. LinkedIn: only the cover (with the app link), caption with the link
     if($("tIg").checked) jobs.push({imgs:chosen(),caption:$("cap").value,ig:true,li:false,title:$("head").value});
-    if($("tLi").checked) jobs.push({imgs:[LI],caption:$("cap").value.replace(/Link in bio\.?/i,"Scopri l'app: https://fridayaway.vercel.app"),ig:false,li:true,title:$("head").value+" (LinkedIn)"});
+    if($("tLi").checked) jobs.push({imgs:[LI],caption:$("cap").value.replace(/Link in bio\.?/i,"Scopri l'app: https://fridayaway.vercel.app"+($("lnk").value.trim()?"\n🎟️ Esperienze e biglietti: "+$("lnk").value.trim():"")),ig:false,li:true,title:$("head").value+" (LinkedIn)"});
     for(const jb of jobs){ $("sst").textContent="Preparo…"; const j=await api("add","",{when,n:jb.imgs.length,caption:jb.caption,ig:jb.ig,li:jb.li,title:jb.title});
       for(let i=0;i<jb.imgs.length;i++){ $("sst").textContent=`Carico slide ${i+1}/${jb.imgs.length}…`; await api("upload",`&id=${j.id}&n=${i+1}`,{data:jb.imgs[i].toDataURL("image/jpeg",.92)}) }
       await api("commit","&id="+j.id) }
