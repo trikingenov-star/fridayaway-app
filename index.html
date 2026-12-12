@@ -775,6 +775,9 @@ header.top .brand,#setupBrand{cursor:pointer}
 .sbNav{position:absolute;top:calc(min(52vh,320px)/2 - 18px);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:18px;cursor:pointer}
 .sbNav.l{left:10px}.sbNav.r{right:10px}
 
+/* simple card: only price, flights and hotel (no facts block, step-up, deal %, notes) */
+article.card .cardFacts,article.card .upg,article.card .xpSum,article.card .dealTag,article.card .dealNote,article.card .pver,article.card .exactNote,article.card .warnline{display:none!important}
+
 /* ===== max flight time ===== */
 .flyrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
 .flyrow>span{font-size:13px;font-weight:700;color:var(--muted);flex-basis:100%}
