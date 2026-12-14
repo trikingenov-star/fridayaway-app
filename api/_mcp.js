@@ -129,7 +129,7 @@ async function searchNew(args, sid) {
   const products_summary = pk.slice(0, Number(args.max_results) || 6).map((x) => {
     const h = x.hotel, fac = (h.facilities || []).map((k) => FAC[k]).filter(Boolean);
     if (h.beach) fac.push("Beach");
-    return { name: h.name, stars: h.stars || 0, rating: h.rating || 0, reviews: h.reviews || 0, distance_km: h.centre_km, facilities: fac, price_total: x.price.total, cancellable: !!x.free_cancellation, internal_id_hotel: b64({ q: x.quote, o, d, a: ad, f: args.date_from, t: args.date_to, n: String(h.name || "").slice(0, 90) }), flight_direct: !!(x.flight && x.flight.direct), carrier: "", image: "" };
+    return { name: h.name, type: h.type || "", stars: h.stars || 0, rating: h.rating || 0, reviews: h.reviews || 0, distance_km: h.centre_km, facilities: fac, price_total: x.price.total, cancellable: !!x.free_cancellation, internal_id_hotel: b64({ q: x.quote, o, d, a: ad, f: args.date_from, t: args.date_to, n: String(h.name || "").slice(0, 90) }), flight_direct: !!(x.flight && x.flight.direct), carrier: "", image: "" };
   });
   return { sid: r.sid, payload: { search_id: P.search_id || "sp", products_summary, status: P.status } };
 }
