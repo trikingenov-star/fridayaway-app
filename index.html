@@ -774,6 +774,7 @@ header.top .brand,#setupBrand{cursor:pointer}
 .sightBox{position:fixed;inset:0;z-index:49;background:rgba(14,10,30,.78);display:flex;align-items:center;justify-content:center;padding:16px;animation:vIn .2s ease}
 .sightBox figure{margin:0;width:100%;max-width:430px;background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);position:relative}
 .sightBox img{width:100%;height:min(52vh,320px);object-fit:cover;display:block;background:#222}
+@media (min-width:960px){html body .sightBox figure{max-width:min(1100px,92vw)}html body .sightBox img{height:min(78vh,760px);object-fit:contain;background:#111}html body .sightBox figcaption b{font-size:18px}}
 .sightBox figcaption{padding:10px 14px 12px;display:flex;flex-direction:column;gap:3px}
 .sightBox figcaption b{font-size:16px}.sightBox figcaption small{font-size:11.5px;color:var(--muted)}.sightBox figcaption a{color:var(--primary)}
 .sbX{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:16px;cursor:pointer}
