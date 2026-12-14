@@ -2412,6 +2412,7 @@ html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!importan
 #wzFlX .fxC small{font-size:12.5px;padding:2px 14px 14px;white-space:normal}
 #wzFlX .fxC.on .fxPlus{background:#F2007D}
 
+.soloSlot{display:block;margin-top:6px}.soloSlot:empty{display:none}
 .soloRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .soloB{display:inline-flex;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 12.5px Inter,sans-serif;text-decoration:none;cursor:pointer}
 .soloB.wait{opacity:.55;cursor:default}
@@ -4268,8 +4269,8 @@ async function wzReview(){
   const alt=w.flSel!=="pkg"&&(w.alts||[]).find(x=>String(x.transport_id)===w.flSel);
   const legs=alt?wzAltLegs(alt):wzPkgLegs(w.p).html;
   $("wzBody").innerHTML=`<div class="wzSum">
-      <div class="wzRow wzRc wzFlRow"><span>✈️</span><div class="legs"><b class="wzRt">${L3("Flights","Voli","Vuelos")}</b>${legs}${!alt&&hasTimes()&&!wzPkgLegs(w.p).fits?`<small class="warn">Doesn't match your times (${timeTxt()}) </small>`:""}</div></div>
-      <div class="wzRow wzRc"><span>🏨</span><div><b>${esc_(w.p.hotel&&w.p.hotel.name||h.name)}</b><small>${starStr(h.stars)} · ${nightsOf()} night${nightsOf()>1?"s":""} · ${dfmt(S.trip.from)} → ${dfmt(S.trip.to)}</small></div></div>
+      <div class="wzRow wzRc wzFlRow"><span>✈️</span><div class="legs"><b class="wzRt">${L3("Flights","Voli","Vuelos")}</b>${legs}<span class="soloSlot" data-sk="fl"></span>${!alt&&hasTimes()&&!wzPkgLegs(w.p).fits?`<small class="warn">Doesn't match your times (${timeTxt()}) </small>`:""}</div></div>
+      <div class="wzRow wzRc"><span>🏨</span><div class="wzHoCol"><b>${esc_(w.p.hotel&&w.p.hotel.name||h.name)}</b><small>${starStr(h.stars)} · ${nightsOf()} night${nightsOf()>1?"s":""} · ${dfmt(S.trip.from)} → ${dfmt(S.trip.to)}</small><span class="soloSlot" data-sk="ho"></span></div></div>
       <div class="wzRow wzRc"><span>🛏️</span><div><b>${esc_(String(room.room_name||"").trim())}</b><small>${MEAL[room.meal_plan]||esc_(room.meal_plan||"")} · ${esc_(wzCanc(room.cancellation))}</small></div></div>
     </div><div id="wzTotal"></div><div id="wzFlX"></div>`;
   $("wzBody").querySelectorAll("[data-chg]").forEach(b=>b.onclick=()=>wzGo(+b.dataset.chg));
@@ -4985,17 +4986,18 @@ function kindOf(x){const t=String(x.t||"").toLowerCase();
   if(/tour|tuk|walk|bike|day trip|sightseeing|excursion/.test(t)) return "tour";
   return "ticket";}
 function wzFootRender(){const f=$("wzFoot"); if(!f||!WZF) return; const {url,pr}=WZF;
-  f.innerHTML=`<div class="wzGoW"><a class="checkout wzGo wzGoLm" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${L3("Continue on lastminute.com","Continua su lastminute.com","Continuar en lastminute.com")} · ${eur(pr)} ↗</span></a><small class="wzGoNote">${L3("The cart opens already filled with flight + hotel","Si apre il carrello già compilato con volo e hotel","Se abre el carrito ya con vuelo y hotel")}</small>${soloHTML()}</div>`; try{soloWire()}catch(e){} }
+  f.innerHTML=`<div class="wzGoW"><a class="checkout wzGo wzGoLm" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${L3("Continue on lastminute.com","Continua su lastminute.com","Continuar en lastminute.com")} · ${eur(pr)} ↗</span></a><small class="wzGoNote">${L3("The cart opens already filled with flight + hotel","Si apre il carrello già compilato con volo e hotel","Se abre el carrito ya con vuelo y hotel")}</small></div>`; try{soloFill()}catch(e){} }
 /* book only the flight or only the hotel (prices come from lastminute.com on their own) */
 let SOLO=null; /* {key, fl:{price,url}|null|"busy", ho:{price,hid,sid,name}|null|"busy"} */
 const soloKey=()=>[WZ&&WZ.code,S.trip.from,S.trip.to,S.trip.adults,S.trip.tOut||"",S.trip.tIn||"",WZ&&WZ.d&&hotelFor(WZ.d)&&hotelFor(WZ.d).name].join("|");
-function soloHTML(){
-  if(!SOLO||SOLO.key!==soloKey()) return ""; const f=SOLO.fl, h=SOLO.ho;
-  const lab=(v,t)=>v==="busy"?`<span class="soloB wait">${t} …</span>`:(v?`<${v.url?`a href="${esc_(v.url)}" target="_blank" rel="noopener sponsored"`:`button type="button" data-solo="ho"`} class="soloB">${t} · ${eur(v.price)} ↗</${v.url?"a":"button"}>`:"");
-  const row=lab(f,L3("Flights only","Solo volo","Solo vuelo"))+lab(h,L3("Hotel only","Solo hotel","Solo hotel"));
-  return row?`<div class="soloRow"><span>${L3("Or book just one:","Oppure prenota solo uno:","O reserva solo uno:")}</span>${row}</div>`:"";
+function soloBtn(k){
+  if(!SOLO||SOLO.key!==soloKey()) return ""; const v=SOLO[k]; const t=k==="fl"?L3("Flights only","Solo volo","Solo vuelo"):L3("Hotel only","Solo hotel","Solo hotel");
+  if(v==="busy") return `<span class="soloB wait">${t} …</span>`;
+  if(!v) return "";
+  return k==="fl"?`<a href="${esc_(v.url)}" target="_blank" rel="noopener sponsored" class="soloB">${t} · ${eur(v.price)} ↗</a>`:`<button type="button" data-solo="ho" class="soloB">${t} · ${eur(v.price)} ↗</button>`;
 }
-function soloWire(){ const b=document.querySelector("#wzFoot [data-solo=ho]"); if(!b||b._w) return; b._w=1; b.onclick=async()=>{
+function soloFill(){ document.querySelectorAll("#wzBody [data-sk]").forEach(el=>{ el.innerHTML=soloBtn(el.dataset.sk) }); soloWire(); }
+function soloWire(){ const b=document.querySelector("#wzBody [data-solo=ho]"); if(!b||b._w) return; b._w=1; b.onclick=async()=>{
   const k=SOLO&&SOLO.key; if(!SOLO||!SOLO.ho||SOLO.ho==="busy") return; const h=SOLO.ho; const win=window.open("","_blank"); b.textContent="…";
   try{
     const r=await mcp.callTool(LM,"select_hotel_options",{search_id:h.sid,hotel_internal_id:h.hid,...DATES_()});
