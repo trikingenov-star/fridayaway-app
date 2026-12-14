@@ -6686,7 +6686,7 @@ function pillSync(){
   else if(pb.parentNode===g&&g){ home.p.insertBefore(pb,home.n&&home.n.parentNode===home.p?home.n:null); g.hidden=true; }
   pb.hidden=false; try{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdrH",h.offsetHeight+"px")}catch(e){}
   const ad=Math.max(1,+S.trip.adults||1), n=S.vibes.size+(S.flex?1:0)+(S.direct?1:0)+(S.maxFly?1:0)+(S.trip.tOut?1:0)+(S.trip.tIn?1:0);
-  $("pbO").textContent="📍 "+oriName(); $("pbD").textContent=pillDates(); $("pbA").textContent="👤 "+ad; $("pbB").textContent=S.budgetOn?eur(S.budget):bpT("Budget","Budget","Presupuesto");
+  $("pbO").textContent="📍 "+oriName(); $("pbD").textContent=pillDates(); $("pbA").textContent="👤 "+ad; $("pbB").textContent=S.budgetOn?eur(S.budget)+(+S.trip.adults>1?" "+L3("total for "+S.trip.adults,"totali per "+S.trip.adults,"total para "+S.trip.adults):""):bpT("Budget","Budget","Presupuesto");
   $("pbFt").innerHTML='<svg class="pbFi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="pbFl">'+bpT("Filters","Filtri","Filtros")+'</span>'; $("pillN").textContent=n?String(n):"";
 }
 window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
