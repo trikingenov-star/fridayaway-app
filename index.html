@@ -2414,6 +2414,12 @@ html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!importan
 
 .soloSlot{display:block;margin-top:6px}.soloSlot:empty{display:none}
 @media (min-width:1024px){
+  /* every other popup, bigger on desktop too (the booking steps above are already scaled) */
+  html body .sheet:not(.wz){zoom:1.28;max-height:calc(88vh / 1.28)}
+  html body .xcIn{zoom:1.28}
+  html body .adCard{zoom:1.28;max-height:calc((100dvh - 32px) / 1.28)}
+}
+@media (min-width:1024px){
   html body .sheet.wz{max-width:780px;width:780px;zoom:1.28;height:calc(90vh / 1.28);max-height:calc(90vh / 1.28)}
   html body .sheet.wz .wzRow.wzRc{position:relative}
   html body .sheet.wz .soloSlot{position:absolute;right:10px;top:8px;margin:0;z-index:2}
