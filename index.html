@@ -4526,6 +4526,19 @@ const DET={}, PANEL={code:"",hid:null,photo:0};
 const detKey=(d,h)=>[ORI(),d.code,h.hid,S.trip.from,S.trip.to,S.trip.adults,uiLang()].join("|");
 const durTxt=m=>m?`${Math.floor(m/60)}h ${String(m%60).padStart(2,"0")}m`:"";
 const esc_=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* a hotel that lastminute.com says can no longer be booked for these dates is removed everywhere: only bookable solutions stay */
+function markGone(d,h){
+  if(!d||!h||h.gone) return; const i=d.hotels.indexOf(h); if(i<0) return; h.gone=true;
+  const cur=S.choice[d.code]!=null?d.hotels[S.choice[d.code]]:null;
+  d.hotels.splice(i,1);
+  if(cur===h) delete S.choice[d.code]; else if(cur) S.choice[d.code]=d.hotels.indexOf(cur);
+  try{trk("hotel_gone",{c:d.city,n:d.hotels.length})}catch(e){}
+  if(!d.hotels.length){ try{buildDeck(); renderDeck();}catch(e){} return; }
+  const nh=hotelFor(d); if(nh) loadDetail(d,nh);
+  try{refreshCardPrice(d.code); refreshCardFacts(d.code);}catch(e){}
+  try{const o=$("hcOv"); if(o&&!o.hidden&&o.dataset.code===d.code) renderHC(d)}catch(e){}
+  if(PANEL.code===d.code) renderPanels();
+}
 async function loadDetail(d,h){
   const k=detKey(d,h); if(DET[k]!==undefined||!mcp||!h||!h.hid) return; DET[k]="busy";
   try{
@@ -4536,7 +4549,7 @@ async function loadDetail(d,h){
       const p1=(r1&&r1.payload)||{}; if(!p1.search_id) throw {};
       const hit=(p1.products_summary||[]).find(x=>x.internal_id_hotel===h.hid);
       const r2=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:h.hid,date_from:S.trip.from,date_to:S.trip.to});
-      const p2=(r2&&r2.payload)||{}; if(!p2.success) throw {};
+      const p2=(r2&&r2.payload)||{}; if(!p2.success) throw (p2.success===false?{code:"hotel_unavailable"}:{});
       const H=p2.hotel||{}, lk=s=>{const m=/\((https:\/\/[^)\s]+)\)/.exec(String(s||""));return m?m[1]:""};
       const F=x=>x?{from:x.from,to:x.to,dep:String(x.departure_time||"").slice(11,16),arr:String(x.arrival_time||"").slice(11,16),min:x.duration_minutes||0,carrier:x.carrier_code||"",num:x.flight_number||"",direct:!!x.direct}:null;
       r={at:Date.now(),hotel:{name:H.name||h.name,address:H.address||"",checkIn:H.check_in_time||"",checkOut:H.check_out_time||"",description:String(H.description||"").slice(0,700),photos:(H.gallery_links||[]).map(lk).filter(Boolean).slice(0,8),image:(hit&&hit.image)||""},
@@ -4546,7 +4559,7 @@ async function loadDetail(d,h){
     }
     DET[k]=r&&r.hotel?r:null;
     const lp=DET[k]&&livePick(DET[k].rooms); if(lp&&hotelFor(d)===h) setLivePrice(d,h,lp.price,DET[k].at,"card");
-  }catch(e){DET[k]=null}
+  }catch(e){DET[k]=null; if(e&&e.code==="hotel_unavailable"){ markGone(d,h); return; }}
   refreshCardFacts(d.code);
   if(PANEL.code===d.code) renderPanels();
   try{const o=$("hcOv"); if(o&&!o.hidden&&o.dataset.code===d.code) renderHC(d)}catch(e){}
@@ -4632,6 +4645,7 @@ function renderPanels(){
   if(PANEL.code!==d.code||PANEL.hid!==h.hid){PANEL.code=d.code;PANEL.hid=h.hid;PANEL.photo=0}
   loadDetail(d,h); loadSplit(d.code); loadSights(d); renderMSights(d); loadEvents(d);
   if(deck[1]){const n=deck[1].d,nh=hotelFor(n); if(nh) loadDetail(n,nh); loadEvents(n);}
+  if(deck[2]){const n=deck[2].d,nh=hotelFor(n); if(nh) loadDetail(n,nh);}
   const det=DET[detKey(d,h)], ok=det&&det!=="busy", wait=det==="busy"||det===undefined;
   /* left: what the place looks like */
   const sg=SIGHTS[d.code];
@@ -5732,7 +5746,7 @@ function restMcp(){
     if(!r.ok||j.error) throw {code:(j.error&&j.error.code)||"server_unavailable",message:(j.error&&j.error.message)||("HTTP "+r.status)};
     return {payload:j.payload};
   };
-  const getJSON=async url=>{const r=await fetch(url);const j=await r.json().catch(()=>({}));if(!r.ok||j.error) throw {code:"server_unavailable",message:(j.error&&j.error.message)||("HTTP "+r.status)};return j.results||{};};
+  const getJSON=async url=>{const r=await fetch(url);const j=await r.json().catch(()=>({}));if(!r.ok||j.error) throw {code:(j.error&&j.error.code==="hotel_unavailable")?"hotel_unavailable":"server_unavailable",message:(j.error&&j.error.message)||("HTTP "+r.status)};return j.results||{};};
   return {
     callTool:async(server,tool,args)=>call(tool,args),
     sights:(city)=>getJSON(`/api/sights?v=3&city=${encodeURIComponent(city)}`),
