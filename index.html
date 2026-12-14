@@ -4109,7 +4109,7 @@ function wzHotel(){
   const rows=d.hotels.slice().sort((a,b)=>a.price-b.price).map(h=>`<div class="hrow" role="button" tabindex="0" data-j="${h.j}" aria-pressed="${h===cur}"><div><div class="n">${esc_(h.name)}</div><div class="d">${starStr(h.stars)} · ${h.rating?(h.rating/10).toFixed(1)+" "+ratingWord(h.rating):"New"} · ${h.km} km</div></div><div class="pr wzp" data-hp="${h.j}"></div></div>`).join("");
   $("wzBody").innerHTML=`<div class="wzGal" id="wzGal"></div>
     <div class="wzHd" id="wzHd"></div>
-    <p class="muted wzMeta">${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${wzPeople()}${hrsOf(d)>0?` · <span class="hours">${hrsOf(d)} hours there</span>`:""}</p>
+    <p class="muted wzMeta">${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${wzPeople()}${hrsOf(d)>0?` · <span class="hours">${hrsOf(d)} ${L3("hours there","ore sul posto","horas allí")}</span>`:""}</p>
 
     ${w.err?`<div class="errbox">${w.err}</div>`:""}
     <span class="eyebrow">${L3("Prefer another hotel? · difference on the weekend total","Preferisci un altro hotel? · differenza sul totale weekend","¿Otro hotel? · diferencia sobre el total del finde")}</span>${rows}
