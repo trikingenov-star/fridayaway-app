@@ -23,11 +23,14 @@ module.exports = async (req, res) => {
       const L = p1.products_summary || [];
       hit = L.find((x) => x.internal_id_hotel === hid) || (nm && L.find((x) => nz(x.name) === nz(nm))) || null;
       if (hit && hit.internal_id_hotel) sel = hit.internal_id_hotel;
-      else if (!(L.some((x) => x.internal_id_hotel === hid))) { if (typeof L[0]?.internal_id_hotel === "string") throw new Error("hotel not in results"); }
+      else if (!(L.some((x) => x.internal_id_hotel === hid))) { if (typeof L[0]?.internal_id_hotel === "string") { res.setHeader("cache-control", "public, s-maxage=120"); return res.status(410).json({ error: { code: "hotel_unavailable", message: "hotel not in results" } }); } }
     }
     const r2 = await callTool("select_hotel_options", { search_id: p1.search_id || "", hotel_internal_id: sel, date_from: f, date_to: t }, r1 && r1.sid);
     const p2 = r2.payload || {};
-    if (!p2.success) throw new Error(p2.message || "hotel unavailable");
+    // the hotel can no longer be booked for these dates: say so clearly (the app removes it), unlike a temporary error
+    const gone = (r2.payload && r2.payload.success === false) || (r2.error && /not available|unavailable|sold out|no longer|no rooms|no availability/i.test(r2.error.message || ""));
+    if (gone) { res.setHeader("cache-control", "public, s-maxage=120"); return res.status(410).json({ error: { code: "hotel_unavailable", message: "hotel unavailable" } }); }
+    if (!p2.success) throw new Error((r2.error && r2.error.message) || p2.message || "hotel unavailable");
     const H = p2.hotel || {};
     const F = (x) => x ? { from: x.from, to: x.to, dep: String(x.departure_time || "").slice(11, 16), arr: String(x.arrival_time || "").slice(11, 16), min: x.duration_minutes || 0, carrier: x.carrier_code || "", num: x.flight_number || "", direct: !!x.direct } : null;
     const out = {
