@@ -2413,6 +2413,12 @@ html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!importan
 #wzFlX .fxC.on .fxPlus{background:#F2007D}
 
 .soloSlot{display:block;margin-top:6px}.soloSlot:empty{display:none}
+@media (min-width:1024px){
+  html body .sheet.wz{max-width:780px;width:780px;zoom:1.28;height:calc(90vh / 1.28);max-height:calc(90vh / 1.28)}
+  html body .sheet.wz .wzRow.wzRc{position:relative}
+  html body .sheet.wz .soloSlot{position:absolute;right:10px;top:8px;margin:0;z-index:2}
+  html body .sheet.wz .wzFlRow .soloSlot{top:6px}
+}
 .soloRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .soloB{display:inline-flex;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 12.5px Inter,sans-serif;text-decoration:none;cursor:pointer}
 .soloB.wait{opacity:.55;cursor:default}
