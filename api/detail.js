@@ -25,10 +25,14 @@ module.exports = async (req, res) => {
       if (hit && hit.internal_id_hotel) sel = hit.internal_id_hotel;
       else if (!(L.some((x) => x.internal_id_hotel === hid))) { if (typeof L[0]?.internal_id_hotel === "string") { res.setHeader("cache-control", "public, s-maxage=120"); return res.status(410).json({ error: { code: "hotel_unavailable", message: "hotel not in results" } }); } }
     }
-    const r2 = await callTool("select_hotel_options", { search_id: p1.search_id || "", hotel_internal_id: sel, date_from: f, date_to: t }, r1 && r1.sid);
+    // the hotel can no longer be booked for these dates: say so clearly (the app removes it), unlike a temporary error.
+    // Only a clear "sold out" answer counts, and only if it repeats on a second try: a busy or slow upstream must never empty the list.
+    const isGone = (r) => !!r && !r.error && !!r.payload && r.payload.success === false && !/error|timeout|busy|try again|rate|limit|temporar|expired|quote/i.test(String(r.payload.message || ""))
+      || !!(r && r.error && /sold out|no longer available|no rooms|no availability|hotel not available/i.test(r.error.message || ""));
+    let r2 = await callTool("select_hotel_options", { search_id: p1.search_id || "", hotel_internal_id: sel, date_from: f, date_to: t }, r1 && r1.sid);
+    if (isGone(r2)) { await new Promise((ok) => setTimeout(ok, 700)); r2 = await callTool("select_hotel_options", { search_id: p1.search_id || "", hotel_internal_id: sel, date_from: f, date_to: t }, r1 && r1.sid); }
     const p2 = r2.payload || {};
-    // the hotel can no longer be booked for these dates: say so clearly (the app removes it), unlike a temporary error
-    const gone = (r2.payload && r2.payload.success === false) || (r2.error && /not available|unavailable|sold out|no longer|no rooms|no availability/i.test(r2.error.message || ""));
+    const gone = isGone(r2);
     if (gone) { res.setHeader("cache-control", "public, s-maxage=120"); return res.status(410).json({ error: { code: "hotel_unavailable", message: "hotel unavailable" } }); }
     if (!p2.success) throw new Error((r2.error && r2.error.message) || p2.message || "hotel unavailable");
     const H = p2.hotel || {};
