@@ -3193,12 +3193,17 @@ function fcSnapshot(){
   FC.src="snapshot";
   DATA.forEach(d=>{const f=FL[d.code]; FC.res[d.code]=!S.trip.live&&!!f&&timeOK(f.o[2],S.trip.tOut)&&timeOK(f.i[2],S.trip.tIn)});
 }
+function flightLeg(x){
+  if(!x) return null; const l=Array.isArray(x.legs)&&x.legs[0];
+  if(l&&l.departure) return {ap:l.from||"",t:String(l.departure).slice(11,16),to:String(l.to||"")+" "+String(l.arrival||"").slice(11,16),air:(x.airlines||[])[0]||"",stops:l.stops===0?"Direct":(l.stops||1)+" stop"};
+  if(x.departure){const [ap,tm]=String(x.departure).split(" "); return {ap,t:tm,to:String(x.arrival||""),air:x.airline||"",stops:x.stops||""}}
+  return null;
+}
 async function legAfter(dep,arr,date,t){
-  const r=await mcp.callTool(LM,"search_flights",{departure:dep,arrival:arr,start_date:date,departure_time_start:t,departure_time_end:"23:59",adults:S.trip.adults,max_results:3});
-  const p=(r&&r.payload)||r||{}; const list=(p.flights||[]).filter(x=>x&&x.departure);
+  const r=await mcp.callTool(LM,"search_flights",{departure:dep,arrival:arr,start_date:date,departure_time_start:t,departure_time_end:"23:59",adults:S.trip.adults,max_results:10});
+  const p=(r&&r.payload)||r||{}; const list=(p.flights||[]).map(flightLeg).filter(f=>f&&f.t&&timeOK(f.t,t));
   if(!list.length) return null;
-  const f=list.slice().sort((a,b)=>hm(String(a.departure).split(" ")[1]||"0:0")-hm(String(b.departure).split(" ")[1]||"0:0"))[0];
-  const [ap,tm]=String(f.departure).split(" "); return {ap,t:tm,to:String(f.arrival||""),air:f.airline||"",stops:f.stops||""};
+  return list.slice().sort((a,b)=>hm(a.t)-hm(b.t))[0];
 }
 /* Stage 2: check the flights that the flight + hotel PACKAGE really offers (they differ from the route's loose flights) */
 const iso2b=t=>t?String(t).slice(11,16):"";
