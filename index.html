@@ -117,6 +117,7 @@ textarea{flex:1;min-width:0;resize:none;height:62px;font:inherit;font-size:15px;
 .hotelL{display:flex;align-items:baseline;gap:7px;min-width:0;font-size:15px}
 .hotelL b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hotelL .stars{flex:none;font-size:12px}
+.ppPend{opacity:.65;font-style:italic}.acNote{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 .hotelGo{border:0;background:var(--bg);border-radius:10px;padding:7px 10px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .hotelGo:hover{background:color-mix(in srgb,var(--primary) 10%,var(--bg))}
 .hotelGo .hgo{margin-left:auto;flex:none;width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;align-self:center}
@@ -3521,7 +3522,7 @@ const starStr=n=>n?"★".repeat(n):"";
 const ratingWord=r=>r>=90?"Superb":r>=85?"Excellent":r>=80?"Very good":r>=70?"Good":r>0?"Fair":"New";
 function cardHTML(o,pos){
   const {d,h,m}=o, left=S.budget-h.price, up=upgradeFor(d,h);
-  const pp=S.split?`<div class="pp">${eur(h.price/S.trip.adults)} per person</div>`:(S.trip.adults>1?`<div class="pp">${eur(h.price/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(h.price)} ${L3("total","totale","total")}</div>`:`<div class="pp">per person</div>`);
+  const pend=(typeof fcOn==="function"&&fcOn()&&FC.res[d.code]===undefined)?` <span class="ppPend">· ${L3("updating…","in aggiornamento…","actualizando…")}</span>`:""; const pp0=S.split?`<div class="pp">${eur(h.price/S.trip.adults)} per person</div>`:(S.trip.adults>1?`<div class="pp">${eur(h.price/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(h.price)} ${L3("total","totale","total")}</div>`:`<div class="pp">per person</div>`), pp=pp0.replace("</div>",pend+"</div>");
   const why=m.length?`Fits your mood: <b>${m.map(v=>VLABEL[v]).join(" + ")}</b>`:Object.keys(S.taste.v).length?`Picked from what you saved so far`:`A strong all-round weekend`;
   return `<article class="card" data-code="${d.code}" style="z-index:${10-pos};transform:translateY(${pos*10}px) scale(${1-pos*0.04});${pos>2?"opacity:0;":""}" aria-label="${d.city}, ${eur(h.price)}">
     <div class="stamp like">♥ SAVE</div><div class="stamp nope">🗑 SKIP</div>
@@ -5661,6 +5662,7 @@ function renderActs(){
   if(ALLM){ XPIN=null; document.getElementById("acPlan").innerHTML=""; renderAllActs(cs); return; }
   const n=planOf(d.code).length;
   document.getElementById("acPlan").innerHTML=n?`<button type="button" class="acGo" id="acGo">${n} ${T3("in your plan","nel tuo piano","en tu plan")} · ${T3("Go to booking","Vai alla prenotazione","Ir a reservar")} ›</button>`:"";
+  if(n&&planSum(d.code)>0) document.getElementById("acPlan").insertAdjacentHTML("beforeend",`<small class="acNote">${T3("Activities "+eur(planSum(d.code))+" are booked separately with the partner: they are not in the flight + hotel total.","Attività "+eur(planSum(d.code))+": si prenotano a parte dal partner, non sono nel totale volo + hotel.","Actividades "+eur(planSum(d.code))+": se reservan aparte con el partner, no están en el total de vuelo + hotel.")}</small>`);
   const g=document.getElementById("acGo"); if(g) g.onclick=()=>{ openSheet(d.code); setTimeout(()=>{try{wzGo(3)}catch(e){}},900) };
   const grid=document.getElementById("acGrid");
   if(!(XPIN&&XPIN.code===d.code&&grid.firstChild)){ XPT="act"; XPALL=false; XPEV=false; grid.innerHTML=`<div class="evCard"><div class="pskel" style="height:60px"></div><div class="pskel" style="height:60px"></div></div>`; }
