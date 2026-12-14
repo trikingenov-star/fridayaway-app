@@ -2411,6 +2411,10 @@ html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!importan
 #wzFlX .fxC b{font-size:15px;line-height:1.3;padding:12px 14px 0;min-height:2.6em}
 #wzFlX .fxC small{font-size:12.5px;padding:2px 14px 14px;white-space:normal}
 #wzFlX .fxC.on .fxPlus{background:#F2007D}
+
+.soloRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.soloB{display:inline-flex;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 12.5px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.soloB.wait{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
@@ -4276,7 +4280,7 @@ async function wzReview(){
     if(pr>0&&!w.logged){w.logged=1; try{trk("price_diff",{c:d.city,card:Math.round(was||0),final:Math.round(pr),fl:w.flSel==="pkg"?0:1})}catch(e){}}
     w.sumPr=pr; try{wzTT()}catch(e){}
     $("wzTotal").innerHTML=`<p class="wzExact">${L3("Exact price at lastminute.com","Prezzo esatto su lastminute.com","Precio exacto en lastminute.com")}: ${eur(pr,true)}</p><div id="wzWk">${wkHTML(d.code,pr)}</div><details class="wzDet"><summary><span>${L3("Price details and extra costs","Dettaglio prezzo e costi extra","Detalle del precio y costes extra")}</span><i>▾</i></summary>${splitHTML(d.code,pr,true)}</details>${planOf(d.code).length?planHTML(d,pr,1):""}`;
-    WZF={code:d.code,url:awin(L.url,"fa_"+w.code),pr}; wzFootRender();
+    WZF={code:d.code,url:awin(L.url,"fa_"+w.code),pr}; wzFootRender(); try{soloLoad(w,d,h)}catch(e){}
     const post=`${tqHTML(d)}${esimHTML(d)}${carHTML(d)}`;
     $("wzBody").insertAdjacentHTML("beforeend",`${promoHTML(pr)}${post?`<div class="postBook" id="postBook" hidden><span class="eyebrow">${L3("Booked? Get ready for your trip","Prenotato? Preparati al viaggio","¿Reservado? Prepara tu viaje")}</span>${post}</div>`:""}`);
     const go=$("wzFoot").querySelector(".wzGo"); if(go&&post) go.addEventListener("click",()=>{const pb=$("postBook"); if(!pb||!pb.hidden) return; pb.hidden=false; setTimeout(()=>{try{pb.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}},400)});
@@ -4979,7 +4983,42 @@ function kindOf(x){const t=String(x.t||"").toLowerCase();
   if(/tour|tuk|walk|bike|day trip|sightseeing|excursion/.test(t)) return "tour";
   return "ticket";}
 function wzFootRender(){const f=$("wzFoot"); if(!f||!WZF) return; const {url,pr}=WZF;
-  f.innerHTML=`<div class="wzGoW"><a class="checkout wzGo wzGoLm" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${L3("Continue on lastminute.com","Continua su lastminute.com","Continuar en lastminute.com")} · ${eur(pr)} ↗</span></a><small class="wzGoNote">${L3("The cart opens already filled with flight + hotel","Si apre il carrello già compilato con volo e hotel","Se abre el carrito ya con vuelo y hotel")}</small></div>`;}
+  f.innerHTML=`<div class="wzGoW"><a class="checkout wzGo wzGoLm" href="${esc_(url)}" target="_blank" rel="noopener sponsored"><span>${L3("Continue on lastminute.com","Continua su lastminute.com","Continuar en lastminute.com")} · ${eur(pr)} ↗</span></a><small class="wzGoNote">${L3("The cart opens already filled with flight + hotel","Si apre il carrello già compilato con volo e hotel","Se abre el carrito ya con vuelo y hotel")}</small>${soloHTML()}</div>`; try{soloWire()}catch(e){} }
+/* book only the flight or only the hotel (prices come from lastminute.com on their own) */
+let SOLO=null; /* {key, fl:{price,url}|null|"busy", ho:{price,hid,sid,name}|null|"busy"} */
+const soloKey=()=>[WZ&&WZ.code,S.trip.from,S.trip.to,S.trip.adults,S.trip.tOut||"",S.trip.tIn||"",WZ&&WZ.d&&hotelFor(WZ.d)&&hotelFor(WZ.d).name].join("|");
+function soloHTML(){
+  if(!SOLO||SOLO.key!==soloKey()) return ""; const f=SOLO.fl, h=SOLO.ho;
+  const lab=(v,t)=>v==="busy"?`<span class="soloB wait">${t} …</span>`:(v?`<${v.url?`a href="${esc_(v.url)}" target="_blank" rel="noopener sponsored"`:`button type="button" data-solo="ho"`} class="soloB">${t} · ${eur(v.price)} ↗</${v.url?"a":"button"}>`:"");
+  const row=lab(f,L3("Flights only","Solo volo","Solo vuelo"))+lab(h,L3("Hotel only","Solo hotel","Solo hotel"));
+  return row?`<div class="soloRow"><span>${L3("Or book just one:","Oppure prenota solo uno:","O reserva solo uno:")}</span>${row}</div>`:"";
+}
+function soloWire(){ const b=document.querySelector("#wzFoot [data-solo=ho]"); if(!b||b._w) return; b._w=1; b.onclick=async()=>{
+  const k=SOLO&&SOLO.key; if(!SOLO||!SOLO.ho||SOLO.ho==="busy") return; const h=SOLO.ho; const win=window.open("","_blank"); b.textContent="…";
+  try{
+    const r=await mcp.callTool(LM,"select_hotel_options",{search_id:h.sid,hotel_internal_id:h.hid,...DATES_()});
+    const p=(r&&r.payload)||{}; if(!p.success) throw 0;
+    const room=(p.room_options||[]).slice().sort((x,y)=>x.price-y.price)[0]; if(!room) throw 0;
+    const g=await mcp.callTool(LM,"generate_booking_link",{pricing_id:p.pricing_id,rate_id:room.rate_id});
+    const u=g&&g.payload&&g.payload.booking_url; if(!u) throw 0;
+    try{trk("book_step",{c:WZ&&WZ.d&&WZ.d.city,s:"solo_hotel"})}catch(e){}
+    const url=awin(u,"fa_ho_"+(WZ&&WZ.code)); if(win) win.location.href=url; else location.href=url;
+  }catch(e){ try{win&&win.close()}catch(_){} if(SOLO&&SOLO.key===k) SOLO.ho=null; wzFootRender(); }
+  wzFootRender(); }; }
+async function soloLoad(w,d,h){
+  const key=soloKey(); if(SOLO&&SOLO.key===key) return; SOLO={key,fl:"busy",ho:"busy"}; wzFootRender();
+  const nm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  const fl=(async()=>{ try{
+    const a={departure:ORI(),arrival:d.code,start_date:S.trip.from,end_date:S.trip.to,adults:S.trip.adults,max_results:8,sort:"price",language:uiLang()};
+    if(S.trip.tOut) a.departure_time_start=S.trip.tOut; if(S.trip.tIn) a.return_departure_time_start=S.trip.tIn;
+    const r=await mcp.callTool(LM,"search_flights",a); const f=(((r&&r.payload)||{}).flights||[]).filter(x=>x&&x.total_price>0&&x.website_link)[0];
+    SOLO.fl=f?{price:Math.round(f.total_price),url:awin(f.website_link,"fa_fl_"+d.code)}:null; }catch(e){ SOLO.fl=null } })();
+  const ho=(async()=>{ try{
+    let hit=null,sid=null;
+    for(const sort of ["recommended","price","stars"]){ const r=await mcp.callTool(LM,"search_only_hotel",{destination:d.code,date_from:S.trip.from,date_to:S.trip.to,adults:String(S.trip.adults),lang:uiLang(),max_results:20,sort}); const P=(r&&r.payload)||{}; hit=(P.products_summary||[]).find(x=>nm(x.name)===nm(h.name)); sid=P.search_id; if(hit) break; }
+    SOLO.ho=hit&&hit.price_total>0?{price:Math.round(hit.price_total),hid:hit.internal_id_hotel,sid}:null; }catch(e){ SOLO.ho=null } })();
+  await Promise.all([fl,ho]); if(SOLO&&SOLO.key===key){ try{ if(WZ&&WZ.step===3) wzFootRender() }catch(e){} }
+}
 function xpRefresh(code){const d=DATA.find(x=>x.code===code); if(!d) return; const h=hotelFor(d);
   document.querySelectorAll(`[data-xp="${code}"]`).forEach(el=>{el.innerHTML=xpRowInner(d)});
   if(h) document.querySelectorAll(`[data-xs="${code}"]`).forEach(el=>{el.innerHTML=xpSumInner(d,h)});

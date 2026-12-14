@@ -4,7 +4,7 @@
 // (select_hotel_options → generate_booking_link → get_alternative_flights → change_flight) share one session.
 
 const { callTool, openSession, ENDPOINT, rpc } = require("./_mcp");
-const ALLOWED = new Set(["search_flight_and_hotel_package","select_hotel_options","generate_booking_link","create_cart","create_checkout_link","get_alternative_flights","change_flight","search_flights"]);
+const ALLOWED = new Set(["search_flight_and_hotel_package","select_hotel_options","generate_booking_link","create_cart","create_checkout_link","get_alternative_flights","change_flight","search_flights","search_only_hotel"]);
 
 module.exports = async (req, res) => {
   res.setHeader("cache-control", "no-store");
