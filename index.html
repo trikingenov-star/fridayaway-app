@@ -725,6 +725,9 @@ header.top .brand,#setupBrand{cursor:pointer}
   .app{max-width:min(1680px,100%)}
   main[data-s="discover"]:not([hidden]){grid-template-columns:clamp(300px,25vw,420px) minmax(0,1fr) clamp(320px,27vw,460px);gap:clamp(20px,2.2vw,40px)}
   .dleft,.dinfo,.dmedia,.dright{min-width:0}
+  html body main[data-s="discover"] #matches,html body main[data-s="discover"] #liveBar,html body main[data-s="discover"] #learned{display:none!important}
+  html body main[data-s="discover"] .dleft{padding-bottom:0;margin-bottom:0}
+  html body main[data-s="discover"] .dinfo{margin-top:8px!important}
   .dinfo,.dmedia{padding-left:2px;padding-right:8px}
   .dleft{grid-column:1;grid-row:1;position:static}
   .dinfo{grid-column:1;grid-row:2;margin-top:0;align-self:start;position:sticky;top:96px}
