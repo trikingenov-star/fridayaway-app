@@ -4162,8 +4162,10 @@ async function wzLock(w,rate,rooms){
   const q=g.payload||{};
   if(!q.booking_url) throw {code:"tool_error",message:q.message||"No booking link returned"};
   const L={url:q.booking_url,sum:q.booking_summary||{},price:wzNum(q.booking_summary&&q.booking_summary.price)||(rooms.find(r=>r.rate_id===rate)||{}).price||0};
-  if(w.rate!==rate) w.alts=null;
-  w.rate=rate; w.flSel="pkg"; w.cur={sel:"pkg",L}; w.pkgPrice=L.price;
+  /* a flight picked in the Flights step must survive this step: alternatives belong to the pricing id, not to the room */
+  const keep=w.flSel&&w.flSel!=="pkg"&&(w.alts||[]).some(x=>String(x.transport_id)===w.flSel);
+  if(w.rate!==rate&&!keep) w.alts=null;
+  w.rate=rate; if(!keep) w.flSel="pkg"; w.cur=keep?null:{sel:"pkg",L}; w.pkgPrice=L.price;
   return L;
 }
 
