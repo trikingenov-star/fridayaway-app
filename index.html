@@ -4141,12 +4141,12 @@ async function wzLoadRooms(w,stepNo){
   try{
     const r1=await lmPkg({origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:30,lang:uiLang(),sort:"recommended"},h&&h.hid);
     if(!wzLive(w)||w.step!==stepNo) return false;
-    const p1=r1.payload||{}, hit=(p1.products_summary||[]).find(x=>x.internal_id_hotel===h.hid);
+    const p1=r1.payload||{}, hit=(p1.products_summary||[]).find(x=>sameH(x,h));
     if(!hit){
       const lst=p1.products_summary||[];
       if(lst.length){ setHotels(d,lst); delete S.choice[d.code]; renderDeck(); }
       w.err=`${esc_(h.name)} just sold out for these dates. We refreshed the live hotels: pick one below.`; wzGo(0); return false;}
-    const r=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:h.hid,...DATES_()});
+    const r=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:hit.internal_id_hotel,...DATES_()});
     if(!wzLive(w)||w.step!==stepNo) return false;
     const p=r.payload||{};
     if(!p.success){w.err=esc_(p.message||"This hotel is no longer available. Pick another one."); wzGo(0); return false;}
@@ -4320,7 +4320,7 @@ async function startBooking(d,h){
     const r1=await lmPkg({origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:30,lang:"it",sort:"recommended"},h&&h.hid);
     if(run!==bookCtl.n) return;
     const p1=r1.payload||{}; const list=p1.products_summary||[];
-    let hit=list.find(x=>x.internal_id_hotel===h.hid);
+    let hit=list.find(x=>sameH(x,h));
     if(!hit){
       const alt=list.filter(x=>x.stars>=Math.max(3,h.stars-1)).slice(0,3);
       area.innerHTML=`<div class="errbox">${h.name} is no longer available for these dates.</div>`+(alt.length?`<span class="eyebrow">Similar hotels available now</span>`+alt.map(x=>`<div class="hrow" role="button" tabindex="0" data-alt="${x.internal_id_hotel}"><div><div class="n">${x.name}</div><div class="d">${starStr(x.stars)} · ${x.rating?(x.rating/10).toFixed(1):"New"} · ${x.distance_km} km</div></div><div class="pr">${eur(x.price_total)}</div></div>`).join(""):"");
@@ -4552,8 +4552,8 @@ async function loadDetail(d,h){
     else{
       const r1=await lmPkg({origin:ORI(),destination:d.code,date_from:S.trip.from,date_to:S.trip.to,adults:String(S.trip.adults),max_results:30,lang:"it",sort:"recommended"},h&&h.hid);
       const p1=(r1&&r1.payload)||{}; if(!p1.search_id) throw {};
-      const hit=(p1.products_summary||[]).find(x=>x.internal_id_hotel===h.hid);
-      const r2=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:h.hid,date_from:S.trip.from,date_to:S.trip.to});
+      const hit=(p1.products_summary||[]).find(x=>sameH(x,h));
+      const r2=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:(hit&&hit.internal_id_hotel)||h.hid,date_from:S.trip.from,date_to:S.trip.to});
       const p2=(r2&&r2.payload)||{}; if(!p2.success) throw (p2.success===false?{code:"hotel_unavailable"}:{});
       const H=p2.hotel||{}, lk=s=>{const m=/\((https:\/\/[^)\s]+)\)/.exec(String(s||""));return m?m[1]:""};
       const F=x=>x?{from:x.from,to:x.to,dep:String(x.departure_time||"").slice(11,16),arr:String(x.arrival_time||"").slice(11,16),min:x.duration_minutes||0,carrier:x.carrier_code||"",num:x.flight_number||"",direct:!!x.direct}:null;
@@ -6201,6 +6201,8 @@ function instMaybe(why){
 }
 
 /* ===== 27 Nov review: profile page, interests that sort the deck, weekly streak, flight-first booking, group offers ===== */
+const nzN=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const sameH=(x,h)=>!!x&&!!h&&(x.internal_id_hotel===h.hid||(typeof h.hid==="string"&&!!h.name&&nzN(x.name)===nzN(h.name)));
 function L3(en,it,es){const l=document.documentElement.lang; return l==="it"?it:l==="es"?(es||en):en}
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k); return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -6423,9 +6425,9 @@ function wzFlX(){
 /* flight step: load the package's real flights for the hotel shown, silently (reused by the next steps) */
 /* package search that makes sure the card's hotel is in the results: the API returns max 30 per sort,
    so when the hotel isn't in "recommended" we also try "stars" and "price" (e.g. a 5* hotel in Cagliari was #31) */
-async function lmPkg(args,hid){ let first=null;
+async function lmPkg(args,hid){ let first=null; let nm=""; try{ if(typeof hid==="string"&&/^Q[A-Za-z0-9_-]{20,}$/.test(hid)){ const t=JSON.parse(decodeURIComponent(escape(atob(hid.slice(1).replace(/-/g,"+").replace(/_/g,"/"))))); nm=nzN(t.n) } }catch(e){}
   for(const sort of ["recommended","stars","price"]){ const r=await mcp.callTool(LM,"search_flight_and_hotel_package",{...args,sort}); if(!first) first=r;
-    const L=((r&&r.payload)||{}).products_summary||[]; if(!hid||L.some(x=>x.internal_id_hotel===hid)) return r; }
+    const L=((r&&r.payload)||{}).products_summary||[]; if(!hid||L.some(x=>x.internal_id_hotel===hid||(nm&&nzN(x.name)===nm))) return r; }
   return first; }
 /* one lookup per hotel even when several parts of step 1 ask at once */
 function wzPeekFlights(w){ const h=hotelFor(w.d), k=(h&&h.hid)+"|"+uiLang(); if(w._pk&&w._pkK===k) return w._pk; w._pkK=k; w._pk=wzPeek0(w); w._pk.then(p=>{ if(!p&&w._pkK===k) w._pk=null }); return w._pk; }
@@ -6438,8 +6440,8 @@ async function wzPeek0(w){
       const dt=DET[dk]; if(dt&&dt!=="busy"&&dt.raw&&dt.raw.pricing_id&&Date.now()-dt.at<6*60000&&wzLive(w)){
         w.p={...dt.raw,hid:h.hid,lang:uiLang()}; w.sid=dt.raw.sid; w.cur=null; w.pkgPrice=null; w.alts=null; w.flSel="pkg"; w.rate=null; return w.p; }
       const r1=await lmPkg({origin:ORI(),destination:d.code,...DATES_(),adults:String(S.trip.adults),max_results:30,lang:uiLang(),sort:"recommended"},h&&h.hid);
-      const p1=r1.payload||{}, hit=(p1.products_summary||[]).find(x=>x.internal_id_hotel===h.hid); if(!hit||!wzLive(w)) return null;
-      const r=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:h.hid,...DATES_()});
+      const p1=r1.payload||{}, hit=(p1.products_summary||[]).find(x=>sameH(x,h)); if(!hit||!wzLive(w)) return null;
+      const r=await mcp.callTool(LM,"select_hotel_options",{search_id:p1.search_id,hotel_internal_id:hit.internal_id_hotel,...DATES_()});
       const p=r.payload||{}; if(!p.success||!wzLive(w)) return null;
       if(!(w.p&&w.p.hid===h.hid&&w.p.lang===uiLang())){ w.p={...p,hid:h.hid,lang:uiLang()}; w.sid=p1.search_id; w.cur=null; w.pkgPrice=null; w.alts=null; w.flSel="pkg"; w.rate=null; }
     }
