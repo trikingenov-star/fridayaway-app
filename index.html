@@ -2290,7 +2290,17 @@ html body .setup.pop[data-m]:not([data-m="full"]) .setupIn #setupGo{padding:13px
 @media (min-width:1024px){
   html body main[data-s="saved"]>.sec{max-width:1180px!important;display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:28px;align-items:start}
   html body main[data-s="saved"]>.sec>*{grid-column:1}
-  html body main[data-s="saved"]>.sec>#savedEv{grid-column:2;grid-row:1 / span 8;position:sticky;top:calc(var(--hdH,62px) + 70px);max-height:calc(100vh - var(--hdH,62px) - 90px);overflow:auto;margin-top:0!important;scrollbar-width:thin}
+  html body main[data-s="saved"]>.sec{grid-template-columns:minmax(0,1fr)!important}
+  html body main[data-s="saved"]>.sec>#savedEv{grid-column:1;grid-row:auto;position:static;max-height:none;overflow:visible;margin-top:18px!important;min-width:0}
+}
+/* desktop carousels: visible thin scrollbar, drag with the mouse, arrow buttons (added by faCarousels) */
+@media (hover:hover) and (pointer:fine){
+  .acCar,.actTiles,.meRow,.vxRow,.xcRow,.fxRow,.msRow,.svRow,.pfStrip,.pthumbs{scrollbar-width:thin!important;scroll-snap-type:none!important;cursor:grab;scrollbar-color:rgba(120,120,140,.55) transparent}
+  .acCar::-webkit-scrollbar,.actTiles::-webkit-scrollbar,.meRow::-webkit-scrollbar,.vxRow::-webkit-scrollbar,.xcRow::-webkit-scrollbar,.fxRow::-webkit-scrollbar,.msRow::-webkit-scrollbar,.svRow::-webkit-scrollbar{display:block!important;height:8px}
+  .acCar::-webkit-scrollbar-thumb,.actTiles::-webkit-scrollbar-thumb,.meRow::-webkit-scrollbar-thumb,.vxRow::-webkit-scrollbar-thumb,.xcRow::-webkit-scrollbar-thumb,.fxRow::-webkit-scrollbar-thumb,.msRow::-webkit-scrollbar-thumb,.svRow::-webkit-scrollbar-thumb{background:rgba(120,120,140,.5);border-radius:6px}
+  .faDrag{cursor:grabbing!important;user-select:none}.faDrag a,.faDrag img{pointer-events:none}
+  .faNav{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;font:700 20px/1 Inter,sans-serif;display:none;place-items:center;padding:0}
+  .faNav.l{left:-6px}.faNav.r{right:-6px}.faNav.on{display:grid}
 }
 /* intro full screen (first visit), one-time tips */
 .faTip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:10px;width:min(420px,calc(100vw - 24px));box-sizing:border-box;padding:11px 12px;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 12px 34px rgba(20,20,60,.22);border:1px solid var(--line);animation:fadeIn .2s ease;transition:opacity .25s}
@@ -7301,6 +7311,35 @@ main[data-s="profile"]>.sec{max-width:980px}
   const dl=document.querySelector(".dleft"); if(dl) new MutationObserver(q).observe(dl,{childList:true});
   document.addEventListener("click",()=>setTimeout(q,60),true);
   q(); setTimeout(q,700); setTimeout(q,2000);
+})();
+
+/* desktop: every horizontal carousel can be dragged with the mouse and has arrow buttons (rows are re-rendered often, so we watch the DOM) */
+(function faCarousels(){
+  try{ if(!matchMedia("(hover:hover) and (pointer:fine)").matches) return; }catch(e){ return; }
+  const SEL=".acCar,.actTiles,.meRow,.vxRow,.xcRow,.fxRow,.msRow,.svRow,.pfStrip";
+  const upd=r=>{ const n=r._fn; if(!n) return; const o=r.scrollWidth>r.clientWidth+8; n[0].classList.toggle("on",o&&r.scrollLeft>4); n[1].classList.toggle("on",o&&r.scrollLeft<r.scrollWidth-r.clientWidth-4); };
+  const setup=r=>{
+    if(r._fa) return; r._fa=1;
+    r.style.scrollBehavior="auto";
+    const par=r.parentElement; if(par){ if(getComputedStyle(par).position==="static") par.style.position="relative";
+      if(!par.querySelector(":scope>.faNav")&&!par.querySelector(":scope>.svNav")){
+        const mk=(c,t)=>{const b=document.createElement("button");b.type="button";b.className="faNav "+c;b.setAttribute("aria-label",c==="l"?"Previous":"Next");b.textContent=t;b.onclick=e=>{e.preventDefault();e.stopPropagation();r.style.scrollBehavior="smooth";r.scrollBy({left:(c==="l"?-1:1)*r.clientWidth*.8});setTimeout(()=>{r.style.scrollBehavior="auto";upd(r)},450)};par.appendChild(b);return b};
+        r._fn=[mk("l","‹"),mk("r","›")];
+      }
+    }
+    r.addEventListener("scroll",()=>upd(r),{passive:true});
+    let x0=0,s0=0,down=false,moved=false;
+    r.addEventListener("mousedown",e=>{ if(e.button!==0) return; down=true; moved=false; x0=e.clientX; s0=r.scrollLeft; });
+    window.addEventListener("mousemove",e=>{ if(!down) return; const dx=e.clientX-x0; if(!moved&&Math.abs(dx)>5){moved=true; r.classList.add("faDrag")} if(moved){ r.scrollLeft=s0-dx; e.preventDefault() } });
+    window.addEventListener("mouseup",()=>{ if(!down) return; down=false; if(moved){ setTimeout(()=>r.classList.remove("faDrag"),0) } });
+    r.addEventListener("click",e=>{ if(moved){ e.preventDefault(); e.stopPropagation(); moved=false } },true);
+    /* a plain mouse wheel over a carousel that cannot scroll vertically anyway: let shift+wheel and trackpads work natively; plain wheel keeps scrolling the page */
+    upd(r);
+  };
+  const scan=()=>{ document.querySelectorAll(SEL).forEach(r=>{ setup(r); upd(r) }) };
+  let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(scan,120) }).observe(document.body,{childList:true,subtree:true});
+  addEventListener("resize",()=>{ clearTimeout(t); t=setTimeout(scan,120) });
+  scan();
 })();
 </script>
 </body>
