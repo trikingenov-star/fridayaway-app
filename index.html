@@ -722,8 +722,10 @@ header.top .brand,#setupBrand{cursor:pointer}
   .dright{grid-column:2;grid-row:1/span 3}
 }
 @media (min-width:1200px){
-  .app{max-width:1380px}
-  main[data-s="discover"]:not([hidden]){grid-template-columns:310px minmax(0,1fr) 330px;gap:28px}
+  .app{max-width:min(1680px,100%)}
+  main[data-s="discover"]:not([hidden]){grid-template-columns:clamp(300px,25vw,420px) minmax(0,1fr) clamp(320px,27vw,460px);gap:clamp(20px,2.2vw,40px)}
+  .dleft,.dinfo,.dmedia,.dright{min-width:0}
+  .dinfo,.dmedia{padding-left:2px;padding-right:8px}
   .dleft{grid-column:1;grid-row:1;position:static}
   .dinfo{grid-column:1;grid-row:2;margin-top:0;align-self:start;position:sticky;top:96px}
   .dright{grid-column:2;grid-row:1/span 2}
@@ -2295,10 +2297,10 @@ html body .setup.pop[data-m]:not([data-m="full"]) .setupIn #setupGo{padding:13px
 }
 /* desktop carousels: visible thin scrollbar, drag with the mouse, arrow buttons (added by faCarousels) */
 @media (hover:hover) and (pointer:fine){
-  .acCar,.actTiles,.meRow,.vxRow,.xcRow,.fxRow,.msRow,.svRow,.pfStrip,.pthumbs{scrollbar-width:thin!important;scroll-snap-type:none!important;cursor:grab;scrollbar-color:rgba(120,120,140,.55) transparent}
+  .acCar,.actTiles,.meRow,.vxRow,.xcRow,.fxRow,.msRow,.svRow,.pfStrip,.pthumbs{scrollbar-width:thin!important;scroll-snap-type:x proximity!important;scroll-padding:0 12px;cursor:grab;scrollbar-color:rgba(120,120,140,.55) transparent}
   .acCar::-webkit-scrollbar,.actTiles::-webkit-scrollbar,.meRow::-webkit-scrollbar,.vxRow::-webkit-scrollbar,.xcRow::-webkit-scrollbar,.fxRow::-webkit-scrollbar,.msRow::-webkit-scrollbar,.svRow::-webkit-scrollbar{display:block!important;height:8px}
   .acCar::-webkit-scrollbar-thumb,.actTiles::-webkit-scrollbar-thumb,.meRow::-webkit-scrollbar-thumb,.vxRow::-webkit-scrollbar-thumb,.xcRow::-webkit-scrollbar-thumb,.fxRow::-webkit-scrollbar-thumb,.msRow::-webkit-scrollbar-thumb,.svRow::-webkit-scrollbar-thumb{background:rgba(120,120,140,.5);border-radius:6px}
-  .faDrag{cursor:grabbing!important;user-select:none}.faDrag a,.faDrag img{pointer-events:none}
+  .faDrag{cursor:grabbing!important;user-select:none;scroll-snap-type:none!important}.faDrag a,.faDrag img{pointer-events:none}
   .faNav{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;font:700 20px/1 Inter,sans-serif;display:none;place-items:center;padding:0}
   .faNav.l{left:-6px}.faNav.r{right:-6px}.faNav.on{display:grid}
 }
