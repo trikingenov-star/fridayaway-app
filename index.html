@@ -2730,7 +2730,7 @@ const I18N=(()=>{
   "central":"in centro","food":"cibo","sea":"mare","city":"città","culture":"cultura","nightlife":"vita notturna","relax":"relax","relax & spa":"relax e spa","value for money":"qualità/prezzo","4★ and up":"4★ e più",
   "Backpack mode":"Modalità zaino","Smart & cheap":"Furbo e low cost","Sweet spot":"Il giusto mezzo","Treat yourselves":"Concedetevi un lusso","Imperial suite":"Suite imperiale",
   "★ YOUR #1 OF TOP 3":"★ IL TUO #1 DELLA TOP 3","⭐ Guest rating":"⭐ Voto degli ospiti","Guest rating":"Voto degli ospiti","📍 Hotel to centre":"📍 Distanza dal centro","To centre":"Dal centro",
-  "🔒 Waiting":"🔒 In attesa","🕑 Time there":"🕑 Tempo sul posto","☀️ Typical high":"☀️ Massima tipica","Typical high":"Massima tipica",
+  "🔒 Waiting":"🔒 In attesa","🕑 Time there":"🕑 Tempo sul posto","☀️ Typical high":"☀️ Temp. media","Typical high":"Temp. media",
   "A strong all-round weekend":"Un weekend forte su tutto","Almost there…":"Quasi fatto…","Arrives at Tenerife North, leaves from Tenerife South":"Arrivo a Tenerife Nord, ripartenza da Tenerife Sud",
   "Cancellation":"Cancellazione","Checking flights":"Controllo i voli","Checking flights from your city…":"Controllo i voli dalla tua città…","Checking real flight times":"Controllo gli orari reali dei voli",
   "Checking today's price for this weekend…":"Controllo il prezzo di oggi per questo weekend…","Clear times":"Cancella orari","Comparing hotels for your dates…":"Confronto gli hotel per le tue date…",
@@ -3578,7 +3578,7 @@ function renderDeck(){
     setHook(null);
     const none=S.filterOn&&!S.poolN;
     w.innerHTML=none?`<div class="empty"><h3>No match</h3><p class="muted">Raise the budget or drop a filter.</p><button class="btn" id="again">Show all</button></div>`
-      :`<div class="empty"><h3>That's all</h3><p class="muted">${S.saved.length?`${S.saved.length} saved`:"Nothing saved yet"}</p><button class="btn" id="again">Start over</button></div>`;
+      :`<div class="empty"><h3>${L3("That's all","Hai finito","Eso es todo")}</h3><p class="muted">${S.saved.length?`${S.saved.length} ${L3("saved","salvate","guardadas")}`:L3("Nothing saved yet","Ancora nulla di salvato","Nada guardado aún")}</p><button class="btn" id="again">Start over</button></div>`;
     $("again").onclick=()=>{if(none)S.filterOn=false;S.seen.clear();renderDeck()};renderLearned();return}
   w.innerHTML=deck.slice(0,4).map((o,i)=>cardHTML(o,i)).reverse().join("");
   const top=w.querySelector(`.card[data-code="${deck[0].d.code}"]`);
@@ -3935,7 +3935,7 @@ function decide(code,liked){
   S.swipes=(S.swipes||0)+1; if(liked) S.likes=(S.likes||0)+1;
   if(!S.together.on){ const inn=typeof AC!=="undefined"&&AC.tok&&AC.user;
     if(S.swipes===3&&!inn){ if(!SU.sc){const n=S.likes||0; SU.sc=n>=3?"a":n===2?"b":n===1?"c":"d";} try{signupMaybe("third_swipe")}catch(e){} }
-    else if(S.likes>=3&&liked) try{instMaybe("three_saves")}catch(e){}
+    
     else if(S.swipes>=6&&inn) try{alertMaybe("swipes")}catch(e){} }
   swPillOff();
   if(S.swipes>=3){const da=document.querySelector(".deckarea");da&&da.classList.add("calm");}
@@ -5588,7 +5588,7 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.prevent
 function showTab(t){
   document.querySelectorAll(".screen").forEach(s=>s.hidden=s.dataset.s!==t);
   document.querySelectorAll(".tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t||(t==="case"&&b.dataset.tab==="drop")?"page":"false"));
-  if(t==="saved"){ renderSaved(); try{svKeepMaybe()}catch(e){} }
+  if(t==="saved"){ renderSaved(); try{svKeepMaybe()}catch(e){} try{if(S.saved&&S.saved.length) instMaybe("saved_tab")}catch(e){} }
   { const sb=document.getElementById("svBtn"); if(sb) sb.classList.toggle("on",t==="saved"); } if(t==="acts") renderActs(); if(t==="together") renderTogether(); if(t==="drop") renderDrop(); if(t==="profile") renderProfile();
   try{pillSync()}catch(e){}
   window.scrollTo(0,0);
@@ -5851,7 +5851,7 @@ const STANDALONE=!window.claude&&/^https?:$/.test(location.protocol);
 const AL={};
 const alertDone=()=>{try{return localStorage.getItem("fa_alert")==="1"}catch(e){return false}};
 function alertMaybe(src){
-  if(alertDone()||Date.now()-(window.__popAt||0)<25000) return;
+  if(alertDone()||window.__popAt) return;
   let seen=false; try{seen=!!localStorage.getItem("fa_alert_seen")}catch(e){} if(seen) return;
   try{localStorage.setItem("fa_alert_seen","1")}catch(e){}
   setTimeout(()=>{ const ac=$("acOv"); if($("setup").hidden&&$("layer").innerHTML===""&&!(ac&&!ac.hidden)) alertOpen(src); },700);
@@ -6004,12 +6004,12 @@ function waAfterSave(code){
   if(waLS("fa_wa_no")==="1") return; try{ if(npFq()==="0"||!npOn("pa")) return }catch(e){}
   const em=waEmail(), set=JSON.parse(waLS("fa_wa_set")||"{}"); if(set[code]) return;
   if(em&&waLS("fa_wa_ok")==="1"){ waPost(code,em).then(ok=>{if(ok)toast(L3("🔔 Alert on for "+d.city,"🔔 Avviso attivo per "+d.city,"🔔 Aviso activo para "+d.city))}); return; }
-  const n=++WA.n; if(n>1) return;
+  const n=++WA.n; if(n!==2||window.__popAt) return;
   setTimeout(()=>{ if($("layer").innerHTML||document.getElementById("waOv")) return; waOpen(code); },450);
 }
 function waOpen(code){
   const d=DATA.find(x=>x.code===code); if(!d) return; const sv=S.saved.find(x=>x.code===code), h=(sv&&d.hotels[sv.j])||d.hotels[0]; if(!h) return;
-  const have=waEmail(), o=document.createElement("div"); o.className="hpOv"; o.id="waOv"; try{trk("alert_shown",{c:cityOf(code)})}catch(e){}
+  const have=waEmail(), o=document.createElement("div"); window.__popAt=Date.now(); o.className="hpOv"; o.id="waOv"; try{trk("alert_shown",{c:cityOf(code)})}catch(e){}
   o.innerHTML=`<div class="hpBox waBox" role="dialog" aria-label="${L3("Price alert","Avviso di prezzo","Aviso de precio")}"><b class="hpT">♥ ${L3(d.city+" saved",d.city+" salvata",d.city+" guardada")}</b><p>${L3("Want a heads-up if the price drops, so you don't have to check again?","Vuoi un avviso se il prezzo scende, così non devi ricontrollare?","¿Quieres un aviso si baja el precio, para no tener que volver a mirar?")}</p>
   <div class="waOpt on"><span><b>${L3("Tell me if it drops","Avvisami se scende","Avísame si baja")}</b><small>${L3("Below","Sotto","Por debajo de")} ${eur(h.price)} · ${dfmt(S.trip.from)} – ${dfmt(S.trip.to)}</small></span><i>✓</i></div>
   ${have?`<p class="waEm">${esc_(have)}</p>`:`<input type="email" id="waEm" class="waIn" inputmode="email" autocomplete="email" placeholder="${L3("Your email","La tua email","Tu email")}">`}
@@ -6268,7 +6268,7 @@ syncInstall();
 function instMaybe(why){
   if(!canInstallHere()) return;
   let seen=false; try{seen=!!localStorage.getItem("fa_inst_seen")}catch(e){}
-  if(seen||Date.now()-(window.__popAt||0)<25000) return;
+  if(seen||window.__popAt) return;
   try{localStorage.setItem("fa_inst_seen","1")}catch(e){} window.__popAt=Date.now();
   setTimeout(()=>{ if(canInstallHere()&&document.getElementById("setup").hidden) instOpen(why); },900);
 }
