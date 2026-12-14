@@ -4913,7 +4913,9 @@ function actAnchor(d){
   if(typeof WZ!=="undefined"&&WZ&&WZ.code===d.code){const h=hotelFor(d),g=h&&hotelGeo(d,h); if(g) return {la:g[0],lo:g[1],src:"h"}; return null}
   const p=geoPos(),c=GEO[d.code]; if(p&&c&&kmD(p.la,p.lo,c[0],c[1])<60) return {la:p.la,lo:p.lo,src:"u"}; return null}
 function actList(d){
-  const j=vxNow(d), L=vxOk(j)?j.items:[]; const a=actAnchor(d); if(!a) return L;
+  const j=vxNow(d); let L=vxOk(j)?j.items:[]; const gc=GEO[d.code];
+  if(gc) L=L.filter(x=>!(x&&isFinite(x.la)&&isFinite(x.lo))||kmD(gc[0],gc[1],x.la,x.lo)<=150); /* drop activities located in another city (e.g. Los Angeles for Valencia) */
+  const a=actAnchor(d); if(!a) return L;
   const w=L.filter(x=>x&&isFinite(x.la)&&isFinite(x.lo)); if(w.length<3) return L;
   const t=L.map((x,i)=>({x,i,k:x&&isFinite(x.la)&&isFinite(x.lo)?kmD(a.la,a.lo,x.la,x.lo):1e9}));
   t.sort((p,q)=>p.k-q.k||p.i-q.i); return t.map(o=>Object.assign({},o.x,o.k<1e9?{_km:o.k,_src:a.src}:{}))}
