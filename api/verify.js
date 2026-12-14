@@ -7,13 +7,23 @@ const hm = (s) => { const [h, m] = String(s || "0:0").split(":").map(Number); re
 const ok = (t, min) => !min || !t || hm(t) >= hm(min);
 const iso = (x) => (x ? String(x).slice(11, 16) : "");
 
+// search_flights now answers { flights: [{ airlines, legs: [{ from, to, departure: ISO, arrival: ISO, stops }] }] } (it used to give flat "departure": "MXP 19:30").
+// Read both shapes, and re-check the time ourselves instead of trusting the filter.
+function flightLeg(x) {
+  if (!x) return null;
+  const l = Array.isArray(x.legs) && x.legs[0];
+  if (l && l.departure) {
+    const t = String(l.departure).slice(11, 16);
+    return { ap: l.from || "", t, to: `${l.to || ""} ${String(l.arrival || "").slice(11, 16)}`.trim(), air: (x.airlines || [])[0] || "", stops: l.stops === 0 ? "Direct" : `${l.stops || 1} stop` };
+  }
+  if (x.departure) { const [ap, tm] = String(x.departure).split(" "); return { ap, t: tm, to: String(x.arrival || ""), air: x.airline || "", stops: x.stops || "" }; }
+  return null;
+}
 async function legAfter(dep, arr, date, t, a) {
-  const r = await callTool("search_flights", { departure: dep, arrival: arr, start_date: date, departure_time_start: t, departure_time_end: "23:59", adults: Number(a), max_results: 3 });
-  const list = ((r.payload && r.payload.flights) || []).filter((x) => x && x.departure);
+  const r = await callTool("search_flights", { departure: dep, arrival: arr, start_date: date, departure_time_start: t, departure_time_end: "23:59", adults: Number(a), max_results: 10 });
+  const list = ((r.payload && r.payload.flights) || []).map(flightLeg).filter((f) => f && f.t && ok(f.t, t));
   if (!list.length) return null;
-  const f = list.slice().sort((x, y) => hm(String(x.departure).split(" ")[1]) - hm(String(y.departure).split(" ")[1]))[0];
-  const [ap, tm] = String(f.departure).split(" ");
-  return { ap, t: tm, to: String(f.arrival || ""), air: f.airline || "", stops: f.stops || "" };
+  return list.slice().sort((x, y) => hm(x.t) - hm(y.t))[0];
 }
 
 async function pkgVerify(o, d, f, t, a, tOut, tIn, budget) {
