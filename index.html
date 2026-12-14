@@ -776,7 +776,7 @@ header.top .brand,#setupBrand{cursor:pointer}
 .sbNav.l{left:10px}.sbNav.r{right:10px}
 
 /* simple card: only price, flights and hotel (no facts block, step-up, deal %, notes) */
-article.card .cardFacts .cf4 div+div,article.card .cardFacts .cdRow,article.card .upg,article.card .xpSum,article.card .dealTag,article.card .dealNote,article.card .pver,article.card .exactNote,article.card .warnline{display:none!important}
+article.card .cardFacts .cf4 div+div,article.card .upg,article.card .xpSum,article.card .dealTag,article.card .dealNote,article.card .pver,article.card .exactNote,article.card .warnline{display:none!important}
 
 .hotelCi{font-size:13px;color:var(--muted);margin:6px 0 0}.hcSub.hotelCi{color:#fff}
 /* ===== max flight time ===== */
@@ -1495,6 +1495,9 @@ main[data-s="profile"]>.sec{max-width:720px;margin-left:auto;margin-right:auto}
 .userBtn.hasAv svg,.userBtn.hasAv .uIn{display:none!important}
 .userBtn.hasAv .uAv{display:grid;place-items:center;width:100%;height:100%}
 .userBtn .uAv img{width:100%;height:100%;object-fit:cover}
+
+/* desktop: the top trip bar already has the filters, so no second "Customize" search bar */
+@media (min-width:1024px){#sumBar{display:none!important}}
 
 /* ===== round 2 feedback (29 Nov) ===== */
 /* 1: links that leave the app come after Book */
@@ -3984,7 +3987,7 @@ function openPriceSheet(code){
 }
 let PDOPEN=null;
 function goHotel(){
-  if(!matchMedia("(min-width:960px)").matches){ if(deck[0]) openHC(deck[0].d.code); return }
+  if(deck[0]) openHC(deck[0].d.code); return;
   const M=$("dMedia"); if(!M||M.hidden) return;
   try{trk("hotel_section",{c:deck[0]?cityOf(deck[0].d.code):""})}catch(e){}
   if(matchMedia("(min-width:960px)").matches){ M.scrollTo({top:0,behavior:"smooth"}); }
