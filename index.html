@@ -3299,7 +3299,7 @@ function liveBar(){loadUI();const b=$("liveBar"); if(!b) return;
   else b.hidden=true;}
 let rT=0; function renderSoon(){ if(rT) return; rT=setTimeout(()=>{rT=0; renderDeck();},350); }
 function setHotels(d,list){d.at=Date.now();
-  d.hotels=(list||[]).map((x,j)=>({j,name:x.name,stars:x.stars||0,rating:x.rating||0,reviews:x.reviews||0,km:x.distance_km,fac:x.facilities||[],price:x.price_total,flex:!!x.cancellable,hid:x.internal_id_hotel,img:x.image||""}));
+  d.hotels=(list||[]).map((x,j)=>({j,name:x.name,stars:x.stars||0,rating:x.rating||0,reviews:x.reviews||0,km:x.distance_km,fac:x.facilities||[],price:x.price_total,flex:!!x.cancellable,hid:x.internal_id_hotel,ty:x.type||"",img:x.image||""}));
   if(list&&list[0]){d.direct=!!list[0].flight_direct;d.carrier=list[0].carrier||d.carrier;d.fly=d.direct?"Direct":"1 stop"}
 }
 async function liveOne(d,from,to,ad){
@@ -3307,7 +3307,7 @@ async function liveOne(d,from,to,ad){
   try{
     const r=await mcp.callTool(LM,"search_flight_and_hotel_package",{origin:ORI(),destination:d.code,date_from:from,date_to:to,adults:String(ad),max_results:6,lang:"it",sort:"recommended"});
     const list=((r.payload||{}).products_summary)||[];
-    d.at=Date.now();d.hotels=list.map((x,j)=>({j,name:x.name,stars:x.stars||0,rating:x.rating||0,reviews:x.reviews||0,km:x.distance_km,fac:x.facilities||[],price:x.price_total,flex:!!x.cancellable,hid:x.internal_id_hotel,img:x.image||""}));
+    d.at=Date.now();d.hotels=list.map((x,j)=>({j,name:x.name,stars:x.stars||0,rating:x.rating||0,reviews:x.reviews||0,km:x.distance_km,fac:x.facilities||[],price:x.price_total,flex:!!x.cancellable,hid:x.internal_id_hotel,ty:x.type||"",img:x.image||""}));
     if(list[0]){d.direct=!!list[0].flight_direct;d.carrier=list[0].carrier||d.carrier;d.fly=d.direct?"Direct":"1 stop"}
   }catch(e){ if(e&&CONN_ERR.includes(e.code)) throw e; d.hotels=[]; }
   d.hrs=d.more?null:d.hrs;
@@ -4490,7 +4490,9 @@ function openEvents(code){
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".evPill,.wzEvS"); if(b){e.stopPropagation();openEvents(b.dataset.ev);}});
 
-const hotelLine=h=>`<button class="hotelL hotelGo" data-hgo="1" aria-label="See ${esc_(h.name)}: photos, rooms and details"><span aria-hidden="true">🏨</span><b>${esc_(h.name)}</b><span class="stars">${starStr(h.stars)}</span><i class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button>`;
+const TYL={apartments:["Apartment","Appartamento","Apartamento"],bed_and_breakfasts:["B&B","B&B","B&B"],guest_houses:["Guest house","Casa ospiti","Casa de huéspedes"],riads:["Riad","Riad","Riad"],villas:["Villa","Villa","Villa"],hostels:["Hostel","Ostello","Hostal"],aparthotels:["Aparthotel","Aparthotel","Aparthotel"],country_houses:["Country house","Casa di campagna","Casa rural"],resorts:["Resort","Resort","Resort"],campsites:["Camping","Campeggio","Camping"]};
+const tyLab=h=>{const t=h&&h.ty&&TYL[h.ty]; return t&&!(h.stars>0&&h.ty==="resorts")?L3(t[0],t[1],t[2]):""};
+const hotelLine=h=>`<button class="hotelL hotelGo" data-hgo="1" aria-label="See ${esc_(h.name)}: photos, rooms and details"><span aria-hidden="true">🏨</span><b>${esc_(h.name)}</b><span class="stars">${tyLab(h)||starStr(h.stars)}</span><i class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button>`;
 function cardFactsInner(d,h){
   const det=DET[detKey(d,h)], ok=det&&det!=="busy", hrs=hoursWith(d,det), wait=det==="busy"||(det===undefined&&!!mcp);
   const tiles=`<div class="cf4"><div><span>☀️ Typical high</span><b>${d.temp}°C</b></div><div><span>🕑 Time there</span><b>${hrs>0?hrs+" h":"—"}</b></div></div>`;
