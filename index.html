@@ -371,7 +371,7 @@ details.more[open] .when{margin-top:8px}
 html body #gBar .pillBar{display:flex!important;position:static!important;left:auto;right:auto;bottom:auto;margin:0!important;max-width:none;box-shadow:0 2px 10px rgba(20,20,60,.08)}
 .pother .okT{color:#fff;background:#F2007D;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:15px;flex:none}.wzBackA{font-size:24px;line-height:1;padding:4px 10px}.wzSteps .done{cursor:pointer}
 .tmTog{display:none;border:0;background:var(--c-grey,#eceaf6);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;justify-self:start}
-.setup[data-m="date"] .tmTog{display:inline-block!important;grid-column:1/-1}
+.setup[data-m="date"] .tmTog{display:inline-block!important;grid-column:1/-1}.fdTog[aria-pressed="true"]{background:var(--ink);color:var(--app)}
 .setup[data-m="date"]:not(.tmOpen) .when label:nth-child(4),.setup[data-m="date"]:not(.tmOpen) .when label:nth-child(5){display:none!important}
 .setup[data-m="date"].tmOpen .when label:nth-child(4),.setup[data-m="date"].tmOpen .when label:nth-child(5){display:grid!important}
 .totalbox{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:14px 16px;border-radius:14px;background:var(--primary);color:#fff}.totalbox span{font-size:13px;font-weight:600;opacity:.9}.totalbox b{grid-row:span 2;font-size:24px;letter-spacing:-.02em}.totalbox small{font-size:12px;opacity:.85}
@@ -2492,6 +2492,7 @@ html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!importan
         <label>Fly home after<input id="tIn" type="time"></label>
         <label>Adults<select id="adults"><option selected>1</option><option>2</option><option>3</option><option>4</option></select></label>
         <button type="button" class="tmTog" id="tmTog"></button>
+        <button type="button" class="tmTog fdTog" id="fdTog" aria-pressed="false">📅 Flexible dates</button>
         <button class="go" id="applyTrip" style="height:38px;align-self:end">Update</button>
       </div>
       </details>
@@ -6779,6 +6780,8 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
     b.onclick=()=>{ask.classList.toggle("det");b.textContent=lab()}; window.addEventListener("fa-lang",()=>{b.textContent=lab()});
     const cs=ask.querySelectorAll(".chipSet"); if(cs[0]) cs[0].classList.add("moodSet"); if(cs[1]) cs[1].classList.add("filtSet"); const wh=ask.querySelector("details.more .when"); if(wh&&!ask.querySelector(".timeLbl")){ const tl=document.createElement("span"); tl.className="chipLbl timeLbl"; tl.setAttribute("translate","no"); const tt=()=>{tl.textContent=bpT("Flight times","Orari dei voli","Horarios de vuelo")}; tt(); window.addEventListener("fa-lang",tt); wh.parentNode.insertBefore(tl,wh); } const gb=ask.querySelector("#liveStatus"); ask.insertBefore(b,gb||null);
   }
+  const fdT=$("fdTog"); if(fdT){ const fl=()=>{fdT.textContent="📅 "+L3("Flexible dates","Date flessibili","Fechas flexibles"); fdT.setAttribute("aria-pressed",String(!!S.fd))}; fl(); window.addEventListener("fa-lang",fl); try{ new MutationObserver(fl).observe($("setup"),{attributes:true,attributeFilter:["data-m","hidden"]}) }catch(e){}
+    fdT.onclick=()=>{ S.fd=!S.fd; try{trk("fdates_toggle",{on:S.fd,from:"dates"})}catch(e){} if(!S.fd) S.fdb={}; fl(); renderDeck(); if(S.fd){ try{toast(L3("Showing the cheapest weekend for each destination","Mostro il weekend più economico di ogni meta","Mostrando el fin de semana más barato de cada destino"))}catch(e){} fdRun() } } }
   const tt=$("tmTog"); if(tt){ const lab=()=>bpT("Times","Orari","Horarios")+($("setup").classList.contains("tmOpen")?" ▴":" ▾"); tt.textContent=lab(); tt.onclick=()=>{$("setup").classList.toggle("tmOpen");tt.textContent=lab()}; window.addEventListener("fa-lang",()=>{tt.textContent=lab()}); const _os=window.openSetup; }
   pillSync();
 })();
