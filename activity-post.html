@@ -71,6 +71,7 @@ textarea{min-height:170px}
         <label class="f">Partenza da<input type="text" id="lo" value="Milano" autocomplete="off"></label>
       </div>
       <datalist id="lcl"></datalist>
+      <label class="f">Scritta in copertina (vuota = automatica)<input type="text" id="lh" maxlength="90" autocomplete="off"></label>
       <div class="fg" id="lf"></div>
       <span class="hint" id="lhint"></span>
     </section>
@@ -274,9 +275,9 @@ $("lcl").innerHTML=CITIES.map(c=>`<option value="${c[2]}">`).join("");
 $("lcats").innerHTML=LCATS.map((c,i)=>`<label><input type="radio" name="lcat" value="${c.k}" ${i?"":"checked"}>${c.l}</label>`).join("");
 function lfields(){ const box=$("lf"); box.innerHTML=LF.filter(f=>f.c.split(" ").includes(LC)).map(f=>`<label class="f">${f.l}<input type="${f.t}" data-k="${f.k}" value="${String(LV[LC][f.k]??"").replace(/"/g,"&quot;")}" ${f.ph?`placeholder="${f.ph}"`:""} ${f.t==="number"?'inputmode="decimal"':""}></label>`).join("");
   box.querySelectorAll("input").forEach(i=>i.oninput=()=>{LV[LC][i.dataset.k]=i.value; lrender()}) }
-document.querySelectorAll("input[name=lcat]").forEach(r=>r.onchange=()=>{LC=r.value; LHOOK=0; LEDIT=false; lfields(); lrender()});
+document.querySelectorAll("input[name=lcat]").forEach(r=>r.onchange=()=>{LC=r.value; LHOOK=0; LEDIT=false; $("lh").value=""; lfields(); lrender()});
 document.querySelectorAll("input[name=llay]").forEach(r=>r.onchange=lrender);
-["ld","lo"].forEach(i=>$(i).oninput=lrender);
+["ld","lo","lh"].forEach(i=>$(i).oninput=lrender);
 const llay=()=>document.querySelector("input[name=llay]:checked").value;
 
 /* what goes on the card, per theme */
@@ -294,6 +295,7 @@ function lmodel(){
     n("vol")!=null&&R.push({l:"Volo",v:e(n("vol"))}); n("sog")!=null&&R.push({l:"Soggiorno",v:e(n("sog"))}); total={l:"Totale",v:e(t)} }
   else { head=ft?`${c} in ${ft} di volo`:`48 ore a ${c}`; ft&&B.push({t:ft+" di volo",hi:1}); B.push({t:"48 ore",hi:ft?0:1}); dep&&B.push({t:"Ven "+dep}); n("tot")!=null&&B.push({t:e(n("tot"))+" totali"});
     tline=tl(dep||"sera",ret||"sera"); n("tot")!=null&&(total={l:"Budget totale",v:e(n("tot"))}) }
+  const own=$("lh").value.trim(); $("lh").placeholder=head; if(own) head=own;
   return {head,route,B,R,total,tline,pill:LCATS.find(x=>x.k===LC).pill}
 }
 function wlines(cx,t,w,max){const out=[];let l="";for(const wd of t.split(" ")){const tt=l?l+" "+wd:wd; if(cx.measureText(tt).width>w&&l){out.push(l);l=wd}else l=tt} if(l)out.push(l); if(out.length>max){out.length=max;out[max-1]=out[max-1].replace(/\s*\S*$/,"")+"…"} return out}
