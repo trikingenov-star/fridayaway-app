@@ -840,6 +840,8 @@ article.card .cardFacts .cf4 div+div,article.card .upg,article.card .xpSum,artic
 .acC b{font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .acC small{font-size:11px;color:var(--muted)}
 .acC .xpAdd{align-self:flex-start;margin-top:2px}
+.cdB{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:var(--c-soft);color:var(--primary);border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px;cursor:pointer}.cdB b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}.cdB i{font-style:normal;font-weight:800}
+.cdSub{font-size:12.5px;color:var(--muted,#706C86);margin:0}.cdTag{display:inline-block;background:#FFE27A;color:#26233A;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:middle}.cdMsg{padding:18px 4px;text-align:center;color:var(--muted,#706C86);font-size:14px}
 .xgoB{display:none;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:var(--c-soft);color:var(--primary);border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px;cursor:pointer}
 .xgoB b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
 .xgoB svg{flex:none;width:18px;height:18px;animation:xgoB 1.6s ease-in-out infinite}
@@ -1942,7 +1944,7 @@ html body :is(.pbF,.pbV,.sumbar.sbx .sb-e,#mapView .mapFilt,#mapTog button[aria-
 html body :is(.pbF,.pbV,.sumbar.sbx .sb-e,#mapView .mapFilt):hover{background:var(--c-pastel-h)!important}
 html body .pbV svg{color:var(--primary)}
 /* soft pastel = info rows you can open */
-html body .card .xpBtn,html body .card .xgoB,html body .evPill.xpBtn{background:var(--c-soft)!important;color:var(--primary)!important}
+html body .card .xpBtn,html body .card .xgoB,html body .card .cdB,html body .evPill.xpBtn{background:var(--c-soft)!important;color:var(--primary)!important}
 
 /* nav restructure: header = Saved · Settings · Profile; trip bar ? = quick help; Discover tab toggles map */
 html body .t3Btn,html body.v2 .t3Btn,html body .top .instBtn,html body.v2 .top .instBtn,html body .top .helpBtn{display:none!important}
@@ -3541,6 +3543,7 @@ function cardHTML(o,pos){
 
       
       ${pos<2?`<button type="button" class="xgoB" data-xgo="${d.code}" aria-label="${L3("Things to do in","Cosa fare a","Qué hacer en")} ${esc_(d.city)}"><span aria-hidden="true">🎟️</span><b>${L3("Things to do in","Cosa fare a","Qué hacer en")} ${esc_(d.city)}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:""}
+      ${pos<2?`<button type="button" class="cdB" data-cd="${d.code}" aria-label="${L3("Cheapest dates","Date più economiche","Fechas más baratas")} ${esc_(d.city)}"><span aria-hidden="true">📅</span><b>${L3("Cheapest dates","Date più economiche","Fechas más baratas")}</b><i aria-hidden="true">›</i></button>`:""}
       ${pos<2?"":hotelLine(h)}
       ${fcLegs(d.code)?`<div class="legsW">${fcBlock(d.code,1)}</div>`:FL[d.code]&&!S.trip.live&&!timeIssue(d.code)?`<div class="legs"><div class="leg"><span>${dayFrom()}</span><b>${FL[d.code].o[2]} → ${FL[d.code].o[3]}</b></div><div class="leg"><span>${dayTo()}</span><b>${FL[d.code].i[2]} → ${FL[d.code].i[3]}</b></div></div>`:""}
       ${fcLegs(d.code)?"":S.trip.live||!FL[d.code]?`<div class="leg exactNote" style="grid-template-columns:1fr"><span>Exact flights are shown when you open this weekend</span></div>`:timeIssue(d.code)?`<div class="leg" style="grid-template-columns:1fr"><span>Flights to match your times (${timeTxt()}) are picked when you book</span></div>`:FL[d.code]&&FL[d.code].note?`<div class="warnline">${FL[d.code].note}</div>`:earlyReturn(d.code)?`<div class="warnline">Early flight home on Sunday (${FL[d.code].i[2]})</div>`:""}
@@ -4004,7 +4007,7 @@ $("swL").onclick=()=>fling(topCard(),-1);
 $("swR").onclick=()=>fling(topCard(),1);
 document.addEventListener("keydown",e=>{if(document.querySelector('[data-s="discover"]').hidden||e.target.closest("textarea,input"))return;
   if(e.key==="ArrowRight") fling(topCard(),1); else if(e.key==="ArrowLeft") fling(topCard(),-1); else if(e.key==="ArrowUp"&&deck.length) openSheet(deck[0].d.code); else if(e.key==="Backspace"||((e.ctrlKey||e.metaKey)&&e.key==="z")) undo();});
-$("deck").addEventListener("click",e=>{const xg=e.target.closest("[data-xgo]");if(xg){e.stopPropagation();try{trk("act_below",{c:cityOf(xg.dataset.xgo)})}catch(_){}const M=$("dMedia");if(M&&!M.hidden){const top=M.getBoundingClientRect().top+scrollY-((document.querySelector(".top")||{}).offsetHeight||60)-8;window.scrollTo({top,behavior:"smooth"});M.classList.remove("flash");void M.offsetWidth;M.classList.add("flash")}return}const pd=e.target.closest("[data-pd]");if(pd){e.stopPropagation();openPriceSheet(pd.dataset.pd);return}const hg=e.target.closest("[data-hgo]");if(hg){e.stopPropagation();goHotel();return}const g=e.target.closest("[data-go]");if(g){e.stopPropagation();openSheet(g.dataset.go);return}const b=e.target.closest("[data-up]");if(!b)return;const [c,j]=b.dataset.up.split("|");S.choice[c]=+j;toast("Upgraded. Price updated.");renderDeck()});
+$("deck").addEventListener("click",e=>{const cdb=e.target.closest("[data-cd]");if(cdb){e.stopPropagation();openCD(cdb.dataset.cd);return}const xg=e.target.closest("[data-xgo]");if(xg){e.stopPropagation();try{trk("act_below",{c:cityOf(xg.dataset.xgo)})}catch(_){}const M=$("dMedia");if(M&&!M.hidden){const top=M.getBoundingClientRect().top+scrollY-((document.querySelector(".top")||{}).offsetHeight||60)-8;window.scrollTo({top,behavior:"smooth"});M.classList.remove("flash");void M.offsetWidth;M.classList.add("flash")}return}const pd=e.target.closest("[data-pd]");if(pd){e.stopPropagation();openPriceSheet(pd.dataset.pd);return}const hg=e.target.closest("[data-hgo]");if(hg){e.stopPropagation();goHotel();return}const g=e.target.closest("[data-go]");if(g){e.stopPropagation();openSheet(g.dataset.go);return}const b=e.target.closest("[data-up]");if(!b)return;const [c,j]=b.dataset.up.split("|");S.choice[c]=+j;toast("Upgraded. Price updated.");renderDeck()});
 
 /* hotel name on the card: jump to the hotel section (phone: below the cards; desktop: right panel) */
 /* price details: what the card price is made of (package price as found, activities planned, total). */
@@ -4780,6 +4783,40 @@ function openHC(code){
   o.dataset.code=code; o.hidden=false; loadDetail(d,h); renderHC(d);
   (d.hotels||[]).slice().sort((a,b)=>a.price-b.price).filter(x=>x.hid&&!x.img&&x.hid!==h.hid).slice(0,5).forEach((x,i)=>setTimeout(()=>{ const q=$("hcOv"); if(q&&!q.hidden&&q.dataset.code===code) loadDetail(d,x) },450*(i+1)));
 }
+/* ===== Cheapest dates for one destination: today's best 1-3 night flight + hotel offers; tap one -> the app takes those dates and opens its booking summary ===== */
+const CDC={}; const ymdL=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+async function cdGeo(d){
+  try{ const v=localStorage.getItem("fa_gid_"+d.code); if(v) return v }catch(e){}
+  const r=await mcp.callTool(LM,"resolve_geography",{query:d.city,lang:"en",kind:"destination",limit:8}); const P=(((r&&r.payload)||{}).places||[]).filter(p=>p.type==="destination"), has=p=>(p.airports||[]).includes(d.code);
+  const pick=P.find(p=>/^CTY-/.test(p.id)&&has(p))||P.find(has)||P.find(p=>/^CTY-/.test(p.id))||P[0]; if(!pick) return null;
+  try{ localStorage.setItem("fa_gid_"+d.code,pick.id) }catch(e){} return pick.id }
+async function cdFetch(d){
+  const ad=Math.max(1,+S.trip.adults||1), key=[d.code,ORI(),ad].join("|"); if(CDC[key]&&Date.now()-CDC[key].at<20*6e4) return CDC[key].list;
+  const id=await cdGeo(d); if(!id) return null; const a=new Date(); a.setDate(a.getDate()+2); const b=new Date(a); b.setDate(b.getDate()+75);
+  const r=await mcp.callTool(LM,"explore_dates",{destination:id,origin:ORI(),rooms:[{adults:ad}],lang:"en",nights:"1-3",window:ymdL(a)+","+ymdL(b),priced:10,sort:"price_asc"}); const p=(r&&r.payload)||{};
+  if(p.status==="origin_not_served"||p.status==="destination_not_served") return null;
+  const seen=new Set(), list=(p.priced||[]).filter(x=>x&&x.departure&&x["return"]&&x.price&&x.price.total>0).sort((x,y)=>x.price.total-y.price.total).filter(x=>{const k=x.departure+"|"+x["return"]; if(seen.has(k)) return false; seen.add(k); return true}).slice(0,3);
+  CDC[key]={at:Date.now(),list}; return list }
+function openCD(code){
+  const d=DATA.find(x=>x.code===code); if(!d) return; try{trk("cheapest_dates",{c:d.city})}catch(e){}
+  let o=$("cdOv"); if(!o){ o=document.createElement("div"); o.id="cdOv"; o.className="xcOv"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.addEventListener("click",e=>{ if(e.target===o||e.target.classList.contains("xcIn")) o.hidden=true }); document.body.appendChild(o) }
+  o.dataset.code=code; o.hidden=false; const my=(o._n=(o._n||0)+1);
+  const shell=inner=>{ o.innerHTML=`<div class="xcIn"><div class="xcTop"><span></span><button class="xcX" aria-label="Close">✕</button></div><div class="hcCard"><h3>${L3("Cheapest dates","Date più economiche","Fechas más baratas")} · ${esc_(d.city)}</h3><p class="cdSub">${L3("Flight + hotel from "+(ORIGINS[ORI()]||ORI())+" · 1 to 3 nights · prices today","Volo + hotel da "+(ORIGINS[ORI()]||ORI())+" · da 1 a 3 notti · prezzi di oggi","Vuelo + hotel desde "+(ORIGINS[ORI()]||ORI())+" · de 1 a 3 noches · precios de hoy")}</p>${inner}</div></div>`; o.querySelector(".xcX").onclick=()=>{o.hidden=true}; try{xcFit(o)}catch(e){} };
+  shell(`<div class="cdMsg">${L3("Looking for the cheapest dates…","Cerco le date più economiche…","Buscando las fechas más baratas…")}</div>`);
+  if(!mcp){ shell(`<div class="cdMsg">${L3("Not available right now. Try again in a minute.","Non disponibile ora. Riprova tra un minuto.","No disponible ahora. Inténtalo en un minuto.")}</div>`); return }
+  cdFetch(d).then(list=>{ if(o.hidden||o._n!==my) return;
+    if(!list||!list.length){ shell(`<div class="cdMsg">${L3("No dates found for this destination right now.","Nessuna data trovata per questa destinazione ora.","No encontramos fechas para este destino ahora.")}</div>`); return }
+    const ad=Math.max(1,+S.trip.adults||1);
+    shell(list.map((x,i)=>`<div class="hrow" role="button" tabindex="0" data-i="${i}"><div><div class="n">${dfmt(x.departure)} → ${dfmt(x["return"])}${i===0?`<span class="cdTag">${L3("Cheapest","Più economica","Más barata")}</span>`:""}</div><div class="d">${x.nights} ${L3(x.nights>1?"nights":"night",x.nights>1?"notti":"notte",x.nights>1?"noches":"noche")} · ${x.flight&&x.flight.direct?L3("direct flight","volo diretto","vuelo directo"):L3("with a stop","con scalo","con escala")} · ${esc_((x.hotel&&x.hotel.name)||"")}</div></div><div class="pr wzp"><b>${eur(x.price.total)}</b>${ad>1?`<small>${eur(x.price.total/ad)} ${L3("per person","a persona","por persona")}</small>`:""}</div></div>`).join("")+`<p class="cdSub">${L3("Tap a date: I set it for the whole app and open the booking summary.","Tocca una data: la imposto per tutta l'app e apro il riepilogo di prenotazione.","Toca una fecha: la fijo para toda la app y abro el resumen de la reserva.")}</p>`);
+    o.querySelectorAll(".hrow").forEach(r=>{ const go=()=>cdPick(d,list[+r.dataset.i]); r.onclick=go; r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}} }) })
+   .catch(()=>{ if(!o.hidden&&o._n===my) shell(`<div class="cdMsg">${L3("Could not load the dates. Try again in a minute.","Non riesco a caricare le date. Riprova tra un minuto.","No se pudieron cargar las fechas. Inténtalo en un minuto.")}</div>`) }) }
+async function cdPick(d,x){
+  const o=$("cdOv"); if(o) o.hidden=true; try{trk("cheapest_pick",{c:d.city,p:Math.round(x.price.total),n:x.nights})}catch(e){}
+  const same=x.departure===S.trip.from&&x["return"]===S.trip.to;
+  if(!same){ $("dFrom").value=x.departure; $("dTo").value=x["return"]; toast(L3("Dates set: ","Date impostate: ","Fechas fijadas: ")+dfmt(x.departure)+" → "+dfmt(x["return"])); S.pin=d.code; await applyTrip();
+    for(let i=0;i<120&&!(d.hotels&&d.hotels.length);i++) await new Promise(r=>setTimeout(r,250)); }
+  if(!(d.hotels&&d.hotels.length)){ toast(L3("I can't find this offer right now. Try again.","Non trovo questa offerta ora. Riprova.","No encuentro esta oferta ahora. Inténtalo de nuevo.")); return }
+  S.pin=d.code; try{openSheet(d.code)}catch(e){} }
 const HCS={ph:0,hid:""};
 function renderHC(d){
   const o=$("hcOv"); if(!o||o.hidden) return; const h=hotelFor(d); if(!h) return;
