@@ -118,6 +118,7 @@ textarea{flex:1;min-width:0;resize:none;height:62px;font:inherit;font-size:15px;
 .hotelL b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hotelL .stars{flex:none;font-size:12px}
 .ppPend{opacity:.65;font-style:italic}.acNote{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.hFacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.hFacts span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--ink)}.hFacts .ok{color:#15803d}.hFacts .no{color:#C2185B}.hFacts .mu{font-weight:500;color:var(--muted)}
 .hotelGo{border:0;background:var(--bg);border-radius:10px;padding:7px 10px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .hotelGo:hover{background:color-mix(in srgb,var(--primary) 10%,var(--bg))}
 .hotelGo .hgo{margin-left:auto;flex:none;width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;align-self:center}
@@ -4513,7 +4514,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 const TYL={apartments:["Apartment","Appartamento","Apartamento"],bed_and_breakfasts:["B&B","B&B","B&B"],guest_houses:["Guest house","Casa ospiti","Casa de huéspedes"],riads:["Riad","Riad","Riad"],villas:["Villa","Villa","Villa"],hostels:["Hostel","Ostello","Hostal"],aparthotels:["Aparthotel","Aparthotel","Aparthotel"],country_houses:["Country house","Casa di campagna","Casa rural"],resorts:["Resort","Resort","Resort"],campsites:["Camping","Campeggio","Camping"]};
 const tyLab=h=>{const t=h&&h.ty&&TYL[h.ty]; return t&&!(h.stars>0&&h.ty==="resorts")?L3(t[0],t[1],t[2]):""};
-const hotelLine=h=>`<button class="hotelL hotelGo" data-hgo="1" aria-label="See ${esc_(h.name)}: photos, rooms and details"><span aria-hidden="true">🏨</span><b>${esc_(h.name)}</b><span class="stars">${tyLab(h)||starStr(h.stars)}</span><i class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button>`;
+const hotelLine=h=>`<button class="hotelL hotelGo" data-hgo="1" aria-label="See ${esc_(h.name)}: photos, rooms and details"><span aria-hidden="true">🏨</span><b>${esc_(h.name)}</b><span class="stars">${tyLab(h)||starStr(h.stars)}</span><i class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="hFacts"><span class="${h.flex?"ok":"no"}">${h.flex?"✓ "+L3("Free cancellation","Cancellazione gratuita","Cancelación gratuita"):"✕ "+L3("Non-refundable","Non rimborsabile","No reembolsable")}</span>${h.km!=null?`<span>📍 ${h.km} km ${L3("from centre","dal centro","del centro")}</span>`:""}<span class="mu">🧳 ${L3("Baggage & extras: check at checkout","Bagaglio ed extra: da verificare al checkout","Equipaje y extras: a verificar al pagar")}</span></div>`;
 function cardFactsInner(d,h){
   const det=DET[detKey(d,h)], ok=det&&det!=="busy", hrs=hoursWith(d,det), wait=det==="busy"||(det===undefined&&!!mcp);
   const tiles=`<div class="cf4"><div><span>☀️ Typical high</span><b>${d.temp}°C</b></div><div><span>🕑 Time there</span><b>${hrs>0?hrs+" h":"—"}</b></div></div>`;
