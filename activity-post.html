@@ -73,6 +73,7 @@ textarea{min-height:170px}
       <datalist id="lcl"></datalist>
       <label class="f">Scritta in copertina (vuota = automatica)<input type="text" id="lh" maxlength="90" autocomplete="off"></label>
       <div class="fg" id="lf"></div>
+      <div class="row2"><button class="btn alt" id="lrl">Usa dati reali (weekend più economico)</button><span class="mute" id="lreal"></span></div>
       <span class="hint" id="lhint"></span>
     </section>
     <section class="sch">
@@ -248,7 +249,7 @@ $("sched").onclick=async()=>{
   catch(e){ $("sst").innerHTML=`<span class="ko">${e.message}</span>` } $("sched").disabled=false };
 
 /* ===== Mode toggle: IG/TikTok (the original flow) | LinkedIn (concept posts) ===== */
-function setMode(m){ $("igMode").hidden=m!=="ig"; $("liMode").hidden=m!=="li"; try{localStorage.setItem("fa_ap_mode",m)}catch(e){} if(m==="li") lrender() }
+function setMode(m){ $("igMode").hidden=m!=="ig"; $("liMode").hidden=m!=="li"; try{localStorage.setItem("fa_ap_mode",m)}catch(e){} if(m==="li"){ lrender(); if(!LREAL) lreal(false) } }
 document.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=()=>setMode(r.value));
 
 /* ===== LinkedIn Mode ===== */
@@ -261,9 +262,10 @@ const LF=[
  {k:"nt",l:"Notti",t:"number",c:"workation"},
  {k:"vol",l:"Volo (€)",t:"number",c:"budget"},
  {k:"sog",l:"Soggiorno (€)",t:"number",c:"budget"},
- {k:"tot",l:"Budget totale (€)",t:"number",c:"escape workation micro",ph:"es. 189"}];
+ {k:"tot",l:"Budget totale (€)",t:"number",c:"escape workation micro budget",ph:"es. 189"}];
 const LD={escape:{dep:"18:45",ret:"21:30",tot:"189"},workation:{nt:"3",wifi:"100",tot:"320"},budget:{vol:"79",sog:"96"},micro:{dep:"18:45",ret:"21:30",ft:"1h 50m",tot:"169"}};
 const LV=JSON.parse(JSON.stringify(LD));
+let LREAL=null, LRQ=0; const REAL={};
 let LC="escape", LIMG=null, LCRED=null, LHOOK=0, LEDIT=false, LTH=[], LPK=-1;
 const lval=k=>(LV[LC][k]??"").toString().trim();
 const lnum=k=>{const s=lval(k).replace(",","."); return s===""||isNaN(+s)?null:+s};
@@ -275,9 +277,10 @@ $("lcl").innerHTML=CITIES.map(c=>`<option value="${c[2]}">`).join("");
 $("lcats").innerHTML=LCATS.map((c,i)=>`<label><input type="radio" name="lcat" value="${c.k}" ${i?"":"checked"}>${c.l}</label>`).join("");
 function lfields(){ const box=$("lf"); box.innerHTML=LF.filter(f=>f.c.split(" ").includes(LC)).map(f=>`<label class="f">${f.l}<input type="${f.t}" data-k="${f.k}" value="${String(LV[LC][f.k]??"").replace(/"/g,"&quot;")}" ${f.ph?`placeholder="${f.ph}"`:""} ${f.t==="number"?'inputmode="decimal"':""}></label>`).join("");
   box.querySelectorAll("input").forEach(i=>i.oninput=()=>{LV[LC][i.dataset.k]=i.value; lrender()}) }
-document.querySelectorAll("input[name=lcat]").forEach(r=>r.onchange=()=>{LC=r.value; LHOOK=0; LEDIT=false; $("lh").value=""; lfields(); lrender()});
+document.querySelectorAll("input[name=lcat]").forEach(r=>r.onchange=()=>{LC=r.value; LHOOK=0; LEDIT=false; $("lh").value=""; LREAL=null; lfields(); lrender(); lreal(false)});
 document.querySelectorAll("input[name=llay]").forEach(r=>r.onchange=lrender);
 ["ld","lo","lh"].forEach(i=>$(i).oninput=lrender);
+$("ld").onchange=()=>{ LREAL=null; lreal(false) }; $("lrl").onclick=()=>lreal(true);
 const llay=()=>document.querySelector("input[name=llay]:checked").value;
 
 /* what goes on the card, per theme */
@@ -290,7 +293,7 @@ function lmodel(){
   else if(LC==="workation"){ head=`Lavori da ${c}, vivi il weekend`; n("wifi")!=null&&B.push({t:`Wi-Fi ${n("wifi")} Mbps`,hi:1}); n("nt")!=null&&B.push({t:`${n("nt")} notti`}); n("tot")!=null&&B.push({t:e(n("tot"))+" totali"});
     tline=[{d:"VEN",t:"Arrivo",s:"Laptop in valigia"},{d:"SAB",t:"Remote work",s:"+ esplori "+c},{d:"DOM",t:"Rientro",s:"Settimana pronta"}];
     if(n("nt")>0&&n("tot")!=null) R.push({l:"A notte",v:e(n("tot")/n("nt"))}); n("tot")!=null&&(total={l:"Budget totale",v:e(n("tot"))}) }
-  else if(LC==="budget"){ const t=(n("vol")||0)+(n("sog")||0); head=`Weekend a ${c} con ${e(t)}`; B.push({t:"Totale "+e(t),hi:1}); n("vol")!=null&&B.push({t:"Volo "+e(n("vol"))}); n("sog")!=null&&B.push({t:"Soggiorno "+e(n("sog"))});
+  else if(LC==="budget"){ const t=(n("vol")||0)+(n("sog")||0)||n("tot")||0; head=`Weekend a ${c} con ${e(t)}`; B.push({t:"Totale "+e(t),hi:1}); n("vol")!=null&&B.push({t:"Volo "+e(n("vol"))}); n("sog")!=null&&B.push({t:"Soggiorno "+e(n("sog"))});
     tline=[{d:"VEN",t:"Volo andata",s:"Dopo il lavoro"},{d:"SAB",t:"Soggiorno",s:c},{d:"DOM",t:"Volo ritorno",s:"Rientro"}];
     n("vol")!=null&&R.push({l:"Volo",v:e(n("vol"))}); n("sog")!=null&&R.push({l:"Soggiorno",v:e(n("sog"))}); total={l:"Totale",v:e(t)} }
   else { head=ft?`${c} in ${ft} di volo`:`48 ore a ${c}`; ft&&B.push({t:ft+" di volo",hi:1}); B.push({t:"48 ore",hi:ft?0:1}); dep&&B.push({t:"Ven "+dep}); n("tot")!=null&&B.push({t:e(n("tot"))+" totali"});
@@ -339,12 +342,13 @@ function lcopy(){
   else if(LC==="workation"){ hooks=[`E se il tuo ufficio, per qualche giorno, fosse a ${c}?`,`Lunedì alle 9 sei online. Ma da ${c}.`,`Smart working non vuol dire solo casa tua.`];
     b=[n("nt")!=null&&`${n("nt")} notti a ${c}`,n("wifi")!=null&&`Wi-Fi: ${n("wifi")} Mbps`,n("tot")!=null&&`Budget totale: ${e(n("tot"))}`+(n("nt")>0?` (circa ${e(n("tot")/n("nt"))} a notte)`:"")];
     q="Lavorereste da un'altra città per qualche giorno? Cosa vi frena di più: Wi-Fi, riunioni o team?"; tags="#smartworking #workation #remotework" }
-  else if(LC==="budget"){ const t=(n("vol")||0)+(n("sog")||0); hooks=[`Weekend a ${c}: ${e(t)} in tutto.\nEcco il conto, voce per voce.`,`Volo + soggiorno = ${e(t)}.\nI costi sul tavolo, prima di prenotare.`,`Quanto costa davvero un weekend a ${c}?`];
+  else if(LC==="budget"){ const t=(n("vol")||0)+(n("sog")||0)||n("tot")||0; hooks=[`Weekend a ${c}: ${e(t)} in tutto.\n${n("vol")!=null||n("sog")!=null?"Ecco il conto, voce per voce.":"Volo + hotel, prezzo reale."}`,`Volo + soggiorno = ${e(t)}.\nI costi sul tavolo, prima di prenotare.`,`Quanto costa davvero un weekend a ${c}?`];
     b=[n("vol")!=null&&`Volo da ${o}: ${e(n("vol"))}`,n("sog")!=null&&`Soggiorno: ${e(n("sog"))}`,`Totale: ${e(t)}`];
     q=`Voi quanto spendete di solito per un weekend fuori? Meno o più di ${e(t)}?`; tags="#viaggi #budget #weekend" }
   else { hooks=[ft?`${c} è a ${ft} di volo da ${o}.\nIn 48 ore ci stai dentro.`:`48 ore. ${c}. Si può fare.`,`Non serve una settimana per cambiare aria.\n${c}, venerdì sera – domenica.`,`Meno di 2 ore e mezza di volo. Due giorni. ${c}.`];
     b=[ft&&`Volo da ${o}: ${ft}`,dep&&`Partenza venerdì alle ${dep}`,ret&&`Rientro domenica alle ${ret}`,n("tot")!=null&&`Budget totale: ${e(n("tot"))}`];
     q="Qual è la meta più lontana che fareste per soli due giorni?"; tags="#microtravel #weekend #viaggi" }
+  if(LREAL&&LREAL.rg) b=[`Weekend reale più economico: ${LREAL.rg}`,...b];
   return `${hooks[LHOOK%hooks.length]}\n\n${b.filter(Boolean).map(x=>"• "+x).join("\n")}\n\n${q}\n\nVoli e hotel per il prossimo weekend, già nel tuo budget: fridayaway.vercel.app\n\n${tags} #fridayaway${LCRED?`\n\nFoto: ${LCRED.by} / ${LCRED.src}`:""}`
 }
 $("lcap").oninput=()=>{LEDIT=true};
@@ -391,9 +395,38 @@ $("lsched").onclick=async()=>{
     $("lsst").innerHTML=`<span class="ok">Programmato per ${fmt(when)} ✓</span>`; qload() }
   catch(e){ $("lsst").innerHTML=`<span class="ko">${e.message}</span>` } $("lsched").disabled=false };
 
+
+/* real data: cheapest upcoming Fri–Sun package (Milan, 1 adult, same source as the app) + the real flight times of that package */
+const lymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const MESI=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+function lweekends(n){ const o=[], d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+2); while(d.getDay()!==5) d.setDate(d.getDate()+1); for(let i=0;i<n;i++){ const f=new Date(d), t=new Date(d); t.setDate(t.getDate()+2); o.push({f:lymd(f),t:lymd(t),rg:f.getMonth()===t.getMonth()?`${f.getDate()}–${t.getDate()} ${MESI[t.getMonth()]}`:`${f.getDate()} ${MESI[f.getMonth()]} – ${t.getDate()} ${MESI[t.getMonth()]}`}); d.setDate(d.getDate()+7) } return o }
+const lj=async u=>{ const r=await fetch(u); if(!r.ok) throw new Error("errore "+r.status); return r.json() };
+async function lfetchReal(code){
+  const wk=lweekends(8);
+  const all=await Promise.all(wk.map(w=>lj(`/api/search?o=MIL&f=${w.f}&t=${w.t}&a=1&d=${code}`).then(j=>{ const L=((j.results||{})[code]||[]).filter(x=>x&&x.price_total>0).sort((a,b)=>a.price_total-b.price_total); return L.length?{...w,p:L[0]}:null },()=>null)));
+  const best=all.filter(Boolean).sort((a,b)=>a.p.price_total-b.p.price_total)[0]; if(!best) return null;
+  const r={f:best.f,t:best.t,rg:best.rg,tot:Math.round(best.p.price_total),hotel:best.p.name||"",dep:"",ret:"",ft:""};
+  try{ const j=await lj(`/api/detail?o=MIL&d=${code}&f=${best.f}&t=${best.t}&a=1&h=${encodeURIComponent(best.p.internal_id_hotel)}&n=${encodeURIComponent(best.p.name||"")}`); const F=(j.results||{}).flights||{};
+    if(F.out){ r.dep=F.out.dep||""; if(F.out.min) r.ft=Math.floor(F.out.min/60)+"h "+String(F.out.min%60).padStart(2,"0")+"m" } if(F.back) r.ret=F.back.arr||F.back.dep||"" }catch(e){}
+  return r }
+function lapply(r){ const v=LV[LC]; v.tot=String(r.tot); LREAL=r;
+  if(LC==="escape"||LC==="micro"){ if(r.dep) v.dep=r.dep; if(r.ret) v.ret=r.ret; if(LC==="micro"&&r.ft) v.ft=r.ft }
+  if(LC==="workation") v.nt="2";
+  if(LC==="budget"){ v.vol=""; v.sog="" }
+  lfields(); lrender() }
+async function lreal(force){
+  const c=CITIES.find(x=>x[2].toLowerCase()===lcity().toLowerCase()||x[1].toLowerCase()===lcity().toLowerCase()), st=$("lreal"); if(!c){ st.textContent=force?"Scegli una destinazione dalla lista per i dati reali.":""; return }
+  const code=c[0], my=++LRQ;
+  if(!force&&REAL[code]){ lapply(REAL[code]); st.textContent=lrealTxt(REAL[code]); return }
+  if(!force&&REAL[code]===null){ st.textContent="Nessun weekend disponibile trovato: dati di esempio."; return }
+  st.textContent="Cerco il weekend più economico…"; $("lrl").disabled=true;
+  try{ const r=await lfetchReal(code); if(my!==LRQ) return; REAL[code]=r; if(r){ lapply(r); st.textContent=lrealTxt(r) } else st.textContent="Nessun weekend disponibile trovato: dati di esempio." }
+  catch(e){ if(my===LRQ) st.textContent="Dati reali non disponibili ora." }
+  $("lrl").disabled=false }
+const lrealTxt=r=>`Weekend ${r.rg}: da ${eur0(r.tot)} a persona (Milano, volo + hotel)`+(r.dep?`, partenza ven ${r.dep}`:"")+(r.ret?`, rientro dom ${r.ret}`:"")+". Controlla e modifica se serve.";
 lfields();
 (async()=>{ try{ await Promise.all([document.fonts.load("800 40px Inter"),document.fonts.load("700 30px Inter"),document.fonts.load("500 25px Inter")]) }catch(e){}
-  let m="ig"; try{ m=localStorage.getItem("fa_ap_mode")||"ig" }catch(e){} if(m!=="li") m="ig"; document.querySelector(`input[name=mode][value=${m}]`).checked=true; setMode(m); lrender() })();
+  let m="ig"; try{ m=localStorage.getItem("fa_ap_mode")||"ig" }catch(e){} if(m!=="li") m="ig"; document.querySelector(`input[name=mode][value=${m}]`).checked=true; setMode(m); lrender(); if(m==="li") lreal(false) })();
 </script>
 </body>
 </html>
