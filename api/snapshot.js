@@ -282,7 +282,7 @@ const expHandler = async (req, res) => {
 
 /* GET /api/snapshot?kind=img&u=<url>   same-origin copy of a photo (Unsplash or hotel images only),
    so /post.html can draw it on a canvas and export PNG slides. */
-const IMG_HOSTS = new Set(["images.unsplash.com", "hotels.staticroot.com"]);
+const IMG_HOSTS = new Set(["images.unsplash.com", "images.pexels.com", "hotels.staticroot.com"]);
 const imgOk = (h) => IMG_HOSTS.has(h) || /(^|\.)tacdn\.com$|(^|\.)tripadvisor\.com$|(^|\.)viator\.com$/.test(h);
 const imgHandler = async (req, res) => {
   let u;
