@@ -2088,7 +2088,7 @@ html body .xpTabs i{font-style:normal;opacity:.7;margin-left:3px;font-size:12px}
 .timeLbl{display:block;margin:0 0 6px}
 html body .setupIn .moodSet .chip[data-v]::before{margin-right:5px}
 .moodSet .chip[data-v="sea"]::before{content:"🏖️"}.moodSet .chip[data-v="food"]::before{content:"🍝"}.moodSet .chip[data-v="culture"]::before{content:"🏛️"}.moodSet .chip[data-v="city"]::before{content:"🏙️"}.moodSet .chip[data-v="nightlife"]::before{content:"🍸"}.moodSet .chip[data-v="relax"]::before{content:"🧖"}.moodSet .chip[data-v="sun"]::before{content:"☀️"}.moodSet .chip[data-v="island"]::before{content:"🏝️"}.moodSet .chip[data-v="nature"]::before{content:"🌿"}.moodSet .chip[data-v="romantic"]::before{content:"💕"}.moodSet .chip[data-v="shopping"]::before{content:"🛍️"}
-.filtSet .chip[data-f="flex"]::before{content:"↩️ "}.filtSet .chip[data-f="direct"]::before{content:"✈️ "}.filtSet .chip[data-f="fdates"]::before{content:"📅 "}.cdB small{font-size:11.5px;font-weight:700;opacity:.8;margin-left:auto;white-space:nowrap}
+.filtSet .chip[data-f="flex"]::before{content:"↩️ "}.filtSet .chip[data-f="direct"]::before{content:"✈️ "}.filtSet .chip[data-f="fdates"]::before{content:"📅 "}.mpin .mp .mfx{display:block;font-size:8.5px;font-weight:700;line-height:1;opacity:.75;margin-top:1px}.cdFx{margin:4px 0 2px}.cdB small{font-size:11.5px;font-weight:700;opacity:.8;margin-left:auto;white-space:nowrap}
 /* map: no back button, the Discover tab switches back to the cards */
 html body #mapView .mapBk{display:none!important}
 /* date + time values centred on iOS (line-height = box height), more air between the trip pills */
@@ -2480,7 +2480,6 @@ html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!importan
       <div class="chipSet"><span class="chipLbl">Filters</span><div class="chips" role="group" aria-label="Filters">
         <button class="chip" data-f="flex">Free cancel</button>
         <button class="chip" data-f="direct">Direct</button>
-        <button class="chip" data-f="fdates">Flexible dates</button>
       </div></div>
       <div class="flyrow" role="group" aria-label="Maximum flight time"><span class="chipLbl">Max flight time</span><button class="chip fchip" data-fly="0">Any</button><button class="chip fchip" data-fly="120">2h</button><button class="chip fchip" data-fly="180">3h</button><button class="chip fchip" data-fly="240">4h</button></div>
       <details class="more" id="more"><summary id="moreSum">From, dates &amp; travellers</summary>
@@ -4815,9 +4814,9 @@ async function fdRun(){ /* "Flexible dates" chip: cheapest live-verified weekend
 const fdD=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}); const fdTxt=x=>`${fdD(x.departure)}–${fdD(x["return"])} · ${eur(x.total)}`;
 function openCD(code){
   const d=DATA.find(x=>x.code===code); if(!d) return; try{trk("cheapest_dates",{c:d.city})}catch(e){}
-  let o=$("cdOv"); if(!o){ o=document.createElement("div"); o.id="cdOv"; o.className="xcOv"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.addEventListener("click",e=>{ if(e.target===o||e.target.classList.contains("xcIn")) o.hidden=true }); document.body.appendChild(o) }
+  let o=$("cdOv"); if(!o){ o=document.createElement("div"); o.id="cdOv"; o.className="xcOv"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.addEventListener("click",e=>{ if(e.target===o||e.target.classList.contains("xcIn")) o.hidden=true; const fx=e.target.closest&&e.target.closest(".cdFx"); if(fx){ S.fd=!S.fd; try{trk("fdates_toggle",{on:S.fd})}catch(_){} if(!S.fd) S.fdb={}; fx.setAttribute("aria-pressed",String(S.fd)); renderDeck(); if(S.fd) fdRun() } }); document.body.appendChild(o) }
   o.dataset.code=code; o.hidden=false; const my=(o._n=(o._n||0)+1);
-  const shell=inner=>{ o.innerHTML=`<div class="xcIn"><div class="xcTop"><span></span><button class="xcX" aria-label="Close">✕</button></div><div class="hcCard"><h3>${L3("Cheapest dates","Date più economiche","Fechas más baratas")} · ${esc_(d.city)}</h3><p class="cdSub">${L3("Flight + hotel from "+(ORIGINS[ORI()]||ORI())+" · 1 to 3 nights · live prices, same hotel the app suggests","Volo + hotel da "+(ORIGINS[ORI()]||ORI())+" · da 1 a 3 notti · prezzi verificati ora, stesso hotel che ti propone l'app","Vuelo + hotel desde "+(ORIGINS[ORI()]||ORI())+" · de 1 a 3 noches · precios verificados ahora, el mismo hotel que propone la app")}</p>${inner}</div></div>`; o.querySelector(".xcX").onclick=()=>{o.hidden=true}; try{xcFit(o)}catch(e){} };
+  const shell=inner=>{ o.innerHTML=`<div class="xcIn"><div class="xcTop"><span></span><button class="xcX" aria-label="Close">✕</button></div><div class="hcCard"><h3>${L3("Cheapest dates","Date più economiche","Fechas más baratas")} · ${esc_(d.city)}</h3><p class="cdSub">${L3("Flight + hotel from "+(ORIGINS[ORI()]||ORI())+" · 1 to 3 nights · live prices, same hotel the app suggests","Volo + hotel da "+(ORIGINS[ORI()]||ORI())+" · da 1 a 3 notti · prezzi verificati ora, stesso hotel che ti propone l'app","Vuelo + hotel desde "+(ORIGINS[ORI()]||ORI())+" · de 1 a 3 noches · precios verificados ahora, el mismo hotel que propone la app")}</p><button type="button" class="chip cdFx" aria-pressed="${!!S.fd}">📅 ${L3("Flexible dates","Date flessibili","Fechas flexibles")}</button><p class="cdSub">${L3("On: cards and map show the cheapest weekend for each destination.","Attivo: card e mappa mostrano il weekend più economico di ogni meta.","Activo: tarjetas y mapa muestran el fin de semana más barato de cada destino.")}</p>${inner}</div></div>`; o.querySelector(".xcX").onclick=()=>{o.hidden=true}; try{xcFit(o)}catch(e){} };
   shell(`<div class="cdMsg">${L3("Checking today's prices…","Verifico i prezzi di oggi…","Verificando los precios de hoy…")}</div>`);
   if(!mcp){ shell(`<div class="cdMsg">${L3("Not available right now. Try again in a minute.","Non disponibile ora. Riprova tra un minuto.","No disponible ahora. Inténtalo en un minuto.")}</div>`); return }
   cdFetch(d).then(list=>{ if(o.hidden||o._n!==my) return;
@@ -7112,7 +7111,7 @@ main[data-s="profile"]>.sec{max-width:980px}
     pinsEl.innerHTML=""; items.forEach(it=>{const el=document.createElement("button"); el.type="button"; el.className="mpin"; el.dataset.c=it.code;
       const [r,g,b]=it.inS?col(it.price):[150,155,190]; el.style.setProperty("--pc",`rgb(${r},${g},${b})`); el.style.setProperty("--pg",`rgba(${r},${g},${b},.55)`);
       const u=(typeof PHOTO!=="undefined"&&PHOTO[it.code])||""; el.setAttribute("aria-label",it.city+" "+eur(it.price));
-      el.innerHTML=`<span class="mk"></span><span class="mc">${u?`<img src="${u}" alt="" decoding="async" loading="lazy">`:""}<em>☀ ${it.d.temp}°</em><i>✓</i><b>${esc_(it.city)}</b></span><span class="mp">${eur(it.fd?it.fd.total:it.price)}</span>`;
+      el.innerHTML=`<span class="mk"></span><span class="mc">${u?`<img src="${u}" alt="" decoding="async" loading="lazy">`:""}<em>☀ ${it.d.temp}°</em><i>✓</i><b>${esc_(it.city)}</b></span><span class="mp">${eur(it.fd?it.fd.total:it.price)}${it.fd?`<small class="mfx">${L3("flexible dates","date flessibili","fechas flexibles")}</small>`:""}</span>`;
       el.classList.toggle("off",!it.inS); el.classList.toggle("dv",disc.has(it.code)); it.el=el; pinsEl.appendChild(el)});
     stale=false; fit(); prog(); try{qApply(false)}catch(e){}
   }
