@@ -4037,7 +4037,7 @@ function openPriceSheet(code){
 }
 let PDOPEN=null;
 function goHotel(){
-  if(deck[0]){ try{trk("hotel_section",{c:cityOf(deck[0].d.code)})}catch(e){} openSheet(deck[0].d.code); } return;
+  if(deck[0]) openHC(deck[0].d.code); return;
   const M=$("dMedia"); if(!M||M.hidden) return;
   try{trk("hotel_section",{c:deck[0]?cityOf(deck[0].d.code):""})}catch(e){}
   if(matchMedia("(min-width:960px)").matches){ M.scrollTo({top:0,behavior:"smooth"}); }
