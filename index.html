@@ -118,6 +118,7 @@ textarea{flex:1;min-width:0;resize:none;height:62px;font:inherit;font-size:15px;
 .hotelL b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hotelL .stars{flex:none;font-size:12px}
 .ppPend{opacity:.65;font-style:italic}.acNote{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.priceWait{font-size:18px!important;color:var(--muted);animation:fadeIn .6s ease infinite alternate}
 .ppUpd{color:#b45309;font-weight:700;font-size:11.5px}
 .hFacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.hFacts span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--ink)}.hFacts .ok{color:#15803d}.hFacts .no{color:#C2185B}.hFacts .mu{font-weight:500;color:var(--muted)}
 .hotelGo{border:0;background:var(--bg);border-radius:10px;padding:7px 10px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
@@ -3523,12 +3524,15 @@ function art(d,small,still){
 /* ===== deck rendering ===== */
 const starStr=n=>n?"★".repeat(n):"";
 const ratingWord=r=>r>=90?"Superb":r>=85?"Excellent":r>=80?"Very good":r>=70?"Good":r>0?"Fair":"New";
-const PSH={},PCHG={};
+const PSH={},PCHG={},PT0={},PTT={};
 function cardHTML(o,pos){
   const {d,h,m}=o, left=S.budget-h.price, up=upgradeFor(d,h);
-  if(pos===0){ const pv=Math.round(h.price), o0=PSH[d.code]; if(o0==null) PSH[d.code]=pv; else if(Math.abs(pv-o0)>=1){ PCHG[d.code]={from:o0,to:pv}; PSH[d.code]=pv; } }
+  const dk0=(()=>{try{return DET[detKey(d,h)]}catch(e){return 1}})();
+  const pending=(fcOn()&&FC.res[d.code]===undefined)||(!h.live&&h.hid&&(dk0===undefined||dk0==="busy"));
+  let hold=false; if(pending&&pos===0){ PT0[d.code]=PT0[d.code]||Date.now(); hold=Date.now()-PT0[d.code]<4000; if(hold&&!PTT[d.code]){ PTT[d.code]=1; setTimeout(()=>{ try{ renderDeck() }catch(e){} },4100-(Date.now()-PT0[d.code])); } }
+  if(pos===0&&!hold){ const pv=Math.round(h.price), o0=PSH[d.code]; if(o0==null) PSH[d.code]=pv; else if(Math.abs(pv-o0)>=1){ PCHG[d.code]={from:o0,to:pv}; PSH[d.code]=pv; } }
   const pch=PCHG[d.code]&&Math.abs(PCHG[d.code].to-Math.round(h.price))<1?` <span class="ppUpd">↻ ${L3("price updated (was "+eur(PCHG[d.code].from)+")","prezzo aggiornato (prima "+eur(PCHG[d.code].from)+")","precio actualizado (antes "+eur(PCHG[d.code].from)+")")}</span>`:"";
-  const pend=(typeof fcOn==="function"&&fcOn()&&FC.res[d.code]===undefined)?` <span class="ppPend">· ${L3("updating…","in aggiornamento…","actualizando…")}</span>`:""; const pp0=S.split?`<div class="pp">${eur(h.price/S.trip.adults)} per person</div>`:(S.trip.adults>1?`<div class="pp">${eur(h.price/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(h.price)} ${L3("total","totale","total")}</div>`:`<div class="pp">per person</div>`), pp=pp0.replace("</div>",pend+pch+"</div>");
+  const pend=(pending&&!hold)?` <span class="ppPend">· ${L3("estimate, verifying…","stima, in verifica…","estimación, verificando…")}</span>`:""; const pp0=S.split?`<div class="pp">${eur(h.price/S.trip.adults)} per person</div>`:(S.trip.adults>1?`<div class="pp">${eur(h.price/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(h.price)} ${L3("total","totale","total")}</div>`:`<div class="pp">per person</div>`), pp=pp0.replace("</div>",pend+pch+"</div>");
   const why=m.length?`Fits your mood: <b>${m.map(v=>VLABEL[v]).join(" + ")}</b>`:Object.keys(S.taste.v).length?`Picked from what you saved so far`:`A strong all-round weekend`;
   return `<article class="card" data-code="${d.code}" style="z-index:${10-pos};transform:translateY(${pos*10}px) scale(${1-pos*0.04});${pos>2?"opacity:0;":""}" aria-label="${d.city}, ${eur(h.price)}">
     <div class="stamp like">♥ SAVE</div><div class="stamp nope">🗑 SKIP</div>
@@ -3542,7 +3546,7 @@ function cardHTML(o,pos){
       ${fcLegs(d.code)?"":S.trip.live||!FL[d.code]?`<div class="leg exactNote" style="grid-template-columns:1fr"><span>Exact flights are shown when you open this weekend</span></div>`:timeIssue(d.code)?`<div class="leg" style="grid-template-columns:1fr"><span>Flights to match your times (${timeTxt()}) are picked when you book</span></div>`:FL[d.code]&&FL[d.code].note?`<div class="warnline">${FL[d.code].note}</div>`:earlyReturn(d.code)?`<div class="warnline">Early flight home on Sunday (${FL[d.code].i[2]})</div>`:""}
       ${pos<2?`<div class="cardFacts" data-cf="${d.code}">${cardFactsInner(d,h)}</div>`:""}
       ${up?`<div class="upg"><span><b>+${eur(up.price-h.price)}</b> for ${starStr(up.stars)} ${up.name.length>26?up.name.slice(0,25)+"…":up.name}${up.rating?` · ${(up.rating/10).toFixed(1)}`:""}</span><button data-up="${d.code}|${up.j}">Step up</button></div>`:""}
-      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price">${eur(h.price)}</div>${pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
+      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price${hold?" priceWait":""}">${hold?L3("Checking price…","Verifico il prezzo…","Verificando el precio…"):eur(h.price)}</div>${hold?pp.replace('<div class="pp"','<div class="pp" hidden'):pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
     </div></article>`;
 }
 /* Budget margin: what is left of the budget once flight + hotel are paid, and what that is per day there. */
@@ -4553,8 +4557,10 @@ function setLivePrice(d,h,v,at,src){
 }
 function refreshCardPrice(code){const d=DATA.find(x=>x.code===code); if(!d) return; const h=hotelFor(d); if(!h) return;
   document.querySelectorAll(`.card[data-code="${code}"]`).forEach(c=>{
-    const pr=c.querySelector(".price"); if(pr){const t=pr.firstChild; if(t&&t.nodeType===3) t.nodeValue=eur(h.price); else pr.insertBefore(document.createTextNode(eur(h.price)),pr.firstChild)}
-    const pp=c.querySelector(".pp"); if(pp) pp.textContent=S.split?`${eur(h.price/S.trip.adults)} per person`:(S.trip.adults>1?`${eur(h.price/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(h.price)} ${L3("total","totale","total")}`:"per person");
+    const pr=c.querySelector(".price"), wasHold=!!(pr&&pr.classList.contains("priceWait")), pv0=Math.round(h.price); if(wasHold){ pr.classList.remove("priceWait"); PSH[code]=pv0; delete PCHG[code]; } else if(c.dataset.code===code&&PSH[code]!=null&&Math.abs(pv0-PSH[code])>=1){ PCHG[code]={from:PSH[code],to:pv0}; PSH[code]=pv0; }
+    if(pr){const t=pr.firstChild; if(t&&t.nodeType===3) t.nodeValue=eur(h.price); else pr.insertBefore(document.createTextNode(eur(h.price)),pr.firstChild)}
+    const pp=c.querySelector(".pp"); if(pp) pp.hidden=false; if(pp) pp.textContent=S.split?`${eur(h.price/S.trip.adults)} per person`:(S.trip.adults>1?`${eur(h.price/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(h.price)} ${L3("total","totale","total")}`:"per person");
+    if(pp&&PCHG[code]&&Math.abs(PCHG[code].to-pv0)<1) pp.insertAdjacentHTML("beforeend",` <span class="ppUpd">↻ ${L3("price updated (was "+eur(PCHG[code].from)+")","prezzo aggiornato (prima "+eur(PCHG[code].from)+")","precio actualizado (antes "+eur(PCHG[code].from)+")")}</span>`);
     const pv=c.querySelector(".pver"); if(pv) pv.innerHTML=pverInner(h);
     const mp=c.querySelector(".prR .mpill"); if(mp) mp.outerHTML=marginPill(h.price);
     c.setAttribute("aria-label",`${d.city}, ${eur(h.price)}`);
