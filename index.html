@@ -2088,7 +2088,7 @@ html body .xpTabs i{font-style:normal;opacity:.7;margin-left:3px;font-size:12px}
 .timeLbl{display:block;margin:0 0 6px}
 html body .setupIn .moodSet .chip[data-v]::before{margin-right:5px}
 .moodSet .chip[data-v="sea"]::before{content:"🏖️"}.moodSet .chip[data-v="food"]::before{content:"🍝"}.moodSet .chip[data-v="culture"]::before{content:"🏛️"}.moodSet .chip[data-v="city"]::before{content:"🏙️"}.moodSet .chip[data-v="nightlife"]::before{content:"🍸"}.moodSet .chip[data-v="relax"]::before{content:"🧖"}.moodSet .chip[data-v="sun"]::before{content:"☀️"}.moodSet .chip[data-v="island"]::before{content:"🏝️"}.moodSet .chip[data-v="nature"]::before{content:"🌿"}.moodSet .chip[data-v="romantic"]::before{content:"💕"}.moodSet .chip[data-v="shopping"]::before{content:"🛍️"}
-.filtSet .chip[data-f="flex"]::before{content:"↩️ "}.filtSet .chip[data-f="direct"]::before{content:"✈️ "}
+.filtSet .chip[data-f="flex"]::before{content:"↩️ "}.filtSet .chip[data-f="direct"]::before{content:"✈️ "}.filtSet .chip[data-f="fdates"]::before{content:"📅 "}.cdB small{font-size:11.5px;font-weight:700;opacity:.8;margin-left:auto;white-space:nowrap}
 /* map: no back button, the Discover tab switches back to the cards */
 html body #mapView .mapBk{display:none!important}
 /* date + time values centred on iOS (line-height = box height), more air between the trip pills */
@@ -2480,6 +2480,7 @@ html body .srcB[data-src="tiqets"] img{width:42px!important;height:16px!importan
       <div class="chipSet"><span class="chipLbl">Filters</span><div class="chips" role="group" aria-label="Filters">
         <button class="chip" data-f="flex">Free cancel</button>
         <button class="chip" data-f="direct">Direct</button>
+        <button class="chip" data-f="fdates">Flexible dates</button>
       </div></div>
       <div class="flyrow" role="group" aria-label="Maximum flight time"><span class="chipLbl">Max flight time</span><button class="chip fchip" data-fly="0">Any</button><button class="chip fchip" data-fly="120">2h</button><button class="chip fchip" data-fly="180">3h</button><button class="chip fchip" data-fly="240">4h</button></div>
       <details class="more" id="more"><summary id="moreSum">From, dates &amp; travellers</summary>
@@ -2716,7 +2717,7 @@ const I18N=(()=>{
   "Checking today's price and rooms…":"Controllo prezzo di oggi e camere…","Locking your room…":"Blocco la camera…","Looking for other flight times…":"Cerco altri orari di volo…","Preparing your checkout…":"Preparo il checkout…",
   "Total price · all included":"Prezzo totale · tutto incluso","Open lastminute.com ↗":"Apri lastminute.com ↗",
   "Edit your search":"Modifica la ricerca","Edit ✎":"Modifica ✎","Top sights":"Da vedere","Describe your weekend":"Descrivi il tuo weekend","Describe your weekend…":"Descrivi il tuo weekend…","Go":"Vai","Moods":"Mood",
-  "Nature":"Natura","Islands":"Isole","Romantic":"Romantico","Sun":"Sole","nature":"natura","islands":"isole","romantic":"romantico","sun":"sole","Flight times":"Orari dei voli","Flights & hotel":"Voli e hotel","Sea":"Mare","Food":"Cibo","Culture":"Cultura","City":"Città","Nightlife":"Vita notturna","Relax":"Relax","Free cancel":"Cancellazione gratis","Direct":"Diretti","Any":"Tutti","Maximum flight time":"Durata massima del volo",
+  "Flexible dates":"Date flessibili","Nature":"Natura","Islands":"Isole","Romantic":"Romantico","Sun":"Sole","nature":"natura","islands":"isole","romantic":"romantico","sun":"sole","Flight times":"Orari dei voli","Flights & hotel":"Voli e hotel","Sea":"Mare","Food":"Cibo","Culture":"Cultura","City":"Città","Nightlife":"Vita notturna","Relax":"Relax","Free cancel":"Cancellazione gratis","Direct":"Diretti","Any":"Tutti","Maximum flight time":"Durata massima del volo",
   "From":"Da","Depart":"Andata","Return":"Ritorno","Leave after":"Parti dopo le","Fly home after":"Rientra dopo le","Adults":"Adulti","Update":"Aggiorna","Budget":"Budget","No budget":"Nessun budget","Set":"Imposta","No limit":"Nessun limite",
   "Pass the phone":"Passa il telefono","Skip":"Scarta","Back":"Indietro","Save":"Salva","SAVE":"SALVA","SKIP":"SCARTA","Bring back the last card":"Riporta l'ultima carta",
   
@@ -2864,7 +2865,7 @@ const I18N=(()=>{
   "Checking today's price and rooms…":"Comprobando el precio de hoy y las habitaciones…","Locking your room…":"Bloqueando tu habitación…","Looking for other flight times…":"Buscando otros horarios de vuelo…",
   "Preparing your checkout…":"Preparando tu pago…","Total price · all included":"Precio total · todo incluido","Open lastminute.com ↗":"Abrir lastminute.com ↗",
   "Edit your search":"Edita tu búsqueda","Edit ✎":"Editar ✎","Top sights":"Imprescindibles","Describe your weekend":"Describe tu fin de semana","Describe your weekend…":"Describe tu fin de semana…",
-  "Go":"Ir","Moods":"Estados de ánimo","Nature":"Naturaleza","Islands":"Islas","Romantic":"Romántico","Sun":"Sol","nature":"naturaleza","islands":"islas","romantic":"romántico","sun":"sol","Flight times":"Horarios de vuelo","Flights & hotel":"Vuelos y hotel","Sea":"Mar","Food":"Comida","Culture":"Cultura","City":"Ciudad","Nightlife":"Vida nocturna","Relax":"Relax","Free cancel":"Cancelación gratis","Direct":"Directos",
+  "Go":"Ir","Moods":"Estados de ánimo","Flexible dates":"Fechas flexibles","Nature":"Naturaleza","Islands":"Islas","Romantic":"Romántico","Sun":"Sol","nature":"naturaleza","islands":"islas","romantic":"romántico","sun":"sol","Flight times":"Horarios de vuelo","Flights & hotel":"Vuelos y hotel","Sea":"Mar","Food":"Comida","Culture":"Cultura","City":"Ciudad","Nightlife":"Vida nocturna","Relax":"Relax","Free cancel":"Cancelación gratis","Direct":"Directos",
   "Any":"Cualquiera","Maximum flight time":"Tiempo máximo de vuelo","From":"Desde","Depart":"Ida","Return":"Vuelta","Leave after":"Salir después de","Fly home after":"Volver después de",
   "Adults":"Adultos","Update":"Actualizar","Budget":"Presupuesto","No budget":"Sin presupuesto","Set":"Fijar","No limit":"Sin límite","Pass the phone":"Pasa el móvil",
   "Skip":"Descartar","Back":"Atrás","Save":"Guardar","SAVE":"GUARDAR","SKIP":"DESCARTAR","Bring back the last card":"Recuperar la última carta","Saved weekends":"Fines de semana guardados",
@@ -3543,7 +3544,7 @@ function cardHTML(o,pos){
 
       
       ${pos<2?`<button type="button" class="xgoB" data-xgo="${d.code}" aria-label="${L3("Things to do in","Cosa fare a","Qué hacer en")} ${esc_(d.city)}"><span aria-hidden="true">🎟️</span><b>${L3("Things to do in","Cosa fare a","Qué hacer en")} ${esc_(d.city)}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:""}
-      ${pos<2?`<button type="button" class="cdB" data-cd="${d.code}" aria-label="${L3("Cheapest dates","Date più economiche","Fechas más baratas")} ${esc_(d.city)}"><span aria-hidden="true">📅</span><b>${L3("Cheapest dates","Date più economiche","Fechas más baratas")}</b><i aria-hidden="true">›</i></button>`:""}
+      ${pos<2?`<button type="button" class="cdB" data-cd="${d.code}" aria-label="${L3("Cheapest dates","Date più economiche","Fechas más baratas")} ${esc_(d.city)}"><span aria-hidden="true">📅</span><b>${L3("Cheapest dates","Date più economiche","Fechas más baratas")}</b>${S.fd&&S.fdb[d.code]?`<small>${esc_(fdTxt(S.fdb[d.code]))}</small>`:""}<i aria-hidden="true">›</i></button>`:""}
       ${pos<2?"":hotelLine(h)}
       ${fcLegs(d.code)?`<div class="legsW">${fcBlock(d.code,1)}</div>`:FL[d.code]&&!S.trip.live&&!timeIssue(d.code)?`<div class="legs"><div class="leg"><span>${dayFrom()}</span><b>${FL[d.code].o[2]} → ${FL[d.code].o[3]}</b></div><div class="leg"><span>${dayTo()}</span><b>${FL[d.code].i[2]} → ${FL[d.code].i[3]}</b></div></div>`:""}
       ${fcLegs(d.code)?"":S.trip.live||!FL[d.code]?`<div class="leg exactNote" style="grid-template-columns:1fr"><span>Exact flights are shown when you open this weekend</span></div>`:timeIssue(d.code)?`<div class="leg" style="grid-template-columns:1fr"><span>Flights to match your times (${timeTxt()}) are picked when you book</span></div>`:FL[d.code]&&FL[d.code].note?`<div class="warnline">${FL[d.code].note}</div>`:earlyReturn(d.code)?`<div class="warnline">Early flight home on Sunday (${FL[d.code].i[2]})</div>`:""}
@@ -4790,12 +4791,12 @@ async function cdGeo(d){
   const r=await mcp.callTool(LM,"resolve_geography",{query:d.city,lang:"en",kind:"destination",limit:8}); const P=(((r&&r.payload)||{}).places||[]).filter(p=>p.type==="destination"), has=p=>(p.airports||[]).includes(d.code);
   const pick=P.find(p=>/^CTY-/.test(p.id)&&has(p))||P.find(has)||P.find(p=>/^CTY-/.test(p.id))||P[0]; if(!pick) return null;
   try{ localStorage.setItem("fa_gid_"+d.code,pick.id) }catch(e){} return pick.id }
-async function cdFetch(d){
-  const ad=Math.max(1,+S.trip.adults||1), key=[d.code,ORI(),ad].join("|"); if(CDC[key]&&Date.now()-CDC[key].at<20*6e4) return CDC[key].list;
+async function cdFetch(d,n){
+  const ad=Math.max(1,+S.trip.adults||1), key=[d.code,ORI(),ad,n||6].join("|"); if(CDC[key]&&Date.now()-CDC[key].at<20*6e4) return CDC[key].list;
   const id=await cdGeo(d); if(!id) return null; const a=new Date(); a.setDate(a.getDate()+2); const b=new Date(a); b.setDate(b.getDate()+75);
   const r=await mcp.callTool(LM,"explore_dates",{destination:id,origin:ORI(),rooms:[{adults:ad}],lang:"en",nights:"1-3",window:ymdL(a)+","+ymdL(b),priced:10,sort:"price_asc"}); const p=(r&&r.payload)||{};
   if(p.status==="origin_not_served"||p.status==="destination_not_served") return null;
-  const seen=new Set(), list=(p.priced||[]).filter(x=>x&&x.departure&&x["return"]&&x.price&&x.price.total>0).sort((x,y)=>x.price.total-y.price.total).filter(x=>{const k=x.departure+"|"+x["return"]; if(seen.has(k)) return false; seen.add(k); return true}).slice(0,6);
+  const seen=new Set(), list=(p.priced||[]).filter(x=>x&&x.departure&&x["return"]&&x.price&&x.price.total>0).sort((x,y)=>x.price.total-y.price.total).filter(x=>{const k=x.departure+"|"+x["return"]; if(seen.has(k)) return false; seen.add(k); return true}).slice(0,n||6);
   /* the discovery prices are indicative (and cheapest-hostel based): check each candidate with the same live search the cards use, and show the price of the hotel the app would propose */
   const live=await Promise.all(list.map(async x=>{ try{
     let L; if(mcp.batchSearch){ const j=await mcp.batchSearch(ORI(),x.departure,x["return"],ad,[d.code]); L=(j&&j[d.code])||[] }
@@ -4806,6 +4807,12 @@ async function cdFetch(d){
     return {departure:x.departure,"return":x["return"],nights:x.nights,direct:!!L[0].flight_direct,hotelName:h.name,total:h.price} }catch(e){ return null } }));
   const out=live.filter(Boolean).sort((x,y)=>x.total-y.total).slice(0,3);
   if(out.length) CDC[key]={at:Date.now(),list:out}; return out }
+S.fd=false; S.fdb={}; let FDG=0;
+async function fdRun(){ /* "Flexible dates" chip: cheapest live-verified weekend for the cheapest destinations, a few at a time */
+  const g=++FDG; if(!S.fd) return; try{toast(L3("Looking for the cheapest weekend for each destination…","Cerco il weekend più economico per ogni meta…","Buscando el fin de semana más barato de cada destino…"))}catch(e){}
+  const list=DATA.filter(d=>d.hotels&&d.hotels.length&&d.code!==ORI()).map(d=>({d,p:hotelFor(d).price})).sort((a,b)=>a.p-b.p).slice(0,12).map(x=>x.d);
+  const q=list.slice(); await Promise.all(Array.from({length:3},async()=>{ while(q.length){ if(g!==FDG||!S.fd) return; const d=q.shift(); let l=null; try{ l=await cdFetch(d,3) }catch(e){} if(g!==FDG||!S.fd) return; S.fdb[d.code]=(l&&l[0])||null; renderSoon() } })) }
+const fdD=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}); const fdTxt=x=>`${fdD(x.departure)}–${fdD(x["return"])} · ${eur(x.total)}`;
 function openCD(code){
   const d=DATA.find(x=>x.code===code); if(!d) return; try{trk("cheapest_dates",{c:d.city})}catch(e){}
   let o=$("cdOv"); if(!o){ o=document.createElement("div"); o.id="cdOv"; o.className="xcOv"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.addEventListener("click",e=>{ if(e.target===o||e.target.classList.contains("xcIn")) o.hidden=true }); document.body.appendChild(o) }
@@ -5584,9 +5591,9 @@ $("dropSave").onclick=()=>toast("Saved. Top 3 every Thursday.");
 function budBarSync(){const el=document.getElementById("budBar"); if(!el) return; el.hidden=true; el.innerHTML=""; return; const _l=(()=>{try{return (typeof I18N!=="undefined"&&I18N.lang)||document.documentElement.lang}catch(e){return document.documentElement.lang}})(), L3=(en,it,es)=>_l==="it"?it:_l==="es"?(es||en):en; const V=[200,300,450,600]; el.innerHTML=`<span class="bl">${L3("Budget","Budget","Presupuesto")}</span>`+V.map(v=>`<button type="button" class="bchip" data-bv="${v}" aria-pressed="${S.budgetOn&&S.budget===v}">${eur(v)}</button>`).join("")+`<button type="button" class="bchip" data-bv="0" aria-pressed="${!S.budgetOn}">${L3("No limit","Nessun limite","Sin límite")}</button>`;
   el.querySelectorAll(".bchip").forEach(b=>b.onclick=()=>{const v=+b.dataset.bv; if(v){S.budget=v;S.budgetOn=true;S.budgetSet=true}else{S.budgetOn=false;S.budgetSet=true} try{trk("budget_chip",{v})}catch(e){} S.seen.clear(); syncChips(); renderDeck()})}
 addEventListener("fa-lang",()=>{try{budBarSync()}catch(e){}});
-function syncChips(){ try{budBarSync()}catch(e){} setTimeout(renderSum,0);document.querySelectorAll(".fchip").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.fly===(S.maxFly||0))));document.querySelectorAll(".chip:not(.fchip)").forEach(c=>{const on=c.dataset.v?S.vibes.has(c.dataset.v):c.dataset.f==="flex"?S.flex:S.direct;c.setAttribute("aria-pressed",String(on))});$("b").value=S.budget;$("bv").textContent=S.budgetOn?eur(S.budget):"No limit";$("b").style.opacity=S.budgetOn?1:.4;$("bClear").textContent=S.budgetOn?"✕":"Set";}
+function syncChips(){ try{budBarSync()}catch(e){} setTimeout(renderSum,0);document.querySelectorAll(".fchip").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.fly===(S.maxFly||0))));document.querySelectorAll(".chip:not(.fchip)").forEach(c=>{const on=c.dataset.v?S.vibes.has(c.dataset.v):c.dataset.f==="flex"?S.flex:c.dataset.f==="fdates"?!!S.fd:S.direct;c.setAttribute("aria-pressed",String(on))});$("b").value=S.budget;$("bv").textContent=S.budgetOn?eur(S.budget):"No limit";$("b").style.opacity=S.budgetOn?1:.4;$("bClear").textContent=S.budgetOn?"✕":"Set";}
 document.querySelectorAll(".fchip").forEach(c=>c.onclick=()=>{S.maxFly=+c.dataset.fly||0;trk("fly_filter",{m:S.maxFly});S.seen.clear();syncChips();renderDeck();renderDrop&&renderDrop()});
-document.querySelectorAll(".chip:not(.fchip)").forEach(c=>c.onclick=()=>{if(c.dataset.v){S.vibes.has(c.dataset.v)?S.vibes.delete(c.dataset.v):S.vibes.add(c.dataset.v)}else if(c.dataset.f==="flex")S.flex=!S.flex;else S.direct=!S.direct;S.seen.clear();syncChips();renderDeck()});
+document.querySelectorAll(".chip:not(.fchip)").forEach(c=>c.onclick=()=>{if(c.dataset.v){S.vibes.has(c.dataset.v)?S.vibes.delete(c.dataset.v):S.vibes.add(c.dataset.v)}else if(c.dataset.f==="flex")S.flex=!S.flex;else if(c.dataset.f==="fdates"){S.fd=!S.fd;try{trk("fdates_chip",{on:S.fd})}catch(e){} if(!S.fd) S.fdb={}}else S.direct=!S.direct;S.seen.clear();syncChips();renderDeck();if(c.dataset.f==="fdates"&&S.fd) fdRun()});
 document.querySelectorAll("#vibeBar .chip").forEach(c=>c.addEventListener("click",()=>{try{trk("vibe_chip",{v:c.dataset.v,on:S.vibes.has(c.dataset.v)})}catch(e){}}));
 $("b").oninput=e=>{S.budget=+e.target.value;S.budgetOn=true;S.budgetSet=true;syncChips();renderDeck()};
 $("bClear").onclick=()=>{S.budgetOn=!S.budgetOn;syncChips();S.seen.clear();renderDeck()};
@@ -7096,7 +7103,7 @@ main[data-s="profile"]>.sec{max-width:980px}
   function col(p){const t=Math.max(0,Math.min(1,(p-pmin)/((pmax-pmin)||1)));const nw=!!MS,dk=dkM();const a=nw?(dk?[52,211,153]:[16,185,129]):[47,214,192],b=nw?(dk?[133,119,255]:[108,92,231]):[143,123,255],e=nw?(dk?[255,107,136]:[255,90,122]):[255,90,122];const m=t<.5?[a,b,t*2]:[b,e,(t-.5)*2];return m[0].map((v,i)=>Math.round(v+(m[1][i]-v)*m[2]))}
   function build(){
     const inS=new Set(pool().map(d=>d.code)); O=GEO[ORI()]||GEO.MIL; items=[];
-    DATA.forEach(d=>{const g=GEO[d.code]; if(!g||!d.hotels||!d.hotels.length||d.code===ORI()) return; const h=hotelFor(d); items.push({d,code:d.code,g,price:Math.round(h.price),inS:introAll||inS.has(d.code),city:(function(){try{return fbCity({d})}catch(e){return d.city}})()})});
+    DATA.forEach(d=>{const g=GEO[d.code]; if(!g||!d.hotels||!d.hotels.length||d.code===ORI()) return; const h=hotelFor(d); items.push({d,code:d.code,g,fd:(S.fd&&S.fdb&&S.fdb[d.code])||null,price:Math.round(h.price),inS:introAll||inS.has(d.code),city:(function(){try{return fbCity({d})}catch(e){return d.city}})()})});
     const ps=items.filter(i=>i.inS).map(i=>i.price); pmin=ps.length?Math.min(...ps):0; pmax=ps.length?Math.max(...ps):1;
     try{const hh=document.querySelector("header.top"); if(hh) document.documentElement.style.setProperty("--hdH",hh.offsetHeight+"px")}catch(e){}
     if(MS){const lg=root.querySelector(".mapLeg"); if(lg) lg.innerHTML=ps.length?`<small>${bpT("Flight + hotel","Volo + hotel","Vuelo + hotel")}</small><b>${eur(pmin)}</b><u></u><b>${eur(pmax)}</b>`:""}
@@ -7105,7 +7112,7 @@ main[data-s="profile"]>.sec{max-width:980px}
     pinsEl.innerHTML=""; items.forEach(it=>{const el=document.createElement("button"); el.type="button"; el.className="mpin"; el.dataset.c=it.code;
       const [r,g,b]=it.inS?col(it.price):[150,155,190]; el.style.setProperty("--pc",`rgb(${r},${g},${b})`); el.style.setProperty("--pg",`rgba(${r},${g},${b},.55)`);
       const u=(typeof PHOTO!=="undefined"&&PHOTO[it.code])||""; el.setAttribute("aria-label",it.city+" "+eur(it.price));
-      el.innerHTML=`<span class="mk"></span><span class="mc">${u?`<img src="${u}" alt="" decoding="async" loading="lazy">`:""}<em>☀ ${it.d.temp}°</em><i>✓</i><b>${esc_(it.city)}</b></span><span class="mp">${eur(it.price)}</span>`;
+      el.innerHTML=`<span class="mk"></span><span class="mc">${u?`<img src="${u}" alt="" decoding="async" loading="lazy">`:""}<em>☀ ${it.d.temp}°</em><i>✓</i><b>${esc_(it.city)}</b></span><span class="mp">${eur(it.fd?it.fd.total:it.price)}</span>`;
       el.classList.toggle("off",!it.inS); el.classList.toggle("dv",disc.has(it.code)); it.el=el; pinsEl.appendChild(el)});
     stale=false; fit(); prog(); try{qApply(false)}catch(e){}
   }
