@@ -27,11 +27,19 @@ h1{font-size:22px;font-weight:800}p,.mute{color:var(--mute);font-size:14px;line-
 textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:14px Inter,sans-serif}
 textarea{min-height:170px}
 .sch{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}.sch h2{font-size:16px;font-weight:800}.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px}.f input,#skey{border:1px solid var(--line);border-radius:12px;padding:12px;font:15px Inter,sans-serif}.q{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--ink)}.q small{color:var(--mute);display:block}.q button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:700 13px Inter,sans-serif;cursor:pointer}.ok{color:#0f766e;font-weight:700}.ko{color:#b91c1c;font-weight:700}
+#igMode,#liMode{display:flex;flex-direction:column;gap:16px}#igMode[hidden],#liMode[hidden]{display:none}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.lg .c img{aspect-ratio:4/5}.lg .c .n{display:none}.lg .c.on:after{content:"✓";position:absolute;top:8px;right:8px;background:var(--violet);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:13px}
+#lp{width:100%;max-width:440px;margin:0 auto;display:block;border-radius:14px;box-shadow:0 4px 18px rgba(38,35,58,.15);background:#fff}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hint{font-size:13px;color:#b45309;font-weight:600}
 </style>
 </head>
 <body>
 <div class="ui">
   <h1>Post attività</h1>
+  <div class="chips" id="modes"><label><input type="radio" name="mode" value="ig" checked>📸 IG/TikTok Mode</label><label><input type="radio" name="mode" value="li">💼 LinkedIn Mode</label></div>
+  <div id="igMode">
   <p>Scegli la categoria, carico le attività reali dell'app (foto originali), ne scegli fino a 5 in ordine e scarichi le slide 1080×1350.</p>
   <div class="chips" id="cats"></div>
   <div class="chips"><label><input type="checkbox" id="xm" checked>🎄 Versione natalizia (decorazioni diverse per ogni attività)</label></div>
@@ -52,6 +60,42 @@ textarea{min-height:170px}
     <div class="chips"><label><input type="checkbox" id="tIg" checked>Instagram</label><label><input type="checkbox" id="tLi">LinkedIn</label></div>
     <button class="btn" id="sched">Programma</button> <span class="mute" id="sst"></span>
   </section>
+  </div>
+  <div id="liMode" hidden>
+    <p>Scegli il tema, compila i dati, scegli una foto: grafica 1080×1350 e testo LinkedIn pronti da copiare.</p>
+    <div class="chips" id="lcats"></div>
+    <section class="sch">
+      <h2>Dati del post</h2>
+      <div class="fg">
+        <label class="f">Destinazione<input type="text" id="ld" list="lcl" value="Barcellona" autocomplete="off"></label>
+        <label class="f">Partenza da<input type="text" id="lo" value="Milano" autocomplete="off"></label>
+      </div>
+      <datalist id="lcl"></datalist>
+      <div class="fg" id="lf"></div>
+      <span class="hint" id="lhint"></span>
+    </section>
+    <section class="sch">
+      <h2>Foto di sfondo (4:5)</h2>
+      <div class="fg">
+        <label class="f">Unsplash Access Key<input type="password" id="uk" autocomplete="off" placeholder="salvata solo in questo browser"></label>
+        <label class="f">Pexels API key<input type="password" id="pk" autocomplete="off" placeholder="salvata solo in questo browser"></label>
+      </div>
+      <div class="row2"><input type="text" id="lq" placeholder="Cerca libera, es. Lisbon tram sunset" style="flex:1;min-width:200px"><button class="btn" id="lsr">Cerca</button><button class="btn alt" id="lsa">Suggerisci per tema</button></div>
+      <div class="row2"><label class="f" style="flex:1">Oppure carica una tua foto<input type="file" id="lfile" accept="image/*"></label></div>
+      <span class="mute" id="lst">Scegli una categoria e premi "Suggerisci per tema": 2-3 ricerche mirate, 8 miniature.</span>
+      <div class="lg" id="lgrid"></div>
+    </section>
+    <div class="chips" id="llay"><label><input type="radio" name="llay" value="full" checked>Full Photo + Badge</label><label><input type="radio" name="llay" value="split">Editorial Split Card</label></div>
+    <canvas id="lp" width="1080" height="1350"></canvas>
+    <div class="row2" style="justify-content:center"><button class="btn" id="ldl">Scarica PNG</button><button class="btn alt" id="lcp">Copia immagine</button><span class="mute" id="lcs"></span></div>
+    <textarea id="lcap" aria-label="Testo LinkedIn"></textarea>
+    <div class="row2"><button class="btn" id="lcc">Copia testo</button><button class="btn alt" id="lch">Cambia hook</button><span class="mute" id="lct"></span></div>
+    <section class="sch">
+      <h2>Programma su LinkedIn</h2>
+      <label class="f">Giorno e ora<input type="datetime-local" id="lwhen"></label>
+      <button class="btn" id="lsched">Programma</button> <span class="mute" id="lsst"></span>
+    </section>
+  </div>
   <section class="sch" id="qsec">
     <h2>Post programmati</h2>
     <input type="password" id="skey" placeholder="Chiave (la stessa delle statistiche)" autocomplete="off">
@@ -201,6 +245,153 @@ $("sched").onclick=async()=>{
       await api("commit","&id="+j.id) }
     $("sst").innerHTML=`<span class="ok">Programmato per ${fmt(when)} ✓</span>`; qload() }
   catch(e){ $("sst").innerHTML=`<span class="ko">${e.message}</span>` } $("sched").disabled=false };
+
+/* ===== Mode toggle: IG/TikTok (the original flow) | LinkedIn (concept posts) ===== */
+function setMode(m){ $("igMode").hidden=m!=="ig"; $("liMode").hidden=m!=="li"; try{localStorage.setItem("fa_ap_mode",m)}catch(e){} if(m==="li") lrender() }
+document.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=()=>setMode(r.value));
+
+/* ===== LinkedIn Mode ===== */
+const LCATS=[{k:"escape",l:"Escape from Office",pill:"ESCAPE FROM OFFICE"},{k:"workation",l:"Smart Working / Workation",pill:"WORKATION"},{k:"budget",l:"Low-Budget Weekend",pill:"LOW-BUDGET WEEKEND"},{k:"micro",l:"48h Micro-Travel",pill:"48H MICRO-TRAVEL"}];
+const LF=[
+ {k:"dep",l:"Orario partenza venerdì",t:"time",c:"escape micro"},
+ {k:"ret",l:"Rientro domenica",t:"time",c:"escape micro"},
+ {k:"ft",l:"Tempo di volo",t:"text",c:"micro",ph:"es. 1h 50m"},
+ {k:"wifi",l:"Wi-Fi (Mbps)",t:"number",c:"workation"},
+ {k:"nt",l:"Notti",t:"number",c:"workation"},
+ {k:"vol",l:"Volo (€)",t:"number",c:"budget"},
+ {k:"sog",l:"Soggiorno (€)",t:"number",c:"budget"},
+ {k:"tot",l:"Budget totale (€)",t:"number",c:"escape workation micro",ph:"es. 189"}];
+const LD={escape:{dep:"18:45",ret:"21:30",tot:"189"},workation:{nt:"3",wifi:"100",tot:"320"},budget:{vol:"79",sog:"96"},micro:{dep:"18:45",ret:"21:30",ft:"1h 50m",tot:"169"}};
+const LV=JSON.parse(JSON.stringify(LD));
+let LC="escape", LIMG=null, LCRED=null, LHOOK=0, LEDIT=false, LTH=[], LPK=-1;
+const lval=k=>(LV[LC][k]??"").toString().trim();
+const lnum=k=>{const s=lval(k).replace(",","."); return s===""||isNaN(+s)?null:+s};
+const eur0=n=>"€"+Math.round(n).toLocaleString("it-IT");
+const lcity=()=>$("ld").value.trim()||"Lisbona", lorig=()=>$("lo").value.trim()||"Milano";
+const lcityEn=()=>{const v=lcity().toLowerCase(); const c=CITIES.find(x=>x[2].toLowerCase()===v||x[1].toLowerCase()===v); return c?c[1]:lcity()};
+const lmin=s=>{ s=String(s||"").toLowerCase().trim(); let m=s.match(/^(\d+[.,]\d+)\s*h?$/); if(m) return Math.round(parseFloat(m[1].replace(",","."))*60); m=s.match(/(\d+)\s*(?:h|:|ore|o)\s*(\d+)?/); if(m) return +m[1]*60+(+m[2]||0); m=s.match(/^(\d+)\s*(?:m|min)?$/); return m?+m[1]:null };
+$("lcl").innerHTML=CITIES.map(c=>`<option value="${c[2]}">`).join("");
+$("lcats").innerHTML=LCATS.map((c,i)=>`<label><input type="radio" name="lcat" value="${c.k}" ${i?"":"checked"}>${c.l}</label>`).join("");
+function lfields(){ const box=$("lf"); box.innerHTML=LF.filter(f=>f.c.split(" ").includes(LC)).map(f=>`<label class="f">${f.l}<input type="${f.t}" data-k="${f.k}" value="${String(LV[LC][f.k]??"").replace(/"/g,"&quot;")}" ${f.ph?`placeholder="${f.ph}"`:""} ${f.t==="number"?'inputmode="decimal"':""}></label>`).join("");
+  box.querySelectorAll("input").forEach(i=>i.oninput=()=>{LV[LC][i.dataset.k]=i.value; lrender()}) }
+document.querySelectorAll("input[name=lcat]").forEach(r=>r.onchange=()=>{LC=r.value; LHOOK=0; LEDIT=false; lfields(); lrender()});
+document.querySelectorAll("input[name=llay]").forEach(r=>r.onchange=lrender);
+["ld","lo"].forEach(i=>$(i).oninput=lrender);
+const llay=()=>document.querySelector("input[name=llay]:checked").value;
+
+/* what goes on the card, per theme */
+function lmodel(){
+  const c=lcity(), o=lorig(), e=eur0, n=lnum, dep=lval("dep"), ret=lval("ret"), ft=lval("ft"), route=`${o} → ${c}`, B=[], R=[];
+  const tl=(a,b,d)=>[{d:"VEN",t:a,s:"Via dall'ufficio"},{d:"SAB",t:"Tutto il giorno",s:c},{d:"DOM",t:b,s:d||"Rientro"}];
+  let head, tline, total=null;
+  if(LC==="escape"){ head="Venerdì sera via. Domenica a casa."; B.push({t:"0 giorni di ferie",hi:1}); dep&&B.push({t:"Ven "+dep}); ret&&B.push({t:"Dom "+ret}); n("tot")!=null&&B.push({t:e(n("tot"))+" totali"});
+    tline=tl(dep||"sera",ret||"sera"); n("tot")!=null&&(total={l:"Budget totale",v:e(n("tot"))}) }
+  else if(LC==="workation"){ head=`Lavori da ${c}, vivi il weekend`; n("wifi")!=null&&B.push({t:`Wi-Fi ${n("wifi")} Mbps`,hi:1}); n("nt")!=null&&B.push({t:`${n("nt")} notti`}); n("tot")!=null&&B.push({t:e(n("tot"))+" totali"});
+    tline=[{d:"VEN",t:"Arrivo",s:"Laptop in valigia"},{d:"SAB",t:"Remote work",s:"+ esplori "+c},{d:"DOM",t:"Rientro",s:"Settimana pronta"}];
+    if(n("nt")>0&&n("tot")!=null) R.push({l:"A notte",v:e(n("tot")/n("nt"))}); n("tot")!=null&&(total={l:"Budget totale",v:e(n("tot"))}) }
+  else if(LC==="budget"){ const t=(n("vol")||0)+(n("sog")||0); head=`Weekend a ${c} con ${e(t)}`; B.push({t:"Totale "+e(t),hi:1}); n("vol")!=null&&B.push({t:"Volo "+e(n("vol"))}); n("sog")!=null&&B.push({t:"Soggiorno "+e(n("sog"))});
+    tline=[{d:"VEN",t:"Volo andata",s:"Dopo il lavoro"},{d:"SAB",t:"Soggiorno",s:c},{d:"DOM",t:"Volo ritorno",s:"Rientro"}];
+    n("vol")!=null&&R.push({l:"Volo",v:e(n("vol"))}); n("sog")!=null&&R.push({l:"Soggiorno",v:e(n("sog"))}); total={l:"Totale",v:e(t)} }
+  else { head=ft?`${c} in ${ft} di volo`:`48 ore a ${c}`; ft&&B.push({t:ft+" di volo",hi:1}); B.push({t:"48 ore",hi:ft?0:1}); dep&&B.push({t:"Ven "+dep}); n("tot")!=null&&B.push({t:e(n("tot"))+" totali"});
+    tline=tl(dep||"sera",ret||"sera"); n("tot")!=null&&(total={l:"Budget totale",v:e(n("tot"))}) }
+  return {head,route,B,R,total,tline,pill:LCATS.find(x=>x.k===LC).pill}
+}
+function wlines(cx,t,w,max){const out=[];let l="";for(const wd of t.split(" ")){const tt=l?l+" "+wd:wd; if(cx.measureText(tt).width>w&&l){out.push(l);l=wd}else l=tt} if(l)out.push(l); if(out.length>max){out.length=max;out[max-1]=out[max-1].replace(/\s*\S*$/,"")+"…"} return out}
+function prow(cx,list,maxW,hi_fs,fs,padHi,pad){ const rows=[[]]; let cw=0; list.forEach(b=>{ cx.font=(b.hi?"800 "+hi_fs:"700 "+fs)+"px Inter,sans-serif"; b.w=cx.measureText(b.t).width+(b.hi?padHi:pad); if(cw+b.w>maxW&&rows.at(-1).length){rows.push([]);cw=0} rows.at(-1).push(b); cw+=b.w+16 }); return rows }
+function lrender(){
+  const c=$("lp"), cx=c.getContext("2d"), m=lmodel(), split=llay()==="split", PH=split?780:1350, ink="#26233A";
+  cx.clearRect(0,0,1080,1350); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
+  cx.save(); cx.beginPath(); cx.rect(0,0,1080,PH); cx.clip();
+  if(LIMG) cover(cx,LIMG,0,0,1080,PH); else { const g=cx.createLinearGradient(0,0,1080,PH); g.addColorStop(0,"#6D5DE6"); g.addColorStop(1,"#FF4F8B"); cx.fillStyle=g; cx.fillRect(0,0,1080,PH) }
+  let g=cx.createLinearGradient(0,0,0,300); g.addColorStop(0,"rgba(0,0,0,.4)"); g.addColorStop(1,"rgba(0,0,0,0)"); cx.fillStyle=g; cx.fillRect(0,0,1080,300);
+  if(!split){ g=cx.createLinearGradient(0,480,0,1350); g.addColorStop(0,"rgba(20,16,50,0)"); g.addColorStop(1,"rgba(20,16,50,.86)"); cx.fillStyle=g; cx.fillRect(0,480,1080,870) }
+  else { g=cx.createLinearGradient(0,560,0,780); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.28)"); cx.fillStyle=g; cx.fillRect(0,560,1080,220) }
+  cx.restore();
+  brand(cx,80,110,"#fff");
+  cx.font="800 24px Inter,sans-serif"; try{cx.letterSpacing="2px"}catch(e){} const pw=cx.measureText(m.pill).width+48; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,1000-pw,74,pw,52,26); cx.fill(); cx.fillStyle=ink; cx.fillText(m.pill,1000-pw+24,108); try{cx.letterSpacing="0px"}catch(e){}
+  const routePill=(y)=>{ cx.font="800 30px Inter,sans-serif"; const ct="📍 "+m.route, cw=cx.measureText(ct).width+56; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,80,y,cw,68,34); cx.fill(); cx.fillStyle=ink; cx.fillText(ct,108,y+46) };
+  if(!split){
+    const rows=prow(cx,m.B,920,44,36,72,60), rh=84, gp=16, top=1286-rows.length*rh-(rows.length-1)*gp;
+    cx.font="800 64px Inter,sans-serif"; const hl=wlines(cx,m.head,920,3), lh=74, hTop=top-56-hl.length*lh;
+    routePill(hTop-96); cx.fillStyle="#fff"; cx.font="800 64px Inter,sans-serif"; hl.forEach((l,i)=>cx.fillText(l,80,hTop+60+i*lh));
+    rows.forEach((r,ri)=>{ let x=80; const y=top+ri*(rh+gp); r.forEach(b=>{ if(b.hi){cx.fillStyle="#FFE27A"}else{cx.fillStyle="rgba(255,255,255,.18)"} rr(cx,x,y,b.w,rh,42); cx.fill(); if(!b.hi){cx.strokeStyle="rgba(255,255,255,.5)";cx.lineWidth=2;cx.stroke()} cx.fillStyle=b.hi?ink:"#fff"; cx.font=(b.hi?"800 44px":"700 36px")+" Inter,sans-serif"; cx.fillText(b.t,x+(b.hi?36:30),y+(b.hi?57:54)); x+=b.w+16 }) });
+  } else {
+    routePill(716);
+    cx.fillStyle=ink; cx.font="800 54px Inter,sans-serif"; const hl=wlines(cx,m.head,920,2); hl.forEach((l,i)=>cx.fillText(l,80,866+i*62));
+    const ty=hl.length>1?1040:980, xs=[160,540,920]; cx.strokeStyle="#ECE9F4"; cx.lineWidth=6; cx.lineCap="round"; cx.beginPath(); cx.moveTo(xs[0],ty); cx.lineTo(xs[2],ty); cx.stroke(); cx.textAlign="center";
+    m.tline.forEach((p,i)=>{ cx.fillStyle="#6D5DE6"; cx.font="800 24px Inter,sans-serif"; cx.fillText(p.d,xs[i],ty-30); cx.fillStyle=i===2?"#FF4F8B":"#6D5DE6"; cx.beginPath(); cx.arc(xs[i],ty,14,0,7); cx.fill(); cx.fillStyle=ink; cx.font="800 32px Inter,sans-serif"; cx.fillText(wlines(cx,p.t,300,1)[0],xs[i],ty+54); cx.fillStyle="#706C86"; cx.font="500 25px Inter,sans-serif"; cx.fillText(wlines(cx,p.s,300,1)[0],xs[i],ty+92) }); cx.textAlign="start";
+    const chips=[...m.R.map(r=>({t:r.l+" "+r.v})), ...(m.total?[{t:m.total.l+" "+m.total.v,hi:1}]:[])]; const rows=prow(cx,chips,920,40,32,64,56), y0=ty+138;
+    rows.forEach((r,ri)=>{ let x=80; const y=y0+ri*92; r.forEach(b=>{ cx.fillStyle=b.hi?"#FFE27A":"#fff"; rr(cx,x,y,b.w,76,38); cx.fill(); if(!b.hi){cx.strokeStyle="#ECE9F4";cx.lineWidth=2;cx.stroke()} cx.fillStyle=ink; cx.font=(b.hi?"800 40px":"700 32px")+" Inter,sans-serif"; cx.fillText(b.t,x+(b.hi?32:28),y+(b.hi?53:50)); x+=b.w+16 }) });
+    cx.fillStyle="#706C86"; cx.font="600 24px Inter,sans-serif"; cx.textAlign="center"; cx.fillText("fridayaway.vercel.app",540,1318); cx.textAlign="start";
+  }
+  const mm=lmin(lval("ft")); $("lhint").textContent=LC==="micro"&&mm&&mm>150?"Attenzione: oltre 2h30 di volo, non è più un micro-travel da 48h.":"";
+  if(!LEDIT) $("lcap").value=lcopy();
+}
+
+/* LinkedIn copy: hook, short bullets, closing question, discreet CTA */
+function lcopy(){
+  const c=lcity(), o=lorig(), n=lnum, e=eur0, dep=lval("dep"), ret=lval("ret"), ft=lval("ft"); let hooks, b, q, tags;
+  if(LC==="escape"){ hooks=[`Venerdì alle ${dep||"18:00"} chiudi il laptop. Domenica sera sei già a casa.\nIn mezzo: ${c}.`,`0 giorni di ferie. 1 weekend a ${c}.\nEcco come si fa.`,`Il weekend inizia quando esci dall'ufficio, non quando chiedi le ferie.`];
+    b=[dep&&`Partenza venerdì alle ${dep}, subito dopo il lavoro`,ret&&`Rientro domenica alle ${ret}`,"0 giorni di ferie usati",n("tot")!=null&&`Budget totale: ${e(n("tot"))}`];
+    q="E voi: dopo le 18 del venerdì, divano o aeroporto?"; tags="#weekend #worklifebalance #viaggi" }
+  else if(LC==="workation"){ hooks=[`E se il tuo ufficio, per qualche giorno, fosse a ${c}?`,`Lunedì alle 9 sei online. Ma da ${c}.`,`Smart working non vuol dire solo casa tua.`];
+    b=[n("nt")!=null&&`${n("nt")} notti a ${c}`,n("wifi")!=null&&`Wi-Fi: ${n("wifi")} Mbps`,n("tot")!=null&&`Budget totale: ${e(n("tot"))}`+(n("nt")>0?` (circa ${e(n("tot")/n("nt"))} a notte)`:"")];
+    q="Lavorereste da un'altra città per qualche giorno? Cosa vi frena di più: Wi-Fi, riunioni o team?"; tags="#smartworking #workation #remotework" }
+  else if(LC==="budget"){ const t=(n("vol")||0)+(n("sog")||0); hooks=[`Weekend a ${c}: ${e(t)} in tutto.\nEcco il conto, voce per voce.`,`Volo + soggiorno = ${e(t)}.\nI costi sul tavolo, prima di prenotare.`,`Quanto costa davvero un weekend a ${c}?`];
+    b=[n("vol")!=null&&`Volo da ${o}: ${e(n("vol"))}`,n("sog")!=null&&`Soggiorno: ${e(n("sog"))}`,`Totale: ${e(t)}`];
+    q=`Voi quanto spendete di solito per un weekend fuori? Meno o più di ${e(t)}?`; tags="#viaggi #budget #weekend" }
+  else { hooks=[ft?`${c} è a ${ft} di volo da ${o}.\nIn 48 ore ci stai dentro.`:`48 ore. ${c}. Si può fare.`,`Non serve una settimana per cambiare aria.\n${c}, venerdì sera – domenica.`,`Meno di 2 ore e mezza di volo. Due giorni. ${c}.`];
+    b=[ft&&`Volo da ${o}: ${ft}`,dep&&`Partenza venerdì alle ${dep}`,ret&&`Rientro domenica alle ${ret}`,n("tot")!=null&&`Budget totale: ${e(n("tot"))}`];
+    q="Qual è la meta più lontana che fareste per soli due giorni?"; tags="#microtravel #weekend #viaggi" }
+  return `${hooks[LHOOK%hooks.length]}\n\n${b.filter(Boolean).map(x=>"• "+x).join("\n")}\n\n${q}\n\nVoli e hotel per il prossimo weekend, già nel tuo budget: fridayaway.vercel.app\n\n${tags} #fridayaway${LCRED?`\n\nFoto: ${LCRED.by} / ${LCRED.src}`:""}`
+}
+$("lcap").oninput=()=>{LEDIT=true};
+$("lch").onclick=()=>{LHOOK++; LEDIT=false; lrender()};
+const lflash=(id,t)=>{$(id).textContent=t; setTimeout(()=>{$(id).textContent=""},2500)};
+$("lcc").onclick=async()=>{ const t=$("lcap").value; try{ await navigator.clipboard.writeText(t); lflash("lct","Copiato ✓") }catch(e){ $("lcap").select(); lflash("lct","Selezionato: copia a mano") } };
+const lname=()=>("linkedin-"+LC+"-"+lcity()).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-+$/,"");
+$("ldl").onclick=()=>{ const a=document.createElement("a"); a.download=lname()+".png"; a.href=$("lp").toDataURL("image/png"); a.click() };
+$("lcp").onclick=()=>$("lp").toBlob(async b=>{ try{ await navigator.clipboard.write([new ClipboardItem({"image/png":b})]); lflash("lcs","Immagine copiata ✓") }catch(e){ lflash("lcs","Copia non supportata: usa Scarica PNG") } },"image/png");
+
+/* photos: Unsplash + Pexels (keys stay in this browser), 4:5 thumbnails */
+const LK={u:"fa_unsplash_key",p:"fa_pexels_key"};
+try{ $("uk").value=localStorage.getItem(LK.u)||""; $("pk").value=localStorage.getItem(LK.p)||"" }catch(e){}
+$("uk").onchange=()=>{try{localStorage.setItem(LK.u,$("uk").value.trim())}catch(e){}}; $("pk").onchange=()=>{try{localStorage.setItem(LK.p,$("pk").value.trim())}catch(e){}};
+const LQ={escape:c=>[c+" sunset",c+" airplane window",c+" evening street"],workation:c=>[c+" coffee shop laptop",c+" coworking space",c+" morning street"],budget:c=>[c+" old town street",c+" cheap eats",c+" travel backpack"],micro:c=>[c+" skyline",c+" airplane window",c+" morning street"]};
+async function usSearch(q,n){ const r=await fetch(`https://api.unsplash.com/search/photos?per_page=${n}&orientation=portrait&query=${encodeURIComponent(q)}`,{headers:{Authorization:"Client-ID "+$("uk").value.trim()}}); if(!r.ok) throw new Error("Unsplash "+(r.status===401?"chiave non valida":"errore "+r.status)); const j=await r.json();
+  return (j.results||[]).map(p=>({th:p.urls.small,full:p.urls.raw+(p.urls.raw.includes("?")?"&":"?")+"w=1620&h=2025&fit=crop&q=80",by:p.user.name,src:"Unsplash",dl:p.links&&p.links.download_location})) }
+async function pxSearch(q,n){ const r=await fetch(`https://api.pexels.com/v1/search?per_page=${n}&orientation=portrait&query=${encodeURIComponent(q)}`,{headers:{Authorization:$("pk").value.trim()}}); if(!r.ok) throw new Error("Pexels "+(r.status===401||r.status===403?"chiave non valida":"errore "+r.status)); const j=await r.json();
+  return (j.photos||[]).map(p=>({th:p.src.medium,full:p.src.large2x,by:p.photographer,src:"Pexels"})) }
+async function lsearch(qs,n){ const us=$("uk").value.trim(), pk=$("pk").value.trim(); if(!us&&!pk){ $("lst").textContent="Inserisci almeno una chiave (Unsplash o Pexels), oppure carica una tua foto."; return }
+  $("lst").textContent="Cerco…"; const errs=[], lists=[];
+  await Promise.all(qs.flatMap(q=>[us&&usSearch(q,n),pk&&pxSearch(q,n)].filter(Boolean).map(p=>p.then(a=>lists.push(a),e=>errs.push(e.message==="Failed to fetch"?"rete/CORS bloccato":e.message)))));
+  const out=[], seen=new Set(); for(let i=0;out.length<8&&lists.some(l=>i<l.length);i++) lists.forEach(l=>{ const x=l[i]; if(x&&!seen.has(x.full)&&out.length<8){seen.add(x.full);out.push(x)} });
+  LTH=out; LPK=-1; $("lgrid").innerHTML=out.map((x,i)=>`<div class="c" data-i="${i}"><img src="${x.th}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`).join("");
+  $("lgrid").querySelectorAll(".c").forEach(el=>el.onclick=()=>lpick(+el.dataset.i));
+  $("lst").textContent=out.length?`${out.length} foto. Clicca per usarla come sfondo.`+(errs.length?" ("+[...new Set(errs)].join("; ")+")":""):"Nessuna foto trovata"+(errs.length?": "+[...new Set(errs)].join("; "):".") }
+const lload=u=>new Promise((res,rej)=>{const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=()=>rej(new Error("img")); i.src=u});
+async function lpick(i){ const x=LTH[i]; LPK=i; document.querySelectorAll("#lgrid .c").forEach((el,k)=>el.classList.toggle("on",k===i)); $("lst").textContent="Carico la foto…";
+  try{ let im; try{ im=await lload(x.full) }catch(e){ im=await lload(px(x.full)) } LIMG=im; LCRED={by:x.by,src:x.src}; if(x.dl&&$("uk").value.trim()) fetch(x.dl,{headers:{Authorization:"Client-ID "+$("uk").value.trim()}}).catch(()=>{}); $("lst").textContent="Foto di "+x.by+" ("+x.src+")"; lrender() }
+  catch(e){ $("lst").textContent="Non riesco a caricare questa foto: provane un'altra." } }
+$("lsa").onclick=()=>lsearch(LQ[LC](lcityEn()),3);
+$("lsr").onclick=()=>{ const q=$("lq").value.trim(); if(q) lsearch([q],8) };
+$("lq").onkeydown=e=>{ if(e.key==="Enter") $("lsr").click() };
+$("lfile").onchange=()=>{ const f=$("lfile").files[0]; if(!f) return; const u=URL.createObjectURL(f), i=new Image(); i.onload=()=>{ LIMG=i; LCRED=null; $("lst").textContent="Foto caricata."; lrender() }; i.src=u };
+
+/* schedule the LinkedIn post (same queue as the other posts) */
+$("lwhen").value=lt(d0);
+$("lsched").onclick=async()=>{
+  if(!skey()){ $("lsst").textContent="Inserisci la chiave nella sezione Post programmati."; return }
+  const when=new Date($("lwhen").value).getTime(); if(!when||when<Date.now()+120000){ $("lsst").textContent="Scegli un orario futuro."; return }
+  $("lsched").disabled=true;
+  try{ $("lsst").textContent="Preparo…"; const t=lcity()+" · "+LCATS.find(x=>x.k===LC).l+" (LinkedIn)"; const j=await api("add","",{when,n:1,caption:$("lcap").value,ig:false,li:true,title:t});
+    $("lsst").textContent="Carico l'immagine…"; await api("upload",`&id=${j.id}&n=1`,{data:$("lp").toDataURL("image/jpeg",.92)}); await api("commit","&id="+j.id);
+    $("lsst").innerHTML=`<span class="ok">Programmato per ${fmt(when)} ✓</span>`; qload() }
+  catch(e){ $("lsst").innerHTML=`<span class="ko">${e.message}</span>` } $("lsched").disabled=false };
+
+lfields();
+(async()=>{ try{ await Promise.all([document.fonts.load("800 40px Inter"),document.fonts.load("700 30px Inter"),document.fonts.load("500 25px Inter")]) }catch(e){}
+  let m="ig"; try{ m=localStorage.getItem("fa_ap_mode")||"ig" }catch(e){} if(m!=="li") m="ig"; document.querySelector(`input[name=mode][value=${m}]`).checked=true; setMode(m); lrender() })();
 </script>
 </body>
 </html>
