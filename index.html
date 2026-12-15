@@ -118,6 +118,7 @@ textarea{flex:1;min-width:0;resize:none;height:62px;font:inherit;font-size:15px;
 .hotelL b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hotelL .stars{flex:none;font-size:12px}
 .ppPend{opacity:.65;font-style:italic}.acNote{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.ppUpd{color:#b45309;font-weight:700;font-size:11.5px}
 .hFacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.hFacts span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--ink)}.hFacts .ok{color:#15803d}.hFacts .no{color:#C2185B}.hFacts .mu{font-weight:500;color:var(--muted)}
 .hotelGo{border:0;background:var(--bg);border-radius:10px;padding:7px 10px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .hotelGo:hover{background:color-mix(in srgb,var(--primary) 10%,var(--bg))}
@@ -3522,9 +3523,12 @@ function art(d,small,still){
 /* ===== deck rendering ===== */
 const starStr=n=>n?"★".repeat(n):"";
 const ratingWord=r=>r>=90?"Superb":r>=85?"Excellent":r>=80?"Very good":r>=70?"Good":r>0?"Fair":"New";
+const PSH={},PCHG={};
 function cardHTML(o,pos){
   const {d,h,m}=o, left=S.budget-h.price, up=upgradeFor(d,h);
-  const pend=(typeof fcOn==="function"&&fcOn()&&FC.res[d.code]===undefined)?` <span class="ppPend">· ${L3("updating…","in aggiornamento…","actualizando…")}</span>`:""; const pp0=S.split?`<div class="pp">${eur(h.price/S.trip.adults)} per person</div>`:(S.trip.adults>1?`<div class="pp">${eur(h.price/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(h.price)} ${L3("total","totale","total")}</div>`:`<div class="pp">per person</div>`), pp=pp0.replace("</div>",pend+"</div>");
+  if(pos===0){ const pv=Math.round(h.price), o0=PSH[d.code]; if(o0==null) PSH[d.code]=pv; else if(Math.abs(pv-o0)>=1){ PCHG[d.code]={from:o0,to:pv}; PSH[d.code]=pv; } }
+  const pch=PCHG[d.code]&&Math.abs(PCHG[d.code].to-Math.round(h.price))<1?` <span class="ppUpd">↻ ${L3("price updated (was "+eur(PCHG[d.code].from)+")","prezzo aggiornato (prima "+eur(PCHG[d.code].from)+")","precio actualizado (antes "+eur(PCHG[d.code].from)+")")}</span>`:"";
+  const pend=(typeof fcOn==="function"&&fcOn()&&FC.res[d.code]===undefined)?` <span class="ppPend">· ${L3("updating…","in aggiornamento…","actualizando…")}</span>`:""; const pp0=S.split?`<div class="pp">${eur(h.price/S.trip.adults)} per person</div>`:(S.trip.adults>1?`<div class="pp">${eur(h.price/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(h.price)} ${L3("total","totale","total")}</div>`:`<div class="pp">per person</div>`), pp=pp0.replace("</div>",pend+pch+"</div>");
   const why=m.length?`Fits your mood: <b>${m.map(v=>VLABEL[v]).join(" + ")}</b>`:Object.keys(S.taste.v).length?`Picked from what you saved so far`:`A strong all-round weekend`;
   return `<article class="card" data-code="${d.code}" style="z-index:${10-pos};transform:translateY(${pos*10}px) scale(${1-pos*0.04});${pos>2?"opacity:0;":""}" aria-label="${d.city}, ${eur(h.price)}">
     <div class="stamp like">♥ SAVE</div><div class="stamp nope">🗑 SKIP</div>
@@ -3565,8 +3569,9 @@ function renderMatches(){
   m.innerHTML=`<span><b>${S.poolN}</b> destination${S.poolN===1?"":"s"} ${t?`with flights for your times (${timeTxt()})`:`match${S.poolN===1?"es":""}`}</span>${S.filterOn?`<button class="linkbtn" id="showAll">Show all</button>`:""}`;
   if(S.filterOn) $("showAll").onclick=()=>{S.filterOn=false;S.seen.clear();renderDeck()};
 }
+function bpRefresh(){ try{ const b=document.getElementById("bpPrice"); if(!b) return; const d=DATA.find(x=>x.code===b.dataset.bc); const h=d&&hotelFor(d); if(h) b.textContent=eur(h.price/(S.split?Math.max(1,+S.trip.adults||1):1)); }catch(e){} }
 function renderDeck(){
-  buildDeck(); renderMatches(); panelsSoon();
+  buildDeck(); bpRefresh(); renderMatches(); panelsSoon();
   const w=$("deck");
   document.querySelector(".deckarea").classList.add("empty");
   if(fcOn()&&!fcReady()){
@@ -3761,7 +3766,7 @@ function bpGo(el){
       <div class="bpRoute"><div><b>${o}</b><small>${oc}</small></div><span class="bpPl">✈</span><div><b>${best.code}</b><small>${esc_(city)}</small></div></div>
       <div class="bpPh">${art(best)}<span class="bpStamp">${bpT("FOR YOU","PER TE","PARA TI")}</span></div>
       <div class="bpMeta">${dfmt(S.trip.from)} → ${dfmt(S.trip.to)} · ${ad} ${bpT(ad>1?"adults":"adult",ad>1?"adulti":"adulto",ad>1?"adultos":"adulto")}</div>${wx}
-      <div class="bpFt"><span>${bpT("Flight + hotel from","Volo + hotel da","Vuelo + hotel desde")}</span><b>${eur(h.price/(S.split?ad:1))}</b></div></div>
+      <div class="bpFt"><span>${bpT("Flight + hotel from","Volo + hotel da","Vuelo + hotel desde")}</span><b id="bpPrice" data-bc="${best.code}">${eur(h.price/(S.split?ad:1))}</b></div></div>
       ${el.dataset.slides?bpDots(2,3):`<div class="bpTip">${bpT("Swipe right to save · left to skip","Scorri a destra per salvare · a sinistra per saltare","Desliza a la derecha para guardar · a la izquierda para saltar")}</div>`}
       <button class="bpBtn" data-open>${bpT("See this weekend ›","Scopri questo weekend ›","Ver este fin de semana ›")}</button><button class="bpLink" data-more>${bpT("See other destinations","Vedi altre mete","Ver otros destinos")}</button>`;
     try{trk("reveal",{board:0,bp:1,c:best.city,o:o})}catch(e){}
