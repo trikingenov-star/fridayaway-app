@@ -33,6 +33,7 @@ textarea{min-height:170px}
 #lp{width:100%;max-width:440px;margin:0 auto;display:block;border-radius:14px;box-shadow:0 4px 18px rgba(38,35,58,.15);background:#fff}
 .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .hint{font-size:13px;color:#b45309;font-weight:600}
+.lg .c.v:before{content:"▶";position:absolute;left:8px;bottom:8px;background:rgba(38,35,58,.75);color:#fff;border-radius:999px;font-size:11px;padding:3px 8px;z-index:1}
 </style>
 </head>
 <body>
@@ -80,16 +81,17 @@ textarea{min-height:170px}
       <h2>Foto di sfondo (4:5)</h2>
       <div class="fg">
         <label class="f">Unsplash Access Key<input type="password" id="uk" autocomplete="off" placeholder="salvata solo in questo browser"></label>
-        <label class="f">Pexels API key<input type="password" id="pk" autocomplete="off" placeholder="salvata solo in questo browser"></label>
+        <label class="f">Pixabay API key (foto e video)<input type="password" id="xk" autocomplete="off" placeholder="salvata solo in questo browser"></label>
       </div>
+      <div class="chips" id="ltyp"><label><input type="radio" name="ltyp" value="photo" checked>Foto</label><label><input type="radio" name="ltyp" value="video">Video (per Reel)</label></div>
       <div class="row2"><input type="text" id="lq" placeholder="Cerca libera, es. Lisbon tram sunset" style="flex:1;min-width:200px"><button class="btn" id="lsr">Cerca</button><button class="btn alt" id="lsa">Suggerisci per tema</button></div>
       <div class="row2"><label class="f" style="flex:1">Oppure carica una tua foto<input type="file" id="lfile" accept="image/*"></label></div>
-      <span class="mute" id="lst">Scegli una categoria e premi "Suggerisci per tema": 2-3 ricerche mirate, 8 miniature.</span>
+      <span class="mute" id="lst">Scegli Foto o Video e premi "Suggerisci per tema": 2-3 ricerche mirate, 8 miniature.</span>
       <div class="lg" id="lgrid"></div>
     </section>
     <div class="chips" id="llay"><label><input type="radio" name="llay" value="full" checked>Full Photo + Badge</label><label><input type="radio" name="llay" value="split">Editorial Split Card</label></div>
     <canvas id="lp" width="1080" height="1350"></canvas>
-    <div class="row2" style="justify-content:center"><button class="btn" id="ldl">Scarica PNG</button><button class="btn alt" id="lcp">Copia immagine</button><span class="mute" id="lcs"></span></div>
+    <div class="row2" style="justify-content:center"><button class="btn" id="ldl">Scarica PNG</button><button class="btn alt" id="lcp">Copia immagine</button><button class="btn" id="lreel" hidden>Crea Reel (video 9:16)</button><span class="mute" id="lcs"></span></div>
     <textarea id="lcap" aria-label="Testo LinkedIn"></textarea>
     <div class="row2"><button class="btn" id="lcc">Copia testo</button><button class="btn alt" id="lch">Cambia hook</button><span class="mute" id="lct"></span></div>
     <section class="sch">
@@ -266,7 +268,7 @@ const LF=[
 const LD={escape:{dep:"18:45",ret:"21:30",tot:"189"},workation:{nt:"3",wifi:"100",tot:"320"},budget:{vol:"79",sog:"96"},micro:{dep:"18:45",ret:"21:30",ft:"1h 50m",tot:"169"}};
 const LV=JSON.parse(JSON.stringify(LD));
 let LREAL=null, LRQ=0; const REAL={};
-let LC="escape", LIMG=null, LCRED=null, LHOOK=0, LEDIT=false, LTH=[], LPK=-1;
+let LVID=null, LC="escape", LIMG=null, LCRED=null, LHOOK=0, LEDIT=false, LTH=[], LPK=-1;
 const lval=k=>(LV[LC][k]??"").toString().trim();
 const lnum=k=>{const s=lval(k).replace(",","."); return s===""||isNaN(+s)?null:+s};
 const eur0=n=>"€"+Math.round(n).toLocaleString("it-IT");
@@ -303,32 +305,35 @@ function lmodel(){
 }
 function wlines(cx,t,w,max){const out=[];let l="";for(const wd of t.split(" ")){const tt=l?l+" "+wd:wd; if(cx.measureText(tt).width>w&&l){out.push(l);l=wd}else l=tt} if(l)out.push(l); if(out.length>max){out.length=max;out[max-1]=out[max-1].replace(/\s*\S*$/,"")+"…"} return out}
 function prow(cx,list,maxW,hi_fs,fs,padHi,pad){ const rows=[[]]; let cw=0; list.forEach(b=>{ cx.font=(b.hi?"800 "+hi_fs:"700 "+fs)+"px Inter,sans-serif"; b.w=cx.measureText(b.t).width+(b.hi?padHi:pad); if(cw+b.w>maxW&&rows.at(-1).length){rows.push([]);cw=0} rows.at(-1).push(b); cw+=b.w+16 }); return rows }
+const lcov=(cx,el,x,y,w,h)=>{ const iw=el.videoWidth||el.width, ih=el.videoHeight||el.height; if(!iw||!ih) return; cx.imageSmoothingEnabled=true; cx.imageSmoothingQuality="high"; const r=Math.max(w/iw,h/ih),sw=w/r,sh=h/r; cx.drawImage(el,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h) };
+function lbg(cx,H){ const el=LVID||LIMG; if(el) lcov(cx,el,0,0,1080,H); else { const g=cx.createLinearGradient(0,0,1080,H); g.addColorStop(0,"#6D5DE6"); g.addColorStop(1,"#FF4F8B"); cx.fillStyle=g; cx.fillRect(0,0,1080,H) } }
+function lhead(cx,m){ brand(cx,80,110,"#fff"); cx.font="800 24px Inter,sans-serif"; try{cx.letterSpacing="2px"}catch(e){} const pw=cx.measureText(m.pill).width+48; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,1000-pw,74,pw,52,26); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(m.pill,1000-pw+24,108); try{cx.letterSpacing="0px"}catch(e){} }
+function lroute(cx,m,y){ cx.font="800 30px Inter,sans-serif"; const ct="📍 "+m.route, cw=cx.measureText(ct).width+56; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,80,y,cw,68,34); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(ct,108,y+46) }
+function ltopg(cx){ const g=cx.createLinearGradient(0,0,0,300); g.addColorStop(0,"rgba(0,0,0,.4)"); g.addColorStop(1,"rgba(0,0,0,0)"); cx.fillStyle=g; cx.fillRect(0,0,1080,300) }
+/* full-photo layout on a canvas of height H (1350 for the post, 1920 for the reel): everything except the photo/video itself */
+function lfull(cx,m,H){
+  const ink="#26233A"; ltopg(cx); let g=cx.createLinearGradient(0,H-870,0,H); g.addColorStop(0,"rgba(20,16,50,0)"); g.addColorStop(1,"rgba(20,16,50,.86)"); cx.fillStyle=g; cx.fillRect(0,H-870,1080,870);
+  lhead(cx,m);
+  const rows=prow(cx,m.B,920,44,36,72,60), rh=84, gp=16, top=H-64-rows.length*rh-(rows.length-1)*gp;
+  cx.font="800 64px Inter,sans-serif"; const hl=wlines(cx,m.head,920,3), lh=74, hTop=top-56-hl.length*lh;
+  lroute(cx,m,hTop-96); cx.fillStyle="#fff"; cx.font="800 64px Inter,sans-serif"; hl.forEach((l,i)=>cx.fillText(l,80,hTop+60+i*lh));
+  rows.forEach((r,ri)=>{ let x=80; const y=top+ri*(rh+gp); r.forEach(b=>{ if(b.hi){cx.fillStyle="#FFE27A"}else{cx.fillStyle="rgba(255,255,255,.18)"} rr(cx,x,y,b.w,rh,42); cx.fill(); if(!b.hi){cx.strokeStyle="rgba(255,255,255,.5)";cx.lineWidth=2;cx.stroke()} cx.fillStyle=b.hi?ink:"#fff"; cx.font=(b.hi?"800 44px":"700 36px")+" Inter,sans-serif"; cx.fillText(b.t,x+(b.hi?36:30),y+(b.hi?57:54)); x+=b.w+16 }) });
+}
+function lsplit(cx,m){
+  const ink="#26233A"; ltopg(cx); let g=cx.createLinearGradient(0,560,0,780); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.28)"); cx.fillStyle=g; cx.fillRect(0,560,1080,220);
+  lhead(cx,m); lroute(cx,m,716);
+  cx.fillStyle=ink; cx.font="800 54px Inter,sans-serif"; const hl=wlines(cx,m.head,920,2); hl.forEach((l,i)=>cx.fillText(l,80,866+i*62));
+  const ty=hl.length>1?1040:980, xs=[160,540,920]; cx.strokeStyle="#ECE9F4"; cx.lineWidth=6; cx.lineCap="round"; cx.beginPath(); cx.moveTo(xs[0],ty); cx.lineTo(xs[2],ty); cx.stroke(); cx.textAlign="center";
+  m.tline.forEach((p,i)=>{ cx.fillStyle="#6D5DE6"; cx.font="800 24px Inter,sans-serif"; cx.fillText(p.d,xs[i],ty-30); cx.fillStyle=i===2?"#FF4F8B":"#6D5DE6"; cx.beginPath(); cx.arc(xs[i],ty,14,0,7); cx.fill(); cx.fillStyle=ink; cx.font="800 32px Inter,sans-serif"; cx.fillText(wlines(cx,p.t,300,1)[0],xs[i],ty+54); cx.fillStyle="#706C86"; cx.font="500 25px Inter,sans-serif"; cx.fillText(wlines(cx,p.s,300,1)[0],xs[i],ty+92) }); cx.textAlign="start";
+  const chips=[...m.R.map(r=>({t:r.l+" "+r.v})), ...(m.total?[{t:m.total.l+" "+m.total.v,hi:1}]:[])]; const rows=prow(cx,chips,920,40,32,64,56), y0=ty+138;
+  rows.forEach((r,ri)=>{ let x=80; const y=y0+ri*92; r.forEach(b=>{ cx.fillStyle=b.hi?"#FFE27A":"#fff"; rr(cx,x,y,b.w,76,38); cx.fill(); if(!b.hi){cx.strokeStyle="#ECE9F4";cx.lineWidth=2;cx.stroke()} cx.fillStyle=ink; cx.font=(b.hi?"800 40px":"700 32px")+" Inter,sans-serif"; cx.fillText(b.t,x+(b.hi?32:28),y+(b.hi?53:50)); x+=b.w+16 }) });
+  cx.fillStyle="#706C86"; cx.font="600 24px Inter,sans-serif"; cx.textAlign="center"; cx.fillText("fridayaway.vercel.app",540,1318); cx.textAlign="start";
+}
 function lrender(){
-  const c=$("lp"), cx=c.getContext("2d"), m=lmodel(), split=llay()==="split", PH=split?780:1350, ink="#26233A";
+  const c=$("lp"), cx=c.getContext("2d"), m=lmodel(), split=llay()==="split", PH=split?780:1350;
   cx.clearRect(0,0,1080,1350); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
-  cx.save(); cx.beginPath(); cx.rect(0,0,1080,PH); cx.clip();
-  if(LIMG) cover(cx,LIMG,0,0,1080,PH); else { const g=cx.createLinearGradient(0,0,1080,PH); g.addColorStop(0,"#6D5DE6"); g.addColorStop(1,"#FF4F8B"); cx.fillStyle=g; cx.fillRect(0,0,1080,PH) }
-  let g=cx.createLinearGradient(0,0,0,300); g.addColorStop(0,"rgba(0,0,0,.4)"); g.addColorStop(1,"rgba(0,0,0,0)"); cx.fillStyle=g; cx.fillRect(0,0,1080,300);
-  if(!split){ g=cx.createLinearGradient(0,480,0,1350); g.addColorStop(0,"rgba(20,16,50,0)"); g.addColorStop(1,"rgba(20,16,50,.86)"); cx.fillStyle=g; cx.fillRect(0,480,1080,870) }
-  else { g=cx.createLinearGradient(0,560,0,780); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.28)"); cx.fillStyle=g; cx.fillRect(0,560,1080,220) }
-  cx.restore();
-  brand(cx,80,110,"#fff");
-  cx.font="800 24px Inter,sans-serif"; try{cx.letterSpacing="2px"}catch(e){} const pw=cx.measureText(m.pill).width+48; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,1000-pw,74,pw,52,26); cx.fill(); cx.fillStyle=ink; cx.fillText(m.pill,1000-pw+24,108); try{cx.letterSpacing="0px"}catch(e){}
-  const routePill=(y)=>{ cx.font="800 30px Inter,sans-serif"; const ct="📍 "+m.route, cw=cx.measureText(ct).width+56; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,80,y,cw,68,34); cx.fill(); cx.fillStyle=ink; cx.fillText(ct,108,y+46) };
-  if(!split){
-    const rows=prow(cx,m.B,920,44,36,72,60), rh=84, gp=16, top=1286-rows.length*rh-(rows.length-1)*gp;
-    cx.font="800 64px Inter,sans-serif"; const hl=wlines(cx,m.head,920,3), lh=74, hTop=top-56-hl.length*lh;
-    routePill(hTop-96); cx.fillStyle="#fff"; cx.font="800 64px Inter,sans-serif"; hl.forEach((l,i)=>cx.fillText(l,80,hTop+60+i*lh));
-    rows.forEach((r,ri)=>{ let x=80; const y=top+ri*(rh+gp); r.forEach(b=>{ if(b.hi){cx.fillStyle="#FFE27A"}else{cx.fillStyle="rgba(255,255,255,.18)"} rr(cx,x,y,b.w,rh,42); cx.fill(); if(!b.hi){cx.strokeStyle="rgba(255,255,255,.5)";cx.lineWidth=2;cx.stroke()} cx.fillStyle=b.hi?ink:"#fff"; cx.font=(b.hi?"800 44px":"700 36px")+" Inter,sans-serif"; cx.fillText(b.t,x+(b.hi?36:30),y+(b.hi?57:54)); x+=b.w+16 }) });
-  } else {
-    routePill(716);
-    cx.fillStyle=ink; cx.font="800 54px Inter,sans-serif"; const hl=wlines(cx,m.head,920,2); hl.forEach((l,i)=>cx.fillText(l,80,866+i*62));
-    const ty=hl.length>1?1040:980, xs=[160,540,920]; cx.strokeStyle="#ECE9F4"; cx.lineWidth=6; cx.lineCap="round"; cx.beginPath(); cx.moveTo(xs[0],ty); cx.lineTo(xs[2],ty); cx.stroke(); cx.textAlign="center";
-    m.tline.forEach((p,i)=>{ cx.fillStyle="#6D5DE6"; cx.font="800 24px Inter,sans-serif"; cx.fillText(p.d,xs[i],ty-30); cx.fillStyle=i===2?"#FF4F8B":"#6D5DE6"; cx.beginPath(); cx.arc(xs[i],ty,14,0,7); cx.fill(); cx.fillStyle=ink; cx.font="800 32px Inter,sans-serif"; cx.fillText(wlines(cx,p.t,300,1)[0],xs[i],ty+54); cx.fillStyle="#706C86"; cx.font="500 25px Inter,sans-serif"; cx.fillText(wlines(cx,p.s,300,1)[0],xs[i],ty+92) }); cx.textAlign="start";
-    const chips=[...m.R.map(r=>({t:r.l+" "+r.v})), ...(m.total?[{t:m.total.l+" "+m.total.v,hi:1}]:[])]; const rows=prow(cx,chips,920,40,32,64,56), y0=ty+138;
-    rows.forEach((r,ri)=>{ let x=80; const y=y0+ri*92; r.forEach(b=>{ cx.fillStyle=b.hi?"#FFE27A":"#fff"; rr(cx,x,y,b.w,76,38); cx.fill(); if(!b.hi){cx.strokeStyle="#ECE9F4";cx.lineWidth=2;cx.stroke()} cx.fillStyle=ink; cx.font=(b.hi?"800 40px":"700 32px")+" Inter,sans-serif"; cx.fillText(b.t,x+(b.hi?32:28),y+(b.hi?53:50)); x+=b.w+16 }) });
-    cx.fillStyle="#706C86"; cx.font="600 24px Inter,sans-serif"; cx.textAlign="center"; cx.fillText("fridayaway.vercel.app",540,1318); cx.textAlign="start";
-  }
+  cx.save(); cx.beginPath(); cx.rect(0,0,1080,PH); cx.clip(); lbg(cx,PH); cx.restore();
+  if(split) lsplit(cx,m); else lfull(cx,m,1350);
   const mm=lmin(lval("ft")); $("lhint").textContent=LC==="micro"&&mm&&mm>150?"Attenzione: oltre 2h30 di volo, non è più un micro-travel da 48h.":"";
   if(!LEDIT) $("lcap").value=lcopy();
 }
@@ -349,7 +354,7 @@ function lcopy(){
     b=[ft&&`Volo da ${o}: ${ft}`,dep&&`Partenza venerdì alle ${dep}`,ret&&`Rientro domenica alle ${ret}`,n("tot")!=null&&`Budget totale: ${e(n("tot"))}`];
     q="Qual è la meta più lontana che fareste per soli due giorni?"; tags="#microtravel #weekend #viaggi" }
   if(LREAL&&LREAL.rg) b=[`Weekend reale più economico: ${LREAL.rg}`,...b];
-  return `${hooks[LHOOK%hooks.length]}\n\n${b.filter(Boolean).map(x=>"• "+x).join("\n")}\n\n${q}\n\nVoli e hotel per il prossimo weekend, già nel tuo budget: fridayaway.vercel.app\n\n${tags} #fridayaway${LCRED?`\n\nFoto: ${LCRED.by} / ${LCRED.src}`:""}`
+  return `${hooks[LHOOK%hooks.length]}\n\n${b.filter(Boolean).map(x=>"• "+x).join("\n")}\n\n${q}\n\nVoli e hotel per il prossimo weekend, già nel tuo budget: fridayaway.vercel.app\n\n${tags} #fridayaway${LCRED?`\n\n${LCRED.kind||"Foto"}: ${LCRED.by} / ${LCRED.src}`:""}`
 }
 $("lcap").oninput=()=>{LEDIT=true};
 $("lch").onclick=()=>{LHOOK++; LEDIT=false; lrender()};
@@ -359,30 +364,57 @@ const lname=()=>("linkedin-"+LC+"-"+lcity()).toLowerCase().replace(/[^a-z0-9]+/g
 $("ldl").onclick=()=>{ const a=document.createElement("a"); a.download=lname()+".png"; a.href=$("lp").toDataURL("image/png"); a.click() };
 $("lcp").onclick=()=>$("lp").toBlob(async b=>{ try{ await navigator.clipboard.write([new ClipboardItem({"image/png":b})]); lflash("lcs","Immagine copiata ✓") }catch(e){ lflash("lcs","Copia non supportata: usa Scarica PNG") } },"image/png");
 
-/* photos: Unsplash + Pexels (keys stay in this browser), 4:5 thumbnails */
-const LK={u:"fa_unsplash_key",p:"fa_pexels_key"};
-try{ $("uk").value=localStorage.getItem(LK.u)||""; $("pk").value=localStorage.getItem(LK.p)||"" }catch(e){}
-$("uk").onchange=()=>{try{localStorage.setItem(LK.u,$("uk").value.trim())}catch(e){}}; $("pk").onchange=()=>{try{localStorage.setItem(LK.p,$("pk").value.trim())}catch(e){}};
+/* photos: Unsplash + Pixabay, video: Pixabay (keys stay in this browser), 4:5 thumbnails */
+const LK={u:"fa_unsplash_key",x:"fa_pixabay_key"};
+try{ $("uk").value=localStorage.getItem(LK.u)||""; $("xk").value=localStorage.getItem(LK.x)||"" }catch(e){}
+$("uk").onchange=()=>{try{localStorage.setItem(LK.u,$("uk").value.trim())}catch(e){}}; $("xk").onchange=()=>{try{localStorage.setItem(LK.x,$("xk").value.trim())}catch(e){}};
 const LQ={escape:c=>[c+" sunset",c+" airplane window",c+" evening street"],workation:c=>[c+" coffee shop laptop",c+" coworking space",c+" morning street"],budget:c=>[c+" old town street",c+" cheap eats",c+" travel backpack"],micro:c=>[c+" skyline",c+" airplane window",c+" morning street"]};
 async function usSearch(q,n){ const r=await fetch(`https://api.unsplash.com/search/photos?per_page=${n}&orientation=portrait&query=${encodeURIComponent(q)}`,{headers:{Authorization:"Client-ID "+$("uk").value.trim()}}); if(!r.ok) throw new Error("Unsplash "+(r.status===401?"chiave non valida":"errore "+r.status)); const j=await r.json();
   return (j.results||[]).map(p=>({th:p.urls.small,full:p.urls.raw+(p.urls.raw.includes("?")?"&":"?")+"w=1620&h=2025&fit=crop&q=80",by:p.user.name,src:"Unsplash",dl:p.links&&p.links.download_location})) }
-async function pxSearch(q,n){ const r=await fetch(`https://api.pexels.com/v1/search?per_page=${n}&orientation=portrait&query=${encodeURIComponent(q)}`,{headers:{Authorization:$("pk").value.trim()}}); if(!r.ok) throw new Error("Pexels "+(r.status===401||r.status===403?"chiave non valida":"errore "+r.status)); const j=await r.json();
-  return (j.photos||[]).map(p=>({th:p.src.medium,full:p.src.large2x,by:p.photographer,src:"Pexels"})) }
-async function lsearch(qs,n){ const us=$("uk").value.trim(), pk=$("pk").value.trim(); if(!us&&!pk){ $("lst").textContent="Inserisci almeno una chiave (Unsplash o Pexels), oppure carica una tua foto."; return }
+async function pbSearch(q,n){ const r=await fetch(`https://pixabay.com/api/?key=${encodeURIComponent($("xk").value.trim())}&q=${encodeURIComponent(q.slice(0,100))}&image_type=photo&orientation=vertical&safesearch=true&per_page=${Math.max(3,n)}`); if(!r.ok) throw new Error("Pixabay "+(r.status===400||r.status===401||r.status===403?"chiave non valida":"errore "+r.status)); const j=await r.json();
+  return (j.hits||[]).map(h=>({th:h.webformatURL,full:h.largeImageURL||h.webformatURL,by:h.user,src:"Pixabay",kind:"Foto"})) }
+async function pbVideo(q,n){ const r=await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent($("xk").value.trim())}&q=${encodeURIComponent(q.slice(0,100))}&safesearch=true&per_page=${Math.max(3,n)}`); if(!r.ok) throw new Error("Pixabay "+(r.status===400||r.status===401||r.status===403?"chiave non valida":"errore "+r.status)); const j=await r.json();
+  return (j.hits||[]).map(h=>{ const V=h.videos||{}, v=V.medium||V.small||V.large||V.tiny||{}; return {th:v.thumbnail||(V.small&&V.small.thumbnail)||(h.picture_id?`https://i.vimeocdn.com/video/${h.picture_id}_640x360.jpg`:""),full:v.url,by:h.user,src:"Pixabay",kind:"Video",vid:1,dur:h.duration} }).filter(x=>x.full) }
+const ltyp=()=>document.querySelector("input[name=ltyp]:checked").value;
+async function lsearch(qs,n){ const us=$("uk").value.trim(), pk=$("xk").value.trim(), vid=ltyp()==="video";
+  if(vid?!pk:(!us&&!pk)){ $("lst").textContent=vid?"Per i video serve la chiave Pixabay.":"Inserisci almeno una chiave (Unsplash o Pixabay), oppure carica una tua foto."; return }
   $("lst").textContent="Cerco…"; const errs=[], lists=[];
-  await Promise.all(qs.flatMap(q=>[us&&usSearch(q,n),pk&&pxSearch(q,n)].filter(Boolean).map(p=>p.then(a=>lists.push(a),e=>errs.push(e.message==="Failed to fetch"?"rete/CORS bloccato":e.message)))));
+  await Promise.all(qs.flatMap(q=>(vid?[pbVideo(q,n)]:[us&&usSearch(q,n),pk&&pbSearch(q,n)]).filter(Boolean).map(p=>p.then(a=>lists.push(a),e=>errs.push(e.message==="Failed to fetch"?"rete/CORS bloccato":e.message)))));
   const out=[], seen=new Set(); for(let i=0;out.length<8&&lists.some(l=>i<l.length);i++) lists.forEach(l=>{ const x=l[i]; if(x&&!seen.has(x.full)&&out.length<8){seen.add(x.full);out.push(x)} });
-  LTH=out; LPK=-1; $("lgrid").innerHTML=out.map((x,i)=>`<div class="c" data-i="${i}"><img src="${x.th}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`).join("");
+  LTH=out; LPK=-1; $("lgrid").innerHTML=out.map((x,i)=>`<div class="c${x.vid?" v":""}" data-i="${i}"><img src="${x.th}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`).join("");
   $("lgrid").querySelectorAll(".c").forEach(el=>el.onclick=()=>lpick(+el.dataset.i));
-  $("lst").textContent=out.length?`${out.length} foto. Clicca per usarla come sfondo.`+(errs.length?" ("+[...new Set(errs)].join("; ")+")":""):"Nessuna foto trovata"+(errs.length?": "+[...new Set(errs)].join("; "):".") }
+  $("lst").textContent=out.length?`${out.length} ${vid?"video":"foto"}. Clicca per usarlo come sfondo.`+(errs.length?" ("+[...new Set(errs)].join("; ")+")":""):"Nessuna foto trovata"+(errs.length?": "+[...new Set(errs)].join("; "):".") }
 const lload=u=>new Promise((res,rej)=>{const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=()=>rej(new Error("img")); i.src=u});
-async function lpick(i){ const x=LTH[i]; LPK=i; document.querySelectorAll("#lgrid .c").forEach((el,k)=>el.classList.toggle("on",k===i)); $("lst").textContent="Carico la foto…";
-  try{ let im; try{ im=await lload(x.full) }catch(e){ im=await lload(px(x.full)) } LIMG=im; LCRED={by:x.by,src:x.src}; if(x.dl&&$("uk").value.trim()) fetch(x.dl,{headers:{Authorization:"Client-ID "+$("uk").value.trim()}}).catch(()=>{}); $("lst").textContent="Foto di "+x.by+" ("+x.src+")"; lrender() }
-  catch(e){ $("lst").textContent="Non riesco a caricare questa foto: provane un'altra." } }
+const lvideoLoad=u=>new Promise((res,rej)=>{ const v=document.createElement("video"); v.crossOrigin="anonymous"; v.muted=true; v.playsInline=true; v.loop=true; v.preload="auto"; v.onloadeddata=()=>{ v.currentTime=Math.min(.5,(v.duration||1)/2) }; v.onseeked=()=>res(v); v.onerror=()=>rej(new Error("video")); v.src=u; setTimeout(()=>rej(new Error("timeout")),20000) });
+async function lpick(i){ const x=LTH[i]; LPK=i; document.querySelectorAll("#lgrid .c").forEach((el,k)=>el.classList.toggle("on",k===i)); $("lst").textContent=x.vid?"Carico il video…":"Carico la foto…";
+  try{
+    if(x.vid){ const v=await lvideoLoad(x.full); try{ const t=document.createElement("canvas"); t.width=t.height=2; t.getContext("2d").drawImage(v,0,0,2,2); t.getContext("2d").getImageData(0,0,1,1) }catch(e){ throw new Error("cors") }
+      if(LVID&&LVID!==v) try{LVID.pause()}catch(e){} LVID=v; LIMG=null; LCRED={by:x.by,src:x.src,kind:"Video"}; $("lreel").hidden=false; $("lst").textContent="Video di "+x.by+" (Pixabay), "+Math.round(x.dur||v.duration)+" s. Usa \"Crea Reel\" per il video 9:16." }
+    else{ let im; try{ im=await lload(x.full) }catch(e){ im=await lload(px(x.full)) } LIMG=im; LVID=null; $("lreel").hidden=true; LCRED={by:x.by,src:x.src,kind:"Foto"}; if(x.dl&&$("uk").value.trim()) fetch(x.dl,{headers:{Authorization:"Client-ID "+$("uk").value.trim()}}).catch(()=>{}); $("lst").textContent="Foto di "+x.by+" ("+x.src+")" }
+    lrender() }
+  catch(e){ $("lst").textContent=e.message==="cors"?"Il browser non permette di usare questo video (CORS): provane un altro.":"Non riesco a caricare questo "+(x.vid?"video":"file")+": provane un altro." } }
 $("lsa").onclick=()=>lsearch(LQ[LC](lcityEn()),3);
 $("lsr").onclick=()=>{ const q=$("lq").value.trim(); if(q) lsearch([q],8) };
 $("lq").onkeydown=e=>{ if(e.key==="Enter") $("lsr").click() };
-$("lfile").onchange=()=>{ const f=$("lfile").files[0]; if(!f) return; const u=URL.createObjectURL(f), i=new Image(); i.onload=()=>{ LIMG=i; LCRED=null; $("lst").textContent="Foto caricata."; lrender() }; i.src=u };
+$("lfile").onchange=()=>{ const f=$("lfile").files[0]; if(!f) return; const u=URL.createObjectURL(f), i=new Image(); i.onload=()=>{ LIMG=i; LVID=null; $("lreel").hidden=true; LCRED=null; $("lst").textContent="Foto caricata."; lrender() }; i.src=u };
+
+/* Reel: the chosen video (9:16 crop) with the same overlay as the "Full Photo" layout, recorded in the browser */
+$("lreel").onclick=async()=>{
+  const b=$("lreel"), st=$("lcs"); b.disabled=true;
+  try{
+    if(!window.MediaRecorder) throw new Error("Questo browser non sa registrare video: usa Chrome.");
+    const v=LVID; if(!v) throw new Error("Scegli prima un video.");
+    const W=1080,H=1920, ov=document.createElement("canvas"); ov.width=W; ov.height=H; lfull(ov.getContext("2d"),lmodel(),H);
+    const cvs=document.createElement("canvas"); cvs.width=W; cvs.height=H; const x=cvs.getContext("2d"), total=Math.min(8,v.duration||8)*1000;
+    const types=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm"], mt=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
+    const rec=new MediaRecorder(cvs.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:8e6}:{videoBitsPerSecond:8e6}), parts=[]; rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    const done=new Promise(r=>rec.onstop=r); v.currentTime=0; await v.play(); rec.start(); const t0=performance.now();
+    await new Promise(res=>{ const f=()=>{ const t=performance.now()-t0; if(t>=total){res();return} lcov(x,v,0,0,W,H); x.drawImage(ov,0,0); st.textContent=`Registro… ${Math.round(t/total*100)}%`; requestAnimationFrame(f) }; f() });
+    rec.stop(); v.pause(); await done;
+    const ext=/mp4/.test(rec.mimeType)?"mp4":"webm", blob=new Blob(parts,{type:rec.mimeType||"video/webm"}), a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=lname()+"-reel."+ext; document.body.appendChild(a); a.click(); a.remove();
+    st.textContent=`Reel pronto (${(blob.size/1e6).toFixed(1)} MB, ${Math.round(total/1000)} s, .${ext}). Il video è muto: aggiungi la musica in Instagram o TikTok.`; lrender();
+  }catch(e){ st.textContent="Errore video: "+e.message }
+  b.disabled=false };
 
 /* schedule the LinkedIn post (same queue as the other posts) */
 $("lwhen").value=lt(d0);
