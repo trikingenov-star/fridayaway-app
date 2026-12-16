@@ -3323,7 +3323,8 @@ function fcBlock(code,c){
 /* ===== live search over many cities ===== */
 const LIVE={busy:false,done:0,total:0,msg:"",gen:0,fg:false};
 function liveBar(){loadUI();const b=$("liveBar"); if(!b) return;
-  if(LIVE.busy){b.hidden=false;b.innerHTML=`<span><span class="spin" style="width:12px;height:12px;vertical-align:-1px"></span> Finding weekends in more cities · <b>${LIVE.done}/${LIVE.total}</b></span>`;}
+  if(S.fd&&S.fdp){b.hidden=false;b.innerHTML=`<span><span class="spin" style="width:12px;height:12px;vertical-align:-1px"></span> ${L3("Finding the cheapest dates for each destination","Cerco le date più economiche per ogni meta","Buscando las fechas más baratas de cada destino")} · <b>${S.fdp.done}/${S.fdp.total}</b></span>`;}
+  else if(LIVE.busy){b.hidden=false;b.innerHTML=`<span><span class="spin" style="width:12px;height:12px;vertical-align:-1px"></span> Finding weekends in more cities · <b>${LIVE.done}/${LIVE.total}</b></span>`;}
   else if(LIVE.msg){b.hidden=false;b.innerHTML=`<span>${LIVE.msg}</span>`;}
   else b.hidden=true;}
 let rT=0; function renderSoon(){ if(rT) return; rT=setTimeout(()=>{rT=0; renderDeck();},350); }
@@ -4814,12 +4815,19 @@ async function cdFetch(d,n){
   const out=live.filter(Boolean).sort((x,y)=>x.total-y.total).slice(0,3);
   if(out.length) CDC[key]={at:Date.now(),list:out}; return out }
 S.fd=false; S.fdb={}; let FDG=0;
-async function fdRun(){ /* "Flexible dates": the cheapest live-verified dates (2-7 nights) for EVERY destination with prices, a few at a time, cheapest first */
+async function fdRun(){ /* "Flexible dates": the cheapest live-verified dates (2-7 nights) for EVERY destination with prices; the cards you see first, then the cheapest, a few at a time */
   const g=++FDG; if(!S.fd) return;
-  const list=DATA.filter(d=>d.hotels&&d.hotels.length&&d.code!==ORI()).map(d=>({d,p:hotelFor(d).price})).sort((a,b)=>a.p-b.p).map(x=>x.d);
-  S.fdp={done:0,total:list.length}; try{toast(L3("Looking for the cheapest dates for each destination…","Cerco le date più economiche per ogni meta…","Buscando las fechas más baratas de cada destino…"))}catch(e){} renderSoon();
-  const q=list.slice(); await Promise.all(Array.from({length:4},async()=>{ while(q.length){ if(g!==FDG||!S.fd) return; const d=q.shift(); let l=null; try{ l=await cdFetch(d,3) }catch(e){} if(g!==FDG||!S.fd) return; S.fdb[d.code]=(l&&l[0])||null; S.fdp.done++; renderSoon() } }));
-  if(g===FDG&&S.fd){ S.fdp=null; renderSoon(); try{ const n=Object.values(S.fdb).filter(Boolean).length; toast(L3("Cheapest dates ready for "+n+" destinations","Date più economiche pronte per "+n+" mete","Fechas más baratas listas para "+n+" destinos")) }catch(e){} } }
+  const alive=()=>g===FDG&&S.fd, wait=ms=>new Promise(r=>setTimeout(r,ms));
+  S.fdp={done:0,total:0}; try{liveBar()}catch(e){} try{toast(L3("Looking for the cheapest dates for each destination…","Cerco le date più economiche per ogni meta…","Buscando las fechas más baratas de cada destino…"))}catch(e){}
+  const todo=()=>{ const top=(typeof deck!=="undefined"&&deck||[]).map(o=>o.d&&o.d.code); return DATA.filter(d=>d.hotels&&d.hotels.length&&d.code!==ORI()&&S.fdb[d.code]===undefined&&!FDQ.has(d.code)).sort((a,b)=>{ const ia=top.indexOf(a.code), ib=top.indexOf(b.code); if((ia>=0&&ia<8)!==(ib>=0&&ib<8)) return ia>=0&&ia<8?-1:1; return hotelFor(a).price-hotelFor(b).price }) };
+  const FDQ=new Set(), failed=[]; let idle=0;
+  const work=async(d)=>{ FDQ.add(d.code); let l=null, err=false; try{ l=await cdFetch(d,3) }catch(e){ err=true } if(!alive()) return;
+    if(err) failed.push(d); else S.fdb[d.code]=(l&&l[0])||null; S.fdp.done++; try{liveBar()}catch(e){} renderSoon() };
+  const pass=async(getList,conc)=>{ await Promise.all(Array.from({length:conc},async()=>{ for(;;){ if(!alive()) return; const q=getList(); if(!q.length) return; S.fdp.total=Math.max(S.fdp.total,S.fdp.done+q.length+1); await work(q[0]) } })) };
+  /* destinations can still be arriving from the live search: keep going until nothing is pending */
+  for(let c=0;c<80&&alive();c++){ const q=todo(); if(!q.length){ if(!(typeof LIVE!=="undefined"&&LIVE.busy)&&++idle>2) break; await wait(1500); continue } idle=0; await pass(todo,5) }
+  if(alive()&&failed.length){ failed.forEach(d=>FDQ.delete(d.code)); const again=failed.splice(0); const q2=again.slice(); S.fdp.total+=again.length; await Promise.all(Array.from({length:2},async()=>{ while(q2.length&&alive()){ const d=q2.shift(); let l=null; try{ l=await cdFetch(d,3) }catch(e){} if(!alive()) return; S.fdb[d.code]=(l&&l[0])||null; S.fdp.done++; try{liveBar()}catch(e){} renderSoon() } })) }
+  if(alive()){ S.fdp=null; try{liveBar()}catch(e){} renderSoon(); try{ const n=Object.values(S.fdb).filter(Boolean).length; toast(L3("Cheapest dates ready for "+n+" destinations","Date più economiche pronte per "+n+" mete","Fechas más baratas listas para "+n+" destinos")) }catch(e){} } }
 const fdD=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}); const fdTxt=x=>`${fdD(x.departure)}–${fdD(x["return"])} · ${eur(x.total)}`;
 const cdLoad=(d,t,sub)=>`<div class="cdLoad"><span class="spin"></span><b>${esc_(t)}</b><i class="cdBar"><u></u></i><small>${esc_(sub)}</small></div>`;
 function openCD(code){
@@ -6795,7 +6803,7 @@ window.addEventListener("fa-lang",()=>{try{pillSync()}catch(e){}});
     const cs=ask.querySelectorAll(".chipSet"); if(cs[0]) cs[0].classList.add("moodSet"); if(cs[1]) cs[1].classList.add("filtSet"); const wh=ask.querySelector("details.more .when"); if(wh&&!ask.querySelector(".timeLbl")){ const tl=document.createElement("span"); tl.className="chipLbl timeLbl"; tl.setAttribute("translate","no"); const tt=()=>{tl.textContent=bpT("Flight times","Orari dei voli","Horarios de vuelo")}; tt(); window.addEventListener("fa-lang",tt); wh.parentNode.insertBefore(tl,wh); } const gb=ask.querySelector("#liveStatus"); ask.insertBefore(b,gb||null);
   }
   const fdT=$("fdTog"); if(fdT){ const fl=()=>{fdT.textContent="📅 "+L3("Flexible dates","Date flessibili","Fechas flexibles"); fdT.setAttribute("aria-pressed",String(!!S.fd))}; fl(); window.addEventListener("fa-lang",fl); try{ new MutationObserver(fl).observe($("setup"),{attributes:true,attributeFilter:["data-m","hidden"]}) }catch(e){}
-    fdT.onclick=()=>{ S.fd=!S.fd; try{trk("fdates_toggle",{on:S.fd,from:"dates"})}catch(e){} if(!S.fd) S.fdb={}; fl(); renderDeck(); if(S.fd){ try{toast(L3("Showing the cheapest weekend for each destination","Mostro il weekend più economico di ogni meta","Mostrando el fin de semana más barato de cada destino"))}catch(e){} fdRun() } } }
+    fdT.onclick=()=>{ S.fd=!S.fd; try{trk("fdates_toggle",{on:S.fd,from:"dates"})}catch(e){} if(!S.fd){ S.fdb={}; S.fdp=null; try{liveBar()}catch(e){} } fl(); renderDeck(); if(S.fd){ try{toast(L3("Showing the cheapest weekend for each destination","Mostro il weekend più economico di ogni meta","Mostrando el fin de semana más barato de cada destino"))}catch(e){} fdRun(); try{ setTimeout(()=>{ if(S.fd) closeSetup() },700) }catch(e){} } } }
   const tt=$("tmTog"); if(tt){ const lab=()=>bpT("Times","Orari","Horarios")+($("setup").classList.contains("tmOpen")?" ▴":" ▾"); tt.textContent=lab(); tt.onclick=()=>{$("setup").classList.toggle("tmOpen");tt.textContent=lab()}; window.addEventListener("fa-lang",()=>{tt.textContent=lab()}); const _os=window.openSetup; }
   pillSync();
 })();
