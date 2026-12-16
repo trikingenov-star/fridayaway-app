@@ -554,10 +554,10 @@ function ltriFan(cx){ const S=LSELC(), min=Math.min(...S.map(e=>e.pkg)); cx.clea
   const card=(E,cxm,cym,w,h,rot,rt)=>{ cx.save(); cx.translate(cxm,cym); cx.rotate(rot*Math.PI/180); cx.shadowColor="rgba(0,0,0,.45)"; cx.shadowBlur=34; cx.shadowOffsetY=14; cx.fillStyle="#2B1064"; rr(cx,-w/2,-h/2,w,h,38); cx.fill(); cx.shadowColor="transparent";
     cx.save(); rr(cx,-w/2,-h/2,w,h,38); cx.clip(); if(E.im) lcov(cx,E.im,-w/2,-h/2,w,h); else { cx.fillStyle="#6D5DE6"; cx.fillRect(-w/2,-h/2,w,h) }
     const gg=cx.createLinearGradient(0,-h/2+h*.45,0,h/2); gg.addColorStop(0,"rgba(15,6,40,0)"); gg.addColorStop(1,"rgba(15,6,40,.88)"); cx.fillStyle=gg; cx.fillRect(-w/2,-h/2,w,h); cx.restore();
-    cx.fillStyle="#fff"; cx.font="800 52px Inter,sans-serif"; if(rt) cx.textAlign="right"; cx.fillText(wlines(cx,E.title||E.it,w-60,1)[0],rt?w/2-30:-w/2+30,h/2-34); cx.textAlign="start";
-    cx.font="800 40px Inter,sans-serif"; const t=E.priceTxt||eur0(E.pkg), pw2=cx.measureText(t).width+40; { const px0=rt?w/2-30-pw2:-w/2+30; cx.fillStyle="#FFE27A"; rr(cx,px0,h/2-128,pw2,64,32); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(t,px0+20,h/2-82) }
+    cx.fillStyle="#fff"; cx.font="800 46px Inter,sans-serif"; if(rt) cx.textAlign="right"; cx.fillText(wlines(cx,E.title||E.it,w-60,1)[0],rt?w/2-30:-w/2+30,h/2-34); cx.textAlign="start";
+    cx.font="800 40px Inter,sans-serif"; const t=E.priceTxt||eur0(E.pkg), pw2=cx.measureText(t).width+40; { const px0=rt?w/2-30-pw2:-w/2+30; cx.fillStyle="#fff"; cx.font="700 21px Inter,sans-serif"; if(rt) cx.textAlign="right"; cx.fillText(`Volo ${E.fl!=null?eur0(E.fl):"—"} · Hotel ${E.ho!=null?(E.hoEst?"~":"")+eur0(E.ho):"—"}`,rt?w/2-30:-w/2+30,h/2-146); cx.textAlign="start"; cx.font="800 40px Inter,sans-serif"; cx.fillStyle="#FFE27A"; rr(cx,px0,h/2-128,pw2,64,32); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(t,px0+20,h/2-82) }
     E.acts.forEach((a,k)=>lthumb(cx,a,w/2-30-122-k*130,-h/2+24,122,122,E.title||E.it,15)); cx.restore() };
-  card(S[1],225,1040,400,540,-8,0); card(S[2],855,1040,400,540,8,1); card(S[0],540,992,470,600,0,0);
+  card(S[1],205,1040,380,540,-8,0); card(S[2],875,1040,380,540,8,1); card(S[0],540,992,440,600,0,0);
   cx.fillStyle="rgba(255,255,255,.75)"; cx.font="700 24px Inter,sans-serif"; cx.textAlign="center"; cx.fillText("fridayaway.vercel.app",540,1338); cx.textAlign="start" }
 function ltriCopy(){ const S=LSELC(), min=Math.min(...S.map(e=>e.pkg)), f=v=>eur0(v);
   const L=S.map(e=>`• ${e.title||e.it}: ${e.priceTxt||f(e.pkg)} pacchetto volo + hotel`+(e.fl!=null?` (volo ${f(e.fl)}`+(e.ho!=null?` + hotel ${e.hoEst?"circa ":""}${f(e.ho)}`:"")+")":"")+(e.acts.length?`\n   Da fare: ${e.acts.map(a=>a.t).join(" · ")}`:"")).join("\n"), cr=S.filter(e=>e.cred).map(e=>`${e.it}: ${e.cred}`).join("; ");
