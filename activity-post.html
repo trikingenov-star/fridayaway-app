@@ -34,6 +34,9 @@ textarea{min-height:170px}
 .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .hint{font-size:13px;color:#b45309;font-weight:600}
 .lg .c.v:before{content:"▶";position:absolute;left:8px;bottom:8px;background:rgba(38,35,58,.75);color:#fff;border-radius:999px;font-size:11px;padding:3px 8px;z-index:1}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}.tri .tc{border:2px solid #ECE9F4;border-radius:14px;overflow:hidden;cursor:pointer;background:#fff;position:relative}.tri .tc.on{border-color:#6D5DE6}.tri .tc img{width:100%;height:90px;object-fit:cover;display:block}.tri .tc div{padding:8px 10px;font-size:13px}.tri .tc b{display:block;font-size:15px}.tri .tc.on:after{content:"✓";position:absolute;top:6px;right:8px;background:#6D5DE6;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:13px}
+.ac{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:6px 0 12px}.ac .a{border:2px solid #ECE9F4;border-radius:10px;overflow:hidden;cursor:pointer;font-size:11px;background:#fff;position:relative}.ac .a.on{border-color:#6D5DE6}.ac .a img{width:100%;height:70px;object-fit:cover;display:block}.ac .a span{display:block;padding:4px 6px;line-height:1.2}.ac .a.on:after{content:"✓";position:absolute;top:4px;right:4px;background:#6D5DE6;color:#fff;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;font-size:11px}
+.ted{border:1px solid #ECE9F4;border-radius:12px;padding:10px;margin:8px 0;background:#fff}.ted h3{margin:0 0 6px;font-size:14px}
 </style>
 </head>
 <body>
@@ -75,10 +78,11 @@ textarea{min-height:170px}
       <label class="f">Scritta in copertina (vuota = automatica)<input type="text" id="lh" maxlength="90" autocomplete="off"></label>
       <div class="fg" id="lf"></div>
       <div class="row2"><button class="btn alt" id="lrl">Usa dati reali (weekend più economico)</button><span class="mute" id="lreal"></span></div>
-      <div class="row2"><button class="btn" id="lcw">💶 Cheapest weekend</button><label><input type="checkbox" id="lcwOn" checked> Mostra i prezzi sul post</label><span class="mute" id="lcwst"></span></div>
-      <label class="f">Attività da mostrare sopra la foto (piccole, trascinabili sull'anteprima)
-        <span class="row2"><input type="text" id="lact" maxlength="40" placeholder="es. 🍷 Aperitivo sul porto" style="flex:1;min-width:200px"><button class="btn alt" id="lacta" type="button">Aggiungi</button></span></label>
-      <div class="chips" id="lactl"></div>
+      <div class="row2"><button class="btn" id="lcw">💶 Cheapest weekend: le 3 mete più economiche</button><span class="mute" id="lcwst"></span></div>
+      <div class="tri" id="lcwc"></div>
+      <label id="lcwOnw" hidden><input type="checkbox" id="lcwOn" checked> Mostra i prezzi sul post</label>
+      <div id="lted"></div>
+      <div id="lacts"></div>
       <span class="hint" id="lhint"></span>
     </section>
     <section class="sch">
@@ -337,14 +341,16 @@ function lrender(){
   const c=$("lp"), cx=c.getContext("2d"), m=lmodel(), split=llay()==="split", PH=split?780:1350;
   cx.clearRect(0,0,1080,1350); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
   cx.save(); cx.beginPath(); cx.rect(0,0,1080,PH); cx.clip(); lbg(cx,PH); cx.restore();
+  if(LSELC().length===3){ ltri(cx); $("lhint").textContent=""; if(!LEDIT) $("lcap").value=lcopy(); return }
   if(split) lsplit(cx,m); else lfull(cx,m,1350);
-  ldx(cx,PH); c.style.touchAction=LACT.length?"none":"auto";
+  ldx(cx,PH);
   const mm=lmin(lval("ft")); $("lhint").textContent=LC==="micro"&&mm&&mm>150?"Attenzione: oltre 2h30 di volo, non è più un micro-travel da 48h.":"";
   if(!LEDIT) $("lcap").value=lcopy();
 }
 
 /* LinkedIn copy: hook, short bullets, closing question, discreet CTA */
 function lcopy(){
+  if(LSELC().length===3) return ltriCopy();
   const c=lcity(), o=lorig(), n=lnum, e=eur0, dep=lval("dep"), ret=lval("ret"), ft=lval("ft"); let hooks, b, q, tags;
   if(LC==="escape"){ hooks=[`Venerdì alle ${dep||"18:00"} chiudi il laptop. Domenica sera sei già a casa.\nIn mezzo: ${c}.`,`0 giorni di ferie. 1 weekend a ${c}.\nEcco come si fa.`,`Il weekend inizia quando esci dall'ufficio, non quando chiedi le ferie.`];
     b=[dep&&`Partenza venerdì alle ${dep}, subito dopo il lavoro`,ret&&`Rientro domenica alle ${ret}`,"0 giorni di ferie usati",n("tot")!=null&&`Budget totale: ${e(n("tot"))}`];
@@ -360,7 +366,7 @@ function lcopy(){
     q="Qual è la meta più lontana che fareste per soli due giorni?"; tags="#microtravel #weekend #viaggi" }
   if(LREAL&&LREAL.rg) b=[`Weekend reale più economico: ${LREAL.rg}`,...b];
   if(LCW&&LCW.code===lcode()){ const f=v=>v==null?null:eur0(v); b.push(`Prezzi per il weekend ${LCW.rg}: pacchetto volo + hotel ${f(LCW.pkg)}`+(LCW.fl!=null?`, solo volo ${f(LCW.fl)}`:"")+(LCW.ho!=null?`, solo hotel ${LCW.hoEst?"circa ":""}${f(LCW.ho)}`:"")) }
-  if(LACT.length) b.push("Da fare a "+c+": "+LACT.map(a=>a.t).join(" · "));
+  { const E=LTOP.find(x=>x.code===lcode()&&LSEL.has(x.code)); if(E&&E.acts.length) b.push("Da fare a "+c+": "+E.acts.map(a=>a.t).join(" · ")) }
   return `${hooks[LHOOK%hooks.length]}\n\n${b.filter(Boolean).map(x=>"• "+x).join("\n")}\n\n${q}\n\nVoli e hotel per il prossimo weekend, già nel tuo budget: fridayaway.vercel.app\n\n${tags} #fridayaway${LCRED?`\n\n${LCRED.kind||"Foto"}: ${LCRED.by} / ${LCRED.src}`:""}`
 }
 $("lcap").oninput=()=>{LEDIT=true};
@@ -397,7 +403,7 @@ async function lpick(i){ const x=LTH[i]; LPK=i; document.querySelectorAll("#lgri
   try{
     if(x.vid){ const v=await lvideoLoad(x.full); try{ const t=document.createElement("canvas"); t.width=t.height=2; t.getContext("2d").drawImage(v,0,0,2,2); t.getContext("2d").getImageData(0,0,1,1) }catch(e){ throw new Error("cors") }
       if(LVID&&LVID!==v) try{LVID.pause()}catch(e){} LVID=v; LIMG=null; LCRED={by:x.by,src:x.src,kind:"Video"}; $("lreel").hidden=false; $("lst").textContent="Video di "+x.by+" (Pixabay), "+Math.round(x.dur||v.duration)+" s. Usa \"Crea Reel\" per il video 9:16." }
-    else{ let im; try{ im=await lload(x.full) }catch(e){ im=await lload(px(x.full)) } LIMG=im; LVID=null; $("lreel").hidden=true; LCRED={by:x.by,src:x.src,kind:"Foto"}; if(x.dl&&$("uk").value.trim()) fetch(x.dl,{headers:{Authorization:"Client-ID "+$("uk").value.trim()}}).catch(()=>{}); $("lst").textContent="Foto di "+x.by+" ("+x.src+")" }
+    else{ let im; try{ im=await lload(x.full) }catch(e){ im=await lload(px(x.full)) } if(LTARGET&&lpickCard(im,x)) return; LIMG=im; LVID=null; $("lreel").hidden=true; LCRED={by:x.by,src:x.src,kind:"Foto"}; if(x.dl&&$("uk").value.trim()) fetch(x.dl,{headers:{Authorization:"Client-ID "+$("uk").value.trim()}}).catch(()=>{}); $("lst").textContent="Foto di "+x.by+" ("+x.src+")" }
     lrender() }
   catch(e){ $("lst").textContent=e.message==="cors"?"Il browser non permette di usare questo video (CORS): provane un altro.":"Non riesco a caricare questo "+(x.vid?"video":"file")+": provane un altro." } }
 $("lsa").onclick=()=>lsearch(LQ[LC](lcityEn()),3);
@@ -455,7 +461,7 @@ function lapply(r){ const v=LV[LC]; v.tot=String(r.tot); LREAL=r;
   lfields(); lrender() }
 async function lreal(force){
   const c=CITIES.find(x=>x[2].toLowerCase()===lcity().toLowerCase()||x[1].toLowerCase()===lcity().toLowerCase()), st=$("lreal"); if(!c){ st.textContent=force?"Scegli una destinazione dalla lista per i dati reali.":""; return }
-  const code=c[0], my=++LRQ;
+  const code=c[0], my=++LRQ; if(!force&&LCW&&LCW.code===code) return;
   if(!force&&REAL[code]){ lapply(REAL[code]); st.textContent=lrealTxt(REAL[code]); return }
   if(!force&&REAL[code]===null){ st.textContent="Nessun weekend disponibile trovato: dati di esempio."; return }
   st.textContent="Cerco il weekend più economico…"; $("lrl").disabled=true;
@@ -463,10 +469,11 @@ async function lreal(force){
   catch(e){ if(my===LRQ) st.textContent="Dati reali non disponibili ora." }
   $("lrl").disabled=false }
 const lrealTxt=r=>`Weekend ${r.rg}: da ${eur0(r.tot)} a persona (Milano, volo + hotel)`+(r.dep?`, partenza ven ${r.dep}`:"")+(r.ret?`, rientro dom ${r.ret}`:"")+". Controlla e modifica se serve.";
-/* ===== Cheapest weekend: package + flight only + hotel only, and small activity stickers on the photo ===== */
-let LCW=null, LACT=[], LDRAG=null, LHIT=[];
+/* ===== Cheapest weekend: the 3 cheapest destinations for the next weekend; pick 1 (single post) or 3 (3-card post) ===== */
+let LCW=null, LTOP=[], LSEL=new Set(), LTARGET="", LSID=null;
 const lcode=()=>{ const v=lcity().toLowerCase(), c=CITIES.find(x=>x[2].toLowerCase()===v||x[1].toLowerCase()===v); return c?c[0]:"" };
-let LSID=null;
+const LSELC=()=>LTOP.filter(x=>LSEL.has(x.code));
+const esc_=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function llm(tool,args){ const post=async b=>{ const r=await fetch("/api/lm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}); if(!r.ok) throw new Error("lm "+r.status); return r.json() };
   if(!LSID){ try{ LSID=(await post({init:1})).sid||null }catch(e){} } const j=await post({tool,args,sid:LSID}); return j.payload||j }
 async function lfetchSplit(code,f,t,pkg){ let fl=null, ho=null, hoEst=false;
@@ -475,30 +482,68 @@ async function lfetchSplit(code,f,t,pkg){ let fl=null, ho=null, hoEst=false;
     if(L.length){ const cur=(p.products_summary[0]||{}).currency||(p.price_range||{}).currency||"EUR"; if(cur==="EUR") ho=Math.round(Math.min(...L)) } }catch(e){}
   if(ho==null&&fl!=null&&pkg>fl){ ho=Math.max(0,Math.round(pkg-fl)); hoEst=true }
   return {fl,ho,hoEst} }
+async function lallNext(){ const wk=lweekends(1)[0], codes=CITIES.map(c=>c[0]).filter(c=>c!=="MIL"), ch=[], best={}; for(let k=0;k<codes.length;k+=10) ch.push(codes.slice(k,k+10));
+  await Promise.all(ch.map(g=>lj(`/api/search?o=MIL&f=${wk.f}&t=${wk.t}&a=1&d=${g.join(",")}`).then(j=>{ const R=j.results||{}; g.forEach(c=>{ const L=(R[c]||[]).filter(x=>x&&x.price_total>0).sort((a,b)=>a.price_total-b.price_total); if(L.length) best[c]=L[0] }) },()=>{})));
+  return Object.entries(best).map(([c,p])=>{ const ct=CITIES.find(x=>x[0]===c); return {code:c,en:ct[1],it:ct[2],pkg:Math.round(p.price_total),hotel:p.name||"",hid:p.internal_id_hotel,f:wk.f,t:wk.t,rg:wk.rg} }).sort((a,b)=>a.pkg-b.pkg) }
+async function ldetail(E){ if(E.det!==undefined) return E.det;
+  try{ const j=await lj(`/api/detail?o=MIL&d=${E.code}&f=${E.f}&t=${E.t}&a=1&h=${encodeURIComponent(E.hid)}&n=${encodeURIComponent(E.hotel)}`), F=(j.results||{}).flights||{};
+    E.det={dep:F.out?F.out.dep||"":"",ret:F.back?(F.back.arr||F.back.dep||""):"",ft:F.out&&F.out.min?Math.floor(F.out.min/60)+"h "+String(F.out.min%60).padStart(2,"0")+"m":""} }catch(e){ E.det=null } return E.det }
+async function lexp(E){ if(E.exp) return E.exp;
+  try{ const r=await fetch(`/api/snapshot?kind=exp&c=${E.code}&n=${encodeURIComponent(E.en)}&l=en&v=7`), j=await r.json(); E.exp=(j.items||[]).filter(x=>x.s!=="tq"&&x.img).sort((a,b)=>((b.r||0)*Math.log(1+(b.n||0)))-((a.r||0)*Math.log(1+(a.n||0)))).slice(0,8) }catch(e){ E.exp=[] } return E.exp }
 async function lcheap(){
-  const code=lcode(), st=$("lcwst"); if(!code){ st.textContent="Scegli una destinazione dalla lista."; return }
-  st.textContent="Cerco il weekend più economico…"; $("lcw").disabled=true;
-  try{ let r=REAL[code]; if(r===undefined){ r=await lfetchReal(code); REAL[code]=r }
-    if(!r){ st.textContent="Nessun weekend disponibile trovato."; return }
-    lapply(r); const sp=await lfetchSplit(code,r.f,r.t,r.tot); LCW={code,rg:r.rg,pkg:r.tot,...sp}; $("lcwOn").checked=true;
-    st.textContent=`Weekend ${r.rg}: pacchetto ${eur0(r.tot)}`+(sp.fl!=null?`, solo volo ${eur0(sp.fl)}`:", solo volo non disponibile")+(sp.ho!=null?`, solo hotel ${sp.hoEst?"circa ":""}${eur0(sp.ho)}`:", solo hotel non disponibile")+" (Milano, 1 adulto).";
-    lrender() }
+  const st=$("lcwst"); st.textContent="Cerco le mete più economiche per il prossimo weekend…"; $("lcw").disabled=true;
+  try{ const all=await lallNext(); if(!all.length){ st.textContent="Nessuna offerta trovata ora."; return }
+    const top=all.slice(0,3); st.textContent="Calcolo solo volo e solo hotel…";
+    await Promise.all(top.map(async e=>{ Object.assign(e,await lfetchSplit(e.code,e.f,e.t,e.pkg)); e.title=e.it; e.priceTxt=eur0(e.pkg); e.acts=[]; e.exp=null; try{ e.im=await lload("photos/"+e.code+".webp") }catch(_){ e.im=null } }));
+    LTOP=top; LSEL=new Set([top[0].code]); st.textContent=`Prossimo weekend ${top[0].rg}, da Milano, 1 adulto. Scegline 1 per un post singolo, oppure tutte e 3 per il post a 3 card.`; lsync() }
   catch(e){ st.textContent="Dati non disponibili ora." }
   $("lcw").disabled=false }
 $("lcw").onclick=lcheap; $("lcwOn").onchange=lrender;
-const lcwBox=(cx)=>{ const w=LCW, ink="#26233A"; cx.save(); cx.fillStyle="rgba(255,255,255,.96)"; rr(cx,80,196,920,166,32); cx.fill();
+function lsync(){
+  $("lcwc").innerHTML=LTOP.map(e=>`<div class="tc${LSEL.has(e.code)?" on":""}" data-c="${e.code}"><img src="photos/${e.code}.webp" alt=""><div><b>${esc_(e.it)} · ${eur0(e.pkg)}</b>volo ${e.fl!=null?eur0(e.fl):"—"} · hotel ${e.ho!=null?(e.hoEst?"~":"")+eur0(e.ho):"—"}</div></div>`).join("");
+  $("lcwc").querySelectorAll(".tc").forEach(el=>el.onclick=()=>{ const c=el.dataset.c; if(LSEL.has(c)){ if(LSEL.size>1) LSEL.delete(c) } else if(LSEL.size<3) LSEL.add(c); lsync() });
+  const S=LSELC(), tri=S.length===3; $("lcwOnw").hidden=tri||!S.length;
+  const mx=tri?2:3; S.forEach(e=>{ if(e.acts.length>mx) e.acts.length=mx });
+  if(S.length&&!tri){ const E=S[0]; $("ld").value=E.it; LCW={code:E.code,rg:E.rg,pkg:E.pkg,fl:E.fl,ho:E.ho,hoEst:E.hoEst}; const v=LV[LC]; v.tot=String(E.pkg);
+    if(LC==="budget"){ v.vol=E.fl!=null?String(E.fl):""; v.sog=E.ho!=null?String(E.ho):"" } if(LC==="workation") v.nt="2";
+    ldetail(E).then(d=>{ if(d&&LSELC()[0]===E&&LSELC().length!==3){ if(LC==="escape"||LC==="micro"){ if(d.dep) v.dep=d.dep; if(d.ret) v.ret=d.ret; if(LC==="micro"&&d.ft) v.ft=d.ft } lfields(); lrender() } }); lfields() }
+  $("lted").innerHTML=tri?S.map(e=>`<div class="ted" data-c="${e.code}"><h3>Card: ${esc_(e.it)}</h3><div class="fg"><label class="f">Titolo<input type="text" data-k="title" value="${esc_(e.title)}"></label><label class="f">Prezzo<input type="text" data-k="priceTxt" value="${esc_(e.priceTxt)}"></label></div><button class="btn alt" data-ph="${e.code}" type="button">📷 Scegli la foto per ${esc_(e.it)}</button></div>`).join(""):"";
+  $("lted").querySelectorAll(".ted").forEach(box=>{ const E=LTOP.find(x=>x.code===box.dataset.c); box.querySelectorAll("input").forEach(i=>i.oninput=()=>{ E[i.dataset.k]=i.value; lrender() });
+    box.querySelector("[data-ph]").onclick=()=>{ LTARGET=E.code; $("lst").textContent="Scegli dalla griglia la foto per "+E.it+"…"; lsearch([E.en+" skyline",E.en+" street"],4); $("lgrid").scrollIntoView({behavior:"smooth",block:"center"}) } });
+  lactsRender(); lrender() }
+async function lactsRender(){ const S=LSELC(), host=$("lacts"), max=S.length===3?2:3;
+  host.innerHTML=S.map(E=>`<h3 style="font-size:14px;margin:10px 0 2px">📍 ${esc_(E.it)}: attività dell'app (max ${max}, tocca per metterle sul post)</h3><div class="ac" data-c="${E.code}"><span class="mute">Carico…</span></div>`).join("");
+  await Promise.all(S.map(async E=>{ const L=await lexp(E), box=host.querySelector(`.ac[data-c="${E.code}"]`); if(!box) return;
+    box.innerHTML=L.length?L.map((x,i)=>`<div class="a${E.acts.some(a=>a.k===x.t)?" on":""}" data-i="${i}"><img src="${x.img}" loading="lazy" referrerpolicy="no-referrer" alt=""><span>${esc_(x.t)}<br>da €${x.p}</span></div>`).join(""):'<span class="mute">Nessuna attività trovata</span>';
+    box.querySelectorAll(".a").forEach(el=>el.onclick=async()=>{ const x=L[+el.dataset.i], k=E.acts.findIndex(a=>a.k===x.t), mx=LSELC().length===3?2:3;
+      if(k>=0) E.acts.splice(k,1); else{ if(E.acts.length>=mx) return; try{ const im=await img(x); E.acts.push({k:x.t,t:x.t,p:x.p,im}) }catch(_){ return } } el.classList.toggle("on",k<0); lrender() }) })) }
+function lpickCard(im,x){ const E=LTOP.find(e=>e.code===LTARGET); LTARGET=""; if(!E) return false; E.im=im; E.cred=`${x.by} (${x.src})`; $("lst").textContent="Foto per "+E.it+": "+x.by+" ("+x.src+")"; lrender(); return true }
+/* graphics */
+const lcwBox=cx=>{ const w=LCW, ink="#26233A"; cx.save(); cx.fillStyle="rgba(255,255,255,.96)"; rr(cx,80,196,920,166,32); cx.fill();
   cx.fillStyle="#6D5DE6"; cx.font="800 24px Inter,sans-serif"; try{cx.letterSpacing="2px"}catch(e){} cx.fillText("CHEAPEST WEEKEND · "+w.rg.toUpperCase(),112,242); try{cx.letterSpacing="0px"}catch(e){}
-  const cols=[["PACCHETTO",w.pkg,0],["SOLO VOLO",w.fl,0],["SOLO HOTEL",w.ho,w.hoEst]]; cols.forEach((c,i)=>{ const x=112+i*296; cx.fillStyle="#706C86"; cx.font="700 21px Inter,sans-serif"; cx.fillText(c[0],x,284); cx.fillStyle=ink; cx.font="800 50px Inter,sans-serif"; cx.fillText(c[1]==null?"—":(c[2]?"~":"")+eur0(c[1]),x,338) }); cx.restore() };
-function ldx(cx,H){ if(LCW&&LCW.code===lcode()&&$("lcwOn").checked) lcwBox(cx);
-  LHIT=[]; cx.save(); cx.font="800 32px Inter,sans-serif"; LACT.forEach((a,i)=>{ const w=cx.measureText(a.t).width+56, h=64; if(a.x==null){ a.x=Math.max(40,1040-w); a.y=Math.min(H-300,430+i*92) } a.w=w; a.h=h;
-    cx.save(); cx.translate(a.x+w/2,a.y+h/2); cx.rotate((i%2?1:-1)*0.04); cx.shadowColor="rgba(0,0,0,.28)"; cx.shadowBlur=18; cx.shadowOffsetY=6; cx.fillStyle="#fff"; rr(cx,-w/2,-h/2,w,h,32); cx.fill(); cx.shadowColor="transparent"; cx.fillStyle="#26233A"; cx.fillText(a.t,-w/2+28,12); cx.restore(); LHIT.push(a) }); cx.restore() }
-function lactl(){ $("lactl").innerHTML=LACT.map((a,i)=>`<label>${a.t.replace(/</g,"&lt;")} <button type="button" data-i="${i}" class="btn alt" style="padding:0 8px">✕</button></label>`).join(""); $("lactl").querySelectorAll("button").forEach(b=>b.onclick=()=>{LACT.splice(+b.dataset.i,1); lactl(); lrender()}) }
-const lactAdd=()=>{ const v=$("lact").value.trim(); if(!v) return; if(LACT.length>=6){ $("lcwst").textContent="Massimo 6 attività."; return } LACT.push({t:v,x:null,y:null}); $("lact").value=""; lactl(); lrender() };
-$("lacta").onclick=lactAdd; $("lact").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); lactAdd() } };
-{ const c=$("lp"), pt=e=>{ const r=c.getBoundingClientRect(), k=1080/r.width; return {x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k} };
-  c.addEventListener("pointerdown",e=>{ const p=pt(e); for(let i=LHIT.length-1;i>=0;i--){ const a=LHIT[i]; if(p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h){ LDRAG={a,dx:p.x-a.x,dy:p.y-a.y}; try{c.setPointerCapture(e.pointerId)}catch(_){} e.preventDefault(); return } } });
-  c.addEventListener("pointermove",e=>{ if(!LDRAG) return; const p=pt(e); LDRAG.a.x=Math.max(0,Math.min(1080-LDRAG.a.w,p.x-LDRAG.dx)); LDRAG.a.y=Math.max(0,Math.min(1350-LDRAG.a.h,p.y-LDRAG.dy)); lrender() });
-  ["pointerup","pointercancel"].forEach(n=>c.addEventListener(n,()=>{LDRAG=null})) }
+  [["PACCHETTO",w.pkg,0],["SOLO VOLO",w.fl,0],["SOLO HOTEL",w.ho,w.hoEst]].forEach((c,i)=>{ const x=112+i*296; cx.fillStyle="#706C86"; cx.font="700 21px Inter,sans-serif"; cx.fillText(c[0],x,284); cx.fillStyle=ink; cx.font="800 50px Inter,sans-serif"; cx.fillText(c[1]==null?"—":(c[2]?"~":"")+eur0(c[1]),x,338) }); cx.restore() };
+function lthumb(cx,a,x,y,w,h,city,fs){ cx.save(); rr(cx,x,y,w,h,22); cx.clip(); if(a.im) lcov(cx,a.im,x,y,w,h); else { cx.fillStyle="#6D5DE6"; cx.fillRect(x,y,w,h) }
+  const g=cx.createLinearGradient(0,y+h*.35,0,y+h); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.82)"); cx.fillStyle=g; cx.fillRect(x,y,w,h);
+  cx.fillStyle="#fff"; cx.font=`800 ${fs}px Inter,sans-serif`; const L=wlines(cx,a.t,w-24,2); L.forEach((l,i)=>cx.fillText(l,x+12,y+h-12-(L.length-1-i)*(fs+4)));
+  cx.font=`800 ${Math.round(fs*.78)}px Inter,sans-serif`; const ct="📍 "+city, cw=cx.measureText(ct).width+20; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,x+10,y+10,cw,Math.round(fs*1.5),Math.round(fs*.75)); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(ct,x+20,y+10+Math.round(fs*1.05)); cx.restore() }
+function ldx(cx,H){ const E=LTOP.find(x=>x.code===lcode()&&LSEL.has(x.code)); if(!E) return; const box=LCW&&LCW.code===E.code&&$("lcwOn").checked; if(box) lcwBox(cx);
+  const n=E.acts.length; if(!n) return; const w=Math.min(290,(920-(n-1)*24)/n), y=box?386:196; E.acts.forEach((a,i)=>lthumb(cx,a,80+i*(w+24),y,w,w*.72,E.title||E.it,24)) }
+function ltri(cx){ const S=LSELC(), ink="#26233A"; cx.clearRect(0,0,1080,1350); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
+  brand(cx,80,112,ink); cx.font="800 24px Inter,sans-serif"; try{cx.letterSpacing="2px"}catch(e){} const pt="CHEAPEST WEEKEND · "+S[0].rg.toUpperCase(), pw=cx.measureText(pt).width+48; cx.fillStyle="#6D5DE6"; rr(cx,1000-pw,76,pw,56,28); cx.fill(); cx.fillStyle="#fff"; cx.fillText(pt,1000-pw+24,113); try{cx.letterSpacing="0px"}catch(e){}
+  const mx=Math.ceil(Math.max(...S.map(e=>e.pkg))/10)*10, own=$("lh").value.trim(); $("lh").placeholder=`3 mete sotto i €${mx}`; cx.fillStyle=ink; cx.font="800 58px Inter,sans-serif"; cx.fillText(wlines(cx,own||`3 mete sotto i €${mx}`,920,1)[0],80,214);
+  S.forEach((E,i)=>{ const y=250+i*344, h=320; cx.save(); cx.shadowColor="rgba(38,35,58,.22)"; cx.shadowBlur=24; cx.shadowOffsetY=8; cx.fillStyle="#fff"; rr(cx,80,y,920,h,36); cx.fill(); cx.restore();
+    cx.save(); rr(cx,80,y,920,h,36); cx.clip(); if(E.im) lcov(cx,E.im,80,y,920,h); else { cx.fillStyle="#6D5DE6"; cx.fillRect(80,y,920,h) }
+    let g=cx.createLinearGradient(80,0,1000,0); g.addColorStop(0,"rgba(20,16,50,.9)"); g.addColorStop(.6,"rgba(20,16,50,.45)"); g.addColorStop(1,"rgba(20,16,50,.05)"); cx.fillStyle=g; cx.fillRect(80,y,920,h); cx.restore();
+    cx.fillStyle="#fff"; cx.font="800 54px Inter,sans-serif"; cx.fillText(wlines(cx,E.title||E.it,(E.acts.length?330:600),1)[0],116,y+78);
+    cx.font="800 50px Inter,sans-serif"; const pw2=cx.measureText(E.priceTxt||eur0(E.pkg)).width+56; cx.fillStyle="#FFE27A"; rr(cx,116,y+104,pw2,78,39); cx.fill(); cx.fillStyle=ink; cx.fillText(E.priceTxt||eur0(E.pkg),144,y+160);
+    cx.fillStyle="rgba(255,255,255,.9)"; cx.font="600 24px Inter,sans-serif"; cx.fillText("volo + hotel · "+(E.rg),116,y+218);
+    cx.font="700 26px Inter,sans-serif"; cx.fillText(`Solo volo ${E.fl!=null?eur0(E.fl):"—"}  ·  Solo hotel ${E.ho!=null?(E.hoEst?"~":"")+eur0(E.ho):"—"}`,116,y+268);
+    const n=E.acts.length; E.acts.forEach((a,k)=>lthumb(cx,a,1000-24-150-(n-1-k)*158,y+24,150,150,E.title||E.it,17)) });
+  cx.fillStyle="#706C86"; cx.font="600 24px Inter,sans-serif"; cx.textAlign="center"; cx.fillText("fridayaway.vercel.app",540,1318); cx.textAlign="start" }
+function ltriCopy(){ const S=LSELC(), min=Math.min(...S.map(e=>e.pkg)), f=v=>eur0(v);
+  const L=S.map(e=>`• ${e.title||e.it}: ${e.priceTxt||f(e.pkg)} pacchetto volo + hotel`+(e.fl!=null?` (volo ${f(e.fl)}`+(e.ho!=null?` + hotel ${e.hoEst?"circa ":""}${f(e.ho)}`:"")+")":"")+(e.acts.length?`\n   Da fare: ${e.acts.map(a=>a.t).join(" · ")}`:"")).join("\n"), cr=S.filter(e=>e.cred).map(e=>`${e.it}: ${e.cred}`).join("; ");
+  return `3 weekend, 3 città, da ${f(min)}.\nLe mete più economiche per il prossimo weekend (${S[0].rg}), da Milano:\n\n${L}\n\nQuale scegliereste per venerdì sera?\n\nVoli e hotel per il prossimo weekend, già nel tuo budget: fridayaway.vercel.app\n\n#weekend #viaggi #lowcost #fridayaway`+(cr?`\n\nFoto: ${cr}`:"") }
+
 lfields();
 (async()=>{ try{ await Promise.all([document.fonts.load("800 40px Inter"),document.fonts.load("700 30px Inter"),document.fonts.load("500 25px Inter")]) }catch(e){}
   let m="ig"; try{ m=localStorage.getItem("fa_ap_mode")||"ig" }catch(e){} if(m!=="li") m="ig"; document.querySelector(`input[name=mode][value=${m}]`).checked=true; setMode(m); lrender(); if(m==="li") lreal(false) })();
