@@ -842,6 +842,7 @@ article.card .cardFacts .cf4 div+div,article.card .upg,article.card .xpSum,artic
 .acC small{font-size:11px;color:var(--muted)}
 .acC .xpAdd{align-self:flex-start;margin-top:2px}
 .cdB{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:var(--c-soft);color:var(--primary);border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px;cursor:pointer}.cdB b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}.cdB i{font-style:normal;font-weight:800}
+.cdLoad{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:26px 8px}.cdLoad b{font-size:16px}.cdLoad small{color:var(--muted,#706C86);font-size:12.5px}.cdBar{display:block;width:78%;height:8px;border-radius:99px;background:var(--c-soft);overflow:hidden}.cdBar u{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#6C5CE7,#FF4D8D);animation:cdBar 1.3s ease-in-out infinite}@keyframes cdBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
 .cdSub{font-size:12.5px;color:var(--muted,#706C86);margin:0}.cdTag{display:inline-block;background:#FFE27A;color:#26233A;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:middle}.cdMsg{padding:18px 4px;text-align:center;color:var(--muted,#706C86);font-size:14px}
 .xgoB{display:none;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:var(--c-soft);color:var(--primary);border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px;cursor:pointer}
 .xgoB b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
@@ -3530,28 +3531,28 @@ const starStr=n=>n?"★".repeat(n):"";
 const ratingWord=r=>r>=90?"Superb":r>=85?"Excellent":r>=80?"Very good":r>=70?"Good":r>0?"Fair":"New";
 const PSH={},PCHG={},PT0={},PTT={};
 function cardHTML(o,pos){
-  const {d,h,m}=o, left=S.budget-h.price, up=upgradeFor(d,h);
+  const {d,h,m}=o, left=S.budget-h.price, up=upgradeFor(d,h); const FX=S.fd&&S.fdb&&S.fdb[d.code]||null, PV=FX?FX.total:h.price;
   const dk0=(()=>{try{return DET[detKey(d,h)]}catch(e){return 1}})();
   const pending=(fcOn()&&FC.res[d.code]===undefined)||(!h.live&&h.hid&&(dk0===undefined||dk0==="busy"));
   let hold=false; if(pending&&pos===0){ PT0[d.code]=PT0[d.code]||Date.now(); hold=Date.now()-PT0[d.code]<4000; if(hold&&!PTT[d.code]){ PTT[d.code]=1; setTimeout(()=>{ try{ renderDeck() }catch(e){} },4100-(Date.now()-PT0[d.code])); } }
   if(pos===0&&!hold){ const pv=Math.round(h.price), o0=PSH[d.code]; if(o0==null) PSH[d.code]=pv; else if(Math.abs(pv-o0)>=1){ PCHG[d.code]={from:o0,to:pv}; PSH[d.code]=pv; } }
   const pch=PCHG[d.code]&&Math.abs(PCHG[d.code].to-Math.round(h.price))<1?` <span class="ppUpd">↻ ${L3("price updated (was "+eur(PCHG[d.code].from)+")","prezzo aggiornato (prima "+eur(PCHG[d.code].from)+")","precio actualizado (antes "+eur(PCHG[d.code].from)+")")}</span>`:"";
-  const pend=(pending&&!hold)?` <span class="ppPend">· ${L3("estimate, verifying…","stima, in verifica…","estimación, verificando…")}</span>`:""; const pp0=S.split?`<div class="pp">${eur(h.price/S.trip.adults)} per person</div>`:(S.trip.adults>1?`<div class="pp">${eur(h.price/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(h.price)} ${L3("total","totale","total")}</div>`:`<div class="pp">per person</div>`), pp=pp0.replace("</div>",pend+pch+"</div>");
+  const pend=(pending&&!hold)?` <span class="ppPend">· ${L3("estimate, verifying…","stima, in verifica…","estimación, verificando…")}</span>`:""; const pp0=S.split?`<div class="pp">${eur(PV/S.trip.adults)} per person</div>`:(S.trip.adults>1?`<div class="pp">${eur(PV/S.trip.adults)} ${L3("per person","a persona","por persona")} · ${eur(PV)} ${L3("total","totale","total")}</div>`:`<div class="pp">per person</div>`), pp=FX?pp0:pp0.replace("</div>",pend+pch+"</div>");
   const why=m.length?`Fits your mood: <b>${m.map(v=>VLABEL[v]).join(" + ")}</b>`:Object.keys(S.taste.v).length?`Picked from what you saved so far`:`A strong all-round weekend`;
-  return `<article class="card" data-code="${d.code}" style="z-index:${10-pos};transform:translateY(${pos*10}px) scale(${1-pos*0.04});${pos>2?"opacity:0;":""}" aria-label="${d.city}, ${eur(h.price)}">
+  return `<article class="card" data-code="${d.code}" style="z-index:${10-pos};transform:translateY(${pos*10}px) scale(${1-pos*0.04});${pos>2?"opacity:0;":""}" aria-label="${d.city}, ${eur(PV)}">
     <div class="stamp like">♥ SAVE</div><div class="stamp nope">🗑 SKIP</div>
     <div class="art">${art(d)}<span class="temp">☀ ${d.temp}°C</span>${promoFor(h.price)?`<span class="offerTag">🎟️ Offer</span>`:""}${pos===0&&o.s>8?`<span class="match">Top match</span>`:""}<div class="city"><h2>${d.city}</h2><span>${d.country}</span></div></div>
     <div class="body">
 
       
       ${pos<2?`<button type="button" class="xgoB" data-xgo="${d.code}" aria-label="${L3("Things to do in","Cosa fare a","Qué hacer en")} ${esc_(d.city)}"><span aria-hidden="true">🎟️</span><b>${L3("Things to do in","Cosa fare a","Qué hacer en")} ${esc_(d.city)}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:""}
-      ${pos<2?`<button type="button" class="cdB" data-cd="${d.code}" aria-label="${L3("Cheapest dates","Date più economiche","Fechas más baratas")} ${esc_(d.city)}"><span aria-hidden="true">📅</span><b>${L3("Cheapest dates","Date più economiche","Fechas más baratas")}</b>${S.fd&&S.fdb[d.code]?`<small>${esc_(fdTxt(S.fdb[d.code]))}</small>`:""}<i aria-hidden="true">›</i></button>`:""}
+      ${pos<2?`<button type="button" class="cdB" data-cd="${d.code}" aria-label="${L3("Cheapest dates","Date più economiche","Fechas más baratas")} ${esc_(d.city)}"><span aria-hidden="true">📅</span><b>${L3("Cheapest dates","Date più economiche","Fechas más baratas")}</b>${S.fd?(S.fdb[d.code]?`<small>${esc_(fdTxt(S.fdb[d.code]))}</small>`:S.fdb[d.code]===undefined?`<small>${L3("searching…","cerco…","buscando…")}</small>`:""):""}<i aria-hidden="true">›</i></button>`:""}
       ${pos<2?"":hotelLine(h)}
       ${fcLegs(d.code)?`<div class="legsW">${fcBlock(d.code,1)}</div>`:FL[d.code]&&!S.trip.live&&!timeIssue(d.code)?`<div class="legs"><div class="leg"><span>${dayFrom()}</span><b>${FL[d.code].o[2]} → ${FL[d.code].o[3]}</b></div><div class="leg"><span>${dayTo()}</span><b>${FL[d.code].i[2]} → ${FL[d.code].i[3]}</b></div></div>`:""}
       ${fcLegs(d.code)?"":S.trip.live||!FL[d.code]?`<div class="leg exactNote" style="grid-template-columns:1fr"><span>Exact flights are shown when you open this weekend</span></div>`:timeIssue(d.code)?`<div class="leg" style="grid-template-columns:1fr"><span>Flights to match your times (${timeTxt()}) are picked when you book</span></div>`:FL[d.code]&&FL[d.code].note?`<div class="warnline">${FL[d.code].note}</div>`:earlyReturn(d.code)?`<div class="warnline">Early flight home on Sunday (${FL[d.code].i[2]})</div>`:""}
       ${pos<2?`<div class="cardFacts" data-cf="${d.code}">${cardFactsInner(d,h)}</div>`:""}
       ${up?`<div class="upg"><span><b>+${eur(up.price-h.price)}</b> for ${starStr(up.stars)} ${up.name.length>26?up.name.slice(0,25)+"…":up.name}${up.rating?` · ${(up.rating/10).toFixed(1)}`:""}</span><button data-up="${d.code}|${up.j}">Step up</button></div>`:""}
-      <div class="priceRow"><div><div class="pfrom">Flight + hotel from</div><div class="price${hold?" priceWait":""}">${hold?L3("Checking price…","Verifico il prezzo…","Verificando el precio…"):eur(h.price)}</div>${hold?pp.replace('<div class="pp"','<div class="pp" hidden'):pp}<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div></div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
+      <div class="priceRow"><div><div class="pfrom">${FX?`${L3("Cheapest dates","Date più economiche","Fechas más baratas")} · ${esc_(fdD(FX.departure))}–${esc_(fdD(FX["return"]))} · ${FX.nights} ${L3(FX.nights>1?"nights":"night",FX.nights>1?"notti":"notte",FX.nights>1?"noches":"noche")}`:"Flight + hotel from"}</div><div class="price${hold&&!FX?" priceWait":""}">${hold&&!FX?L3("Checking price…","Verifico il prezzo…","Verificando el precio…"):eur(PV)}</div>${hold&&!FX?pp.replace('<div class="pp"','<div class="pp" hidden'):pp}${FX?"":`<div class="xpSum" data-xs="${d.code}">${xpSumInner(d,h)}</div>${dealHTML(d)}<div class="pver" data-pv="${d.code}">${pverInner(h)}</div>`}</div><div class="prR"><span class="bookCta" aria-hidden="true">${L3("Book","Prenota","Reservar")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
     </div></article>`;
 }
 /* Budget margin: what is left of the budget once flight + hotel are paid, and what that is per day there. */
@@ -4793,11 +4794,15 @@ async function cdGeo(d){
   const pick=P.find(p=>/^CTY-/.test(p.id)&&has(p))||P.find(has)||P.find(p=>/^CTY-/.test(p.id))||P[0]; if(!pick) return null;
   try{ localStorage.setItem("fa_gid_"+d.code,pick.id) }catch(e){} return pick.id }
 async function cdFetch(d,n){
-  const ad=Math.max(1,+S.trip.adults||1), key=[d.code,ORI(),ad,n||6].join("|"); if(CDC[key]&&Date.now()-CDC[key].at<20*6e4) return CDC[key].list;
+  const ad=Math.max(1,+S.trip.adults||1), N=n||3, key=[d.code,ORI(),ad,N].join("|"); if(CDC[key]&&Date.now()-CDC[key].at<20*6e4) return CDC[key].list;
   const id=await cdGeo(d); if(!id) return null; const a=new Date(); a.setDate(a.getDate()+2); const b=new Date(a); b.setDate(b.getDate()+75);
-  const r=await mcp.callTool(LM,"explore_dates",{destination:id,origin:ORI(),rooms:[{adults:ad}],lang:"en",nights:"1-3",window:ymdL(a)+","+ymdL(b),priced:10,sort:"price_asc"}); const p=(r&&r.payload)||{};
-  if(p.status==="origin_not_served"||p.status==="destination_not_served") return null;
-  const seen=new Set(), list=(p.priced||[]).filter(x=>x&&x.departure&&x["return"]&&x.price&&x.price.total>0).sort((x,y)=>x.price.total-y.price.total).filter(x=>{const k=x.departure+"|"+x["return"]; if(seen.has(k)) return false; seen.add(k); return true}).slice(0,n||6);
+  /* 2 to 7 nights (at least 48 h in the destination): two searches, short and long stays, so long stays do not hide the cheapest short ones */
+  const ex=nt=>mcp.callTool(LM,"explore_dates",{destination:id,origin:ORI(),rooms:[{adults:ad}],lang:"en",nights:nt,window:ymdL(a)+","+ymdL(b),priced:6,sort:"price_asc"}).then(r=>(r&&r.payload)||{}).catch(()=>({}));
+  const [pa,pb]=await Promise.all([ex("2-3"),ex("4-7")]);
+  if([pa,pb].every(p=>p.status==="origin_not_served"||p.status==="destination_not_served")) return null;
+  const nOf=x=>Math.round((new Date(x["return"]+"T12:00:00")-new Date(x.departure+"T12:00:00"))/864e5);
+  const pick=(p,k)=>{ const seen=new Set(); return (p.priced||[]).filter(x=>x&&x.departure&&x["return"]&&x.price&&x.price.total>0&&nOf(x)>=2&&nOf(x)<=7).sort((x,y)=>x.price.total-y.price.total).filter(x=>{const q=x.departure+"|"+x["return"]; if(seen.has(q)) return false; seen.add(q); return true}).slice(0,k) };
+  const seen2=new Set(), list=[...pick(pa,Math.max(1,N-1)),...pick(pb,Math.max(1,N-2))].filter(x=>{const q=x.departure+"|"+x["return"]; if(seen2.has(q)) return false; seen2.add(q); return true});
   /* the discovery prices are indicative (and cheapest-hostel based): check each candidate with the same live search the cards use, and show the price of the hotel the app would propose */
   const live=await Promise.all(list.map(async x=>{ try{
     let L; if(mcp.batchSearch){ const j=await mcp.batchSearch(ORI(),x.departure,x["return"],ad,[d.code]); L=(j&&j[d.code])||[] }
@@ -4805,21 +4810,24 @@ async function cdFetch(d,n){
     L=L.filter(y=>y&&y.price_total>0); if(!L.length) return null;
     const tmp={code:"__cd",hotels:L.map((y,j)=>({j,name:y.name,stars:y.stars||0,rating:y.rating||0,reviews:y.reviews||0,km:y.distance_km,fac:y.facilities||[],price:y.price_total,flex:!!y.cancellable,hid:y.internal_id_hotel,ty:y.type||"",img:y.image||""}))};
     const h=hotelFor(tmp); if(!h) return null;
-    return {departure:x.departure,"return":x["return"],nights:x.nights,direct:!!L[0].flight_direct,hotelName:h.name,total:h.price} }catch(e){ return null } }));
+    return {departure:x.departure,"return":x["return"],nights:nOf(x),direct:!!L[0].flight_direct,hotelName:h.name,total:h.price,prods:L} }catch(e){ return null } }));
   const out=live.filter(Boolean).sort((x,y)=>x.total-y.total).slice(0,3);
   if(out.length) CDC[key]={at:Date.now(),list:out}; return out }
 S.fd=false; S.fdb={}; let FDG=0;
-async function fdRun(){ /* "Flexible dates" chip: cheapest live-verified weekend for the cheapest destinations, a few at a time */
-  const g=++FDG; if(!S.fd) return; try{toast(L3("Looking for the cheapest weekend for each destination…","Cerco il weekend più economico per ogni meta…","Buscando el fin de semana más barato de cada destino…"))}catch(e){}
-  const list=DATA.filter(d=>d.hotels&&d.hotels.length&&d.code!==ORI()).map(d=>({d,p:hotelFor(d).price})).sort((a,b)=>a.p-b.p).slice(0,12).map(x=>x.d);
-  const q=list.slice(); await Promise.all(Array.from({length:3},async()=>{ while(q.length){ if(g!==FDG||!S.fd) return; const d=q.shift(); let l=null; try{ l=await cdFetch(d,3) }catch(e){} if(g!==FDG||!S.fd) return; S.fdb[d.code]=(l&&l[0])||null; renderSoon() } })) }
+async function fdRun(){ /* "Flexible dates": the cheapest live-verified dates (2-7 nights) for EVERY destination with prices, a few at a time, cheapest first */
+  const g=++FDG; if(!S.fd) return;
+  const list=DATA.filter(d=>d.hotels&&d.hotels.length&&d.code!==ORI()).map(d=>({d,p:hotelFor(d).price})).sort((a,b)=>a.p-b.p).map(x=>x.d);
+  S.fdp={done:0,total:list.length}; try{toast(L3("Looking for the cheapest dates for each destination…","Cerco le date più economiche per ogni meta…","Buscando las fechas más baratas de cada destino…"))}catch(e){} renderSoon();
+  const q=list.slice(); await Promise.all(Array.from({length:4},async()=>{ while(q.length){ if(g!==FDG||!S.fd) return; const d=q.shift(); let l=null; try{ l=await cdFetch(d,3) }catch(e){} if(g!==FDG||!S.fd) return; S.fdb[d.code]=(l&&l[0])||null; S.fdp.done++; renderSoon() } }));
+  if(g===FDG&&S.fd){ S.fdp=null; renderSoon(); try{ const n=Object.values(S.fdb).filter(Boolean).length; toast(L3("Cheapest dates ready for "+n+" destinations","Date più economiche pronte per "+n+" mete","Fechas más baratas listas para "+n+" destinos")) }catch(e){} } }
 const fdD=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}); const fdTxt=x=>`${fdD(x.departure)}–${fdD(x["return"])} · ${eur(x.total)}`;
+const cdLoad=(d,t,sub)=>`<div class="cdLoad"><span class="spin"></span><b>${esc_(t)}</b><i class="cdBar"><u></u></i><small>${esc_(sub)}</small></div>`;
 function openCD(code){
   const d=DATA.find(x=>x.code===code); if(!d) return; try{trk("cheapest_dates",{c:d.city})}catch(e){}
-  let o=$("cdOv"); if(!o){ o=document.createElement("div"); o.id="cdOv"; o.className="xcOv"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.addEventListener("click",e=>{ if(e.target===o||e.target.classList.contains("xcIn")) o.hidden=true; const fx=e.target.closest&&e.target.closest(".cdFx"); if(fx){ S.fd=!S.fd; try{trk("fdates_toggle",{on:S.fd})}catch(_){} if(!S.fd) S.fdb={}; fx.setAttribute("aria-pressed",String(S.fd)); renderDeck(); if(S.fd) fdRun() } }); document.body.appendChild(o) }
+  let o=$("cdOv"); if(!o){ o=document.createElement("div"); o.id="cdOv"; o.className="xcOv"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.addEventListener("click",e=>{ if(e.target===o||e.target.classList.contains("xcIn")) o.hidden=true; }); document.body.appendChild(o) }
   o.dataset.code=code; o.hidden=false; const my=(o._n=(o._n||0)+1);
-  const shell=inner=>{ o.innerHTML=`<div class="xcIn"><div class="xcTop"><span></span><button class="xcX" aria-label="Close">✕</button></div><div class="hcCard"><h3>${L3("Cheapest dates","Date più economiche","Fechas más baratas")} · ${esc_(d.city)}</h3><p class="cdSub">${L3("Flight + hotel from "+(ORIGINS[ORI()]||ORI())+" · 1 to 3 nights · live prices, same hotel the app suggests","Volo + hotel da "+(ORIGINS[ORI()]||ORI())+" · da 1 a 3 notti · prezzi verificati ora, stesso hotel che ti propone l'app","Vuelo + hotel desde "+(ORIGINS[ORI()]||ORI())+" · de 1 a 3 noches · precios verificados ahora, el mismo hotel que propone la app")}</p><button type="button" class="chip cdFx" aria-pressed="${!!S.fd}">📅 ${L3("Flexible dates","Date flessibili","Fechas flexibles")}</button><p class="cdSub">${L3("On: cards and map show the cheapest weekend for each destination.","Attivo: card e mappa mostrano il weekend più economico di ogni meta.","Activo: tarjetas y mapa muestran el fin de semana más barato de cada destino.")}</p>${inner}</div></div>`; o.querySelector(".xcX").onclick=()=>{o.hidden=true}; try{xcFit(o)}catch(e){} };
-  shell(`<div class="cdMsg">${L3("Checking today's prices…","Verifico i prezzi di oggi…","Verificando los precios de hoy…")}</div>`);
+  const shell=inner=>{ o.innerHTML=`<div class="xcIn"><div class="xcTop"><span></span><button class="xcX" aria-label="Close">✕</button></div><div class="hcCard"><h3>${L3("Cheapest dates","Date più economiche","Fechas más baratas")} · ${esc_(d.city)}</h3><p class="cdSub">${L3("Flight + hotel from "+(ORIGINS[ORI()]||ORI())+" · 2 to 7 nights (at least 48 h there) · live prices, same hotel the app suggests","Volo + hotel da "+(ORIGINS[ORI()]||ORI())+" · da 2 a 7 notti (almeno 48 ore in meta) · prezzi verificati ora, stesso hotel che ti propone l'app","Vuelo + hotel desde "+(ORIGINS[ORI()]||ORI())+" · de 2 a 7 noches (al menos 48 h allí) · precios verificados ahora, el mismo hotel que propone la app")}</p>${inner}</div></div>`; o.querySelector(".xcX").onclick=()=>{o.hidden=true}; try{xcFit(o)}catch(e){} };
+  shell(cdLoad(d,L3("Looking for the best offer for "+d.city+"…","Cerco l'offerta migliore per "+d.city+"…","Buscando la mejor oferta para "+d.city+"…"),L3("Checking dates and live prices for the next 2 months","Controllo date e prezzi dei prossimi 2 mesi","Revisando fechas y precios de los próximos 2 meses")));
   if(!mcp){ shell(`<div class="cdMsg">${L3("Not available right now. Try again in a minute.","Non disponibile ora. Riprova tra un minuto.","No disponible ahora. Inténtalo en un minuto.")}</div>`); return }
   cdFetch(d).then(list=>{ if(o.hidden||o._n!==my) return;
     if(!list||!list.length){ shell(`<div class="cdMsg">${L3("No dates found for this destination right now.","Nessuna data trovata per questa destinazione ora.","No encontramos fechas para este destino ahora.")}</div>`); return }
@@ -4828,12 +4836,18 @@ function openCD(code){
     o.querySelectorAll(".hrow").forEach(r=>{ const go=()=>cdPick(d,list[+r.dataset.i]); r.onclick=go; r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}} }) })
    .catch(()=>{ if(!o.hidden&&o._n===my) shell(`<div class="cdMsg">${L3("Could not load the dates. Try again in a minute.","Non riesco a caricare le date. Riprova tra un minuto.","No se pudieron cargar las fechas. Inténtalo en un minuto.")}</div>`) }) }
 async function cdPick(d,x){
-  const o=$("cdOv"); if(o) o.hidden=true; try{trk("cheapest_pick",{c:d.city,p:Math.round(x.total),n:x.nights})}catch(e){}
+  const o=$("cdOv"); try{trk("cheapest_pick",{c:d.city,p:Math.round(x.total),n:x.nights})}catch(e){}
+  if(o&&!o.hidden){ const cd=o.querySelector(".hcCard"); if(cd) cd.innerHTML=cdLoad(d,L3("Setting the dates and opening your booking…","Imposto le date e apro la prenotazione…","Fijando las fechas y abriendo la reserva…"),dfmt(x.departure)+" → "+dfmt(x["return"])); }
   const same=x.departure===S.trip.from&&x["return"]===S.trip.to;
-  if(!same){ $("dFrom").value=x.departure; $("dTo").value=x["return"]; toast(L3("Dates set: ","Date impostate: ","Fechas fijadas: ")+dfmt(x.departure)+" → "+dfmt(x["return"])); S.pin=d.code; await applyTrip();
+  if(!same){ $("dFrom").value=x.departure; $("dTo").value=x["return"]; S.pin=d.code; const run=applyTrip(); try{ run&&run.catch&&run.catch(()=>{}) }catch(e){}
+    /* the offer was just verified: use it right away instead of waiting for the whole live search of every destination */
+    if(x.prods&&x.prods.length){ try{ setHotels(d,x.prods); renderSoon() }catch(e){} }
     for(let i=0;i<120&&!(d.hotels&&d.hotels.length);i++) await new Promise(r=>setTimeout(r,250)); }
+  if(o) o.hidden=true;
   if(!(d.hotels&&d.hotels.length)){ toast(L3("I can't find this offer right now. Try again.","Non trovo questa offerta ora. Riprova.","No encuentro esta oferta ahora. Inténtalo de nuevo.")); return }
-  S.pin=d.code; try{openSheet(d.code)}catch(e){} }
+  toast(L3("Dates set: ","Date impostate: ","Fechas fijadas: ")+dfmt(x.departure)+" → "+dfmt(x["return"]));
+  S.pin=d.code; FDBYP=true; try{openSheet(d.code)}catch(e){} FDBYP=false }
+let FDBYP=false; { const _os0=openSheet; openSheet=function(code){ try{ const x=!FDBYP&&S.fd&&S.fdb&&S.fdb[code], d=DATA.find(y=>y.code===code); if(x&&d&&!(x.departure===S.trip.from&&x["return"]===S.trip.to)){ cdPick(d,x); return } }catch(e){} return _os0.apply(this,arguments) } }
 const HCS={ph:0,hid:""};
 function renderHC(d){
   const o=$("hcOv"); if(!o||o.hidden) return; const h=hotelFor(d); if(!h) return;
@@ -7106,7 +7120,7 @@ main[data-s="profile"]>.sec{max-width:980px}
   function col(p){const t=Math.max(0,Math.min(1,(p-pmin)/((pmax-pmin)||1)));const nw=!!MS,dk=dkM();const a=nw?(dk?[52,211,153]:[16,185,129]):[47,214,192],b=nw?(dk?[133,119,255]:[108,92,231]):[143,123,255],e=nw?(dk?[255,107,136]:[255,90,122]):[255,90,122];const m=t<.5?[a,b,t*2]:[b,e,(t-.5)*2];return m[0].map((v,i)=>Math.round(v+(m[1][i]-v)*m[2]))}
   function build(){
     const inS=new Set(pool().map(d=>d.code)); O=GEO[ORI()]||GEO.MIL; items=[];
-    DATA.forEach(d=>{const g=GEO[d.code]; if(!g||!d.hotels||!d.hotels.length||d.code===ORI()) return; const h=hotelFor(d); items.push({d,code:d.code,g,fd:(S.fd&&S.fdb&&S.fdb[d.code])||null,price:Math.round(h.price),inS:introAll||inS.has(d.code),city:(function(){try{return fbCity({d})}catch(e){return d.city}})()})});
+    DATA.forEach(d=>{const g=GEO[d.code]; if(!g||!d.hotels||!d.hotels.length||d.code===ORI()) return; const h=hotelFor(d); items.push({d,code:d.code,g,fd:(S.fd&&S.fdb&&S.fdb[d.code])||null,price:Math.round((S.fd&&S.fdb&&S.fdb[d.code]&&S.fdb[d.code].total)||h.price),inS:introAll||inS.has(d.code),city:(function(){try{return fbCity({d})}catch(e){return d.city}})()})});
     const ps=items.filter(i=>i.inS).map(i=>i.price); pmin=ps.length?Math.min(...ps):0; pmax=ps.length?Math.max(...ps):1;
     try{const hh=document.querySelector("header.top"); if(hh) document.documentElement.style.setProperty("--hdH",hh.offsetHeight+"px")}catch(e){}
     if(MS){const lg=root.querySelector(".mapLeg"); if(lg) lg.innerHTML=ps.length?`<small>${bpT("Flight + hotel","Volo + hotel","Vuelo + hotel")}</small><b>${eur(pmin)}</b><u></u><b>${eur(pmax)}</b>`:""}
