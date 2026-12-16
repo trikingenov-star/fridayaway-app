@@ -81,6 +81,7 @@ textarea{min-height:170px}
       <div class="row2"><button class="btn" id="lcw">💶 Cheapest weekend: le 3 mete più economiche</button><span class="mute" id="lcwst"></span></div>
       <div class="tri" id="lcwc"></div>
       <label id="lcwOnw" hidden><input type="checkbox" id="lcwOn" checked> Mostra i prezzi sul post</label>
+      <div class="chips" id="ltsty" hidden><label><input type="radio" name="lts" value="list" checked>Card in lista</label><label><input type="radio" name="lts" value="fan">Ventaglio (stile app)</label></div>
       <div id="lted"></div>
       <div id="lacts"></div>
       <span class="hint" id="lhint"></span>
@@ -341,7 +342,7 @@ function lrender(){
   const c=$("lp"), cx=c.getContext("2d"), m=lmodel(), split=llay()==="split", PH=split?780:1350;
   cx.clearRect(0,0,1080,1350); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
   cx.save(); cx.beginPath(); cx.rect(0,0,1080,PH); cx.clip(); lbg(cx,PH); cx.restore();
-  if(LSELC().length===3){ ltri(cx); $("lhint").textContent=""; if(!LEDIT) $("lcap").value=lcopy(); return }
+  if(LSELC().length===3){ (document.querySelector("input[name=lts]:checked").value==="fan"?ltriFan:ltri)(cx); $("lhint").textContent=""; if(!LEDIT) $("lcap").value=lcopy(); return }
   if(split) lsplit(cx,m); else lfull(cx,m,1350);
   ldx(cx,PH);
   const mm=lmin(lval("ft")); $("lhint").textContent=LC==="micro"&&mm&&mm>150?"Attenzione: oltre 2h30 di volo, non è più un micro-travel da 48h.":"";
@@ -502,7 +503,7 @@ $("lcw").onclick=lcheap; $("lcwOn").onchange=lrender;
 function lsync(){
   $("lcwc").innerHTML=LTOP.map(e=>`<div class="tc${LSEL.has(e.code)?" on":""}" data-c="${e.code}"><img src="photos/${e.code}.webp" alt=""><div><b>${esc_(e.it)} · ${eur0(e.pkg)}</b>volo ${e.fl!=null?eur0(e.fl):"—"} · hotel ${e.ho!=null?(e.hoEst?"~":"")+eur0(e.ho):"—"}</div></div>`).join("");
   $("lcwc").querySelectorAll(".tc").forEach(el=>el.onclick=()=>{ const c=el.dataset.c; if(LSEL.has(c)){ if(LSEL.size>1) LSEL.delete(c) } else if(LSEL.size<3) LSEL.add(c); lsync() });
-  const S=LSELC(), tri=S.length===3; $("lcwOnw").hidden=tri||!S.length;
+  const S=LSELC(), tri=S.length===3; $("lcwOnw").hidden=tri||!S.length; $("ltsty").hidden=!tri; document.querySelectorAll("input[name=lts]").forEach(r=>r.onchange=lrender);
   const mx=tri?2:3; S.forEach(e=>{ if(e.acts.length>mx) e.acts.length=mx });
   if(S.length&&!tri){ const E=S[0]; $("ld").value=E.it; LCW={code:E.code,rg:E.rg,pkg:E.pkg,fl:E.fl,ho:E.ho,hoEst:E.hoEst}; const v=LV[LC]; v.tot=String(E.pkg);
     if(LC==="budget"){ v.vol=E.fl!=null?String(E.fl):""; v.sog=E.ho!=null?String(E.ho):"" } if(LC==="workation") v.nt="2";
@@ -540,6 +541,24 @@ function ltri(cx){ const S=LSELC(), ink="#26233A"; cx.clearRect(0,0,1080,1350); 
     cx.font="700 26px Inter,sans-serif"; cx.fillText(`Solo volo ${E.fl!=null?eur0(E.fl):"—"}  ·  Solo hotel ${E.ho!=null?(E.hoEst?"~":"")+eur0(E.ho):"—"}`,116,y+268);
     const n=E.acts.length; E.acts.forEach((a,k)=>lthumb(cx,a,1000-24-150-(n-1-k)*158,y+24,150,150,E.title||E.it,17)) });
   cx.fillStyle="#706C86"; cx.font="600 24px Inter,sans-serif"; cx.textAlign="center"; cx.fillText("fridayaway.vercel.app",540,1318); cx.textAlign="start" }
+function ltriFan(cx){ const S=LSELC(), min=Math.min(...S.map(e=>e.pkg)); cx.clearRect(0,0,1080,1350);
+  let g=cx.createLinearGradient(0,0,0,1350); g.addColorStop(0,"#150737"); g.addColorStop(1,"#2B1064"); cx.fillStyle=g; cx.fillRect(0,0,1080,1350);
+  g=cx.createRadialGradient(540,1000,40,540,1000,640); g.addColorStop(0,"rgba(130,70,230,.45)"); g.addColorStop(1,"rgba(130,70,230,0)"); cx.fillStyle=g; cx.fillRect(0,0,1080,1350);
+  brand(cx,80,112,"#fff");
+  const pt="CHEAPEST WEEKEND · "+S[0].rg.toUpperCase(); cx.font="800 26px Inter,sans-serif"; const pw=cx.measureText(pt).width+64; g=cx.createLinearGradient(540-pw/2,0,540+pw/2,0); g.addColorStop(0,"#FF4F8B"); g.addColorStop(1,"#FF9F45"); cx.fillStyle=g; rr(cx,540-pw/2,168,pw,64,32); cx.fill(); cx.fillStyle="#fff"; cx.textAlign="center"; cx.fillText(pt,540,209);
+  cx.font="800 74px Inter,sans-serif"; cx.fillText(wlines(cx,"Milano, "+S[0].rg+":",960,1)[0],540,330);
+  cx.font="800 150px Inter,sans-serif"; const bt=`da ${eur0(min)}.`, bw=cx.measureText(bt).width; g=cx.createLinearGradient(540-bw/2,0,540+bw/2,0); g.addColorStop(0,"#FF4F8B"); g.addColorStop(.6,"#FF9F45"); g.addColorStop(1,"#FFE27A"); cx.fillStyle=g; cx.fillText(bt,540,468);
+  const own=$("lh").value.trim(); $("lh").placeholder="Scegli la tua meta."; cx.fillStyle="#fff"; cx.font="800 62px Inter,sans-serif"; cx.fillText(wlines(cx,own||"Scegli la tua meta.",960,1)[0],540,560);
+  cx.font="700 28px Inter,sans-serif"; const chips=S.map(e=>(e.title||e.it)+" "+(e.priceTxt||eur0(e.pkg))), ws=chips.map(t=>cx.measureText(t).width+48), tot=ws.reduce((a,b)=>a+b,0)+(ws.length-1)*14; let x=540-tot/2;
+  chips.forEach((t,i)=>{ cx.fillStyle="rgba(255,255,255,.08)"; rr(cx,x,596,ws[i],62,31); cx.fill(); cx.strokeStyle="rgba(150,120,255,.8)"; cx.lineWidth=3; cx.stroke(); cx.fillStyle="#fff"; cx.fillText(t,x+ws[i]/2,637); x+=ws[i]+14 }); cx.textAlign="start";
+  const card=(E,cxm,cym,w,h,rot,rt)=>{ cx.save(); cx.translate(cxm,cym); cx.rotate(rot*Math.PI/180); cx.shadowColor="rgba(0,0,0,.45)"; cx.shadowBlur=34; cx.shadowOffsetY=14; cx.fillStyle="#2B1064"; rr(cx,-w/2,-h/2,w,h,38); cx.fill(); cx.shadowColor="transparent";
+    cx.save(); rr(cx,-w/2,-h/2,w,h,38); cx.clip(); if(E.im) lcov(cx,E.im,-w/2,-h/2,w,h); else { cx.fillStyle="#6D5DE6"; cx.fillRect(-w/2,-h/2,w,h) }
+    const gg=cx.createLinearGradient(0,-h/2+h*.45,0,h/2); gg.addColorStop(0,"rgba(15,6,40,0)"); gg.addColorStop(1,"rgba(15,6,40,.88)"); cx.fillStyle=gg; cx.fillRect(-w/2,-h/2,w,h); cx.restore();
+    cx.fillStyle="#fff"; cx.font="800 52px Inter,sans-serif"; if(rt) cx.textAlign="right"; cx.fillText(wlines(cx,E.title||E.it,w-60,1)[0],rt?w/2-30:-w/2+30,h/2-34); cx.textAlign="start";
+    cx.font="800 40px Inter,sans-serif"; const t=E.priceTxt||eur0(E.pkg), pw2=cx.measureText(t).width+40; { const px0=rt?w/2-30-pw2:-w/2+30; cx.fillStyle="#FFE27A"; rr(cx,px0,h/2-128,pw2,64,32); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(t,px0+20,h/2-82) }
+    E.acts.forEach((a,k)=>lthumb(cx,a,w/2-30-122-k*130,-h/2+24,122,122,E.title||E.it,15)); cx.restore() };
+  card(S[1],225,1040,400,540,-8,0); card(S[2],855,1040,400,540,8,1); card(S[0],540,992,470,600,0,0);
+  cx.fillStyle="rgba(255,255,255,.75)"; cx.font="700 24px Inter,sans-serif"; cx.textAlign="center"; cx.fillText("fridayaway.vercel.app",540,1338); cx.textAlign="start" }
 function ltriCopy(){ const S=LSELC(), min=Math.min(...S.map(e=>e.pkg)), f=v=>eur0(v);
   const L=S.map(e=>`• ${e.title||e.it}: ${e.priceTxt||f(e.pkg)} pacchetto volo + hotel`+(e.fl!=null?` (volo ${f(e.fl)}`+(e.ho!=null?` + hotel ${e.hoEst?"circa ":""}${f(e.ho)}`:"")+")":"")+(e.acts.length?`\n   Da fare: ${e.acts.map(a=>a.t).join(" · ")}`:"")).join("\n"), cr=S.filter(e=>e.cred).map(e=>`${e.it}: ${e.cred}`).join("; ");
   return `3 weekend, 3 città, da ${f(min)}.\nLe mete più economiche per il prossimo weekend (${S[0].rg}), da Milano:\n\n${L}\n\nQuale scegliereste per venerdì sera?\n\nVoli e hotel per il prossimo weekend, già nel tuo budget: fridayaway.vercel.app\n\n#weekend #viaggi #lowcost #fridayaway`+(cr?`\n\nFoto: ${cr}`:"") }
