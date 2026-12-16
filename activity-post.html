@@ -30,7 +30,7 @@ textarea{min-height:170px}
 #igMode,#liMode{display:flex;flex-direction:column;gap:16px}#igMode[hidden],#liMode[hidden]{display:none}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.lg .c img{aspect-ratio:4/5}.lg .c .n{display:none}.lg .c.on:after{content:"✓";position:absolute;top:8px;right:8px;background:var(--violet);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:13px}
-#lp{width:100%;max-width:440px;margin:0 auto;display:block;border-radius:14px;box-shadow:0 4px 18px rgba(38,35,58,.15);background:#fff}
+#lp,#lp2{width:100%;max-width:440px;margin:0 auto;display:block;border-radius:14px;box-shadow:0 4px 18px rgba(38,35,58,.15);background:#fff}
 .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .hint{font-size:13px;color:#b45309;font-weight:600}
 .lg .c.v:before{content:"▶";position:absolute;left:8px;bottom:8px;background:rgba(38,35,58,.75);color:#fff;border-radius:999px;font-size:11px;padding:3px 8px;z-index:1}
@@ -100,6 +100,7 @@ textarea{min-height:170px}
     </section>
     <div class="chips" id="llay"><label><input type="radio" name="llay" value="full" checked>Full Photo + Badge</label><label><input type="radio" name="llay" value="split">Editorial Split Card</label></div>
     <canvas id="lp" width="1080" height="1350"></canvas>
+    <canvas id="lp2" width="1080" height="1350" hidden></canvas>
     <div class="row2" style="justify-content:center"><button class="btn" id="ldl">Scarica PNG</button><button class="btn alt" id="lcp">Copia immagine</button><button class="btn" id="lreel" hidden>Crea Reel (video 9:16)</button><span class="mute" id="lcs"></span></div>
     <textarea id="lcap" aria-label="Testo LinkedIn"></textarea>
     <div class="row2"><button class="btn" id="lcc">Copia testo</button><button class="btn alt" id="lch">Cambia hook</button><span class="mute" id="lct"></span></div>
@@ -342,7 +343,8 @@ function lrender(){
   const c=$("lp"), cx=c.getContext("2d"), m=lmodel(), split=llay()==="split", PH=split?780:1350;
   cx.clearRect(0,0,1080,1350); cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350);
   cx.save(); cx.beginPath(); cx.rect(0,0,1080,PH); cx.clip(); lbg(cx,PH); cx.restore();
-  if(LSELC().length===3){ (document.querySelector("input[name=lts]:checked").value==="fan"?ltriFan:ltri)(cx); $("lhint").textContent=""; if(!LEDIT) $("lcap").value=lcopy(); return }
+  $("lp2").hidden=LSELC().length!==3;
+  if(LSELC().length===3){ (document.querySelector("input[name=lts]:checked").value==="fan"?ltriFan:ltri)(cx); ltriP2($("lp2").getContext("2d")); $("lhint").textContent=""; if(!LEDIT) $("lcap").value=lcopy(); return }
   if(split) lsplit(cx,m); else lfull(cx,m,1350);
   ldx(cx,PH);
   const mm=lmin(lval("ft")); $("lhint").textContent=LC==="micro"&&mm&&mm>150?"Attenzione: oltre 2h30 di volo, non è più un micro-travel da 48h.":"";
@@ -375,7 +377,7 @@ $("lch").onclick=()=>{LHOOK++; LEDIT=false; lrender()};
 const lflash=(id,t)=>{$(id).textContent=t; setTimeout(()=>{$(id).textContent=""},2500)};
 $("lcc").onclick=async()=>{ const t=$("lcap").value; try{ await navigator.clipboard.writeText(t); lflash("lct","Copiato ✓") }catch(e){ $("lcap").select(); lflash("lct","Selezionato: copia a mano") } };
 const lname=()=>("linkedin-"+LC+"-"+lcity()).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-+$/,"");
-$("ldl").onclick=()=>{ const a=document.createElement("a"); a.download=lname()+".png"; a.href=$("lp").toDataURL("image/png"); a.click() };
+$("ldl").onclick=()=>{ const dl=(c,n)=>{ const a=document.createElement("a"); a.download=n; a.href=c.toDataURL("image/png"); a.click() }; dl($("lp"),lname()+(!$("lp2").hidden?"-1":"")+".png"); if(!$("lp2").hidden) setTimeout(()=>dl($("lp2"),lname()+"-2.png"),400) };
 $("lcp").onclick=()=>$("lp").toBlob(async b=>{ try{ await navigator.clipboard.write([new ClipboardItem({"image/png":b})]); lflash("lcs","Immagine copiata ✓") }catch(e){ lflash("lcs","Copia non supportata: usa Scarica PNG") } },"image/png");
 
 /* photos: Unsplash + Pixabay, video: Pixabay (keys stay in this browser), 4:5 thumbnails */
@@ -517,7 +519,7 @@ async function lactsRender(){ const S=LSELC(), host=$("lacts"), max=S.length===3
   await Promise.all(S.map(async E=>{ const L=await lexp(E), box=host.querySelector(`.ac[data-c="${E.code}"]`); if(!box) return;
     box.innerHTML=L.length?L.map((x,i)=>`<div class="a${E.acts.some(a=>a.k===x.t)?" on":""}" data-i="${i}"><img src="${x.img}" loading="lazy" referrerpolicy="no-referrer" alt=""><span>${esc_(x.t)}<br>da €${x.p}</span></div>`).join(""):'<span class="mute">Nessuna attività trovata</span>';
     box.querySelectorAll(".a").forEach(el=>el.onclick=async()=>{ const x=L[+el.dataset.i], k=E.acts.findIndex(a=>a.k===x.t), mx=LSELC().length===3?2:3;
-      if(k>=0) E.acts.splice(k,1); else{ if(E.acts.length>=mx) return; try{ const im=await img(x); E.acts.push({k:x.t,t:x.t,p:x.p,im}) }catch(_){ return } } el.classList.toggle("on",k<0); lrender() }) })) }
+      if(k>=0) E.acts.splice(k,1); else{ if(E.acts.length>=mx) return; try{ const im=await img(x); E.acts.push({k:x.t,t:x.t,p:x.p,r:x.r,im}) }catch(_){ return } } el.classList.toggle("on",k<0); lrender() }) })) }
 function lpickCard(im,x){ const E=LTOP.find(e=>e.code===LTARGET); LTARGET=""; if(!E) return false; E.im=im; E.cred=`${x.by} (${x.src})`; $("lst").textContent="Foto per "+E.it+": "+x.by+" ("+x.src+")"; lrender(); return true }
 /* graphics */
 const lcwBox=cx=>{ const w=LCW, ink="#26233A"; cx.save(); cx.fillStyle="rgba(255,255,255,.96)"; rr(cx,80,196,920,166,32); cx.fill();
@@ -559,6 +561,21 @@ function ltriFan(cx){ const S=LSELC(), min=Math.min(...S.map(e=>e.pkg)); cx.clea
     E.acts.forEach((a,k)=>lthumb(cx,a,w/2-30-122-k*130,-h/2+24,122,122,E.title||E.it,15)); cx.restore() };
   card(S[1],205,1040,380,540,-8,0); card(S[2],875,1040,380,540,8,1); card(S[0],540,992,440,600,0,0);
   cx.fillStyle="rgba(255,255,255,.75)"; cx.font="700 24px Inter,sans-serif"; cx.textAlign="center"; cx.fillText("fridayaway.vercel.app",540,1338); cx.textAlign="start" }
+function ltriP2(cx){ const S=LSELC(), dk=document.querySelector("input[name=lts]:checked").value==="fan", ink=dk?"#fff":"#26233A"; cx.clearRect(0,0,1080,1350);
+  if(dk){ let g=cx.createLinearGradient(0,0,0,1350); g.addColorStop(0,"#150737"); g.addColorStop(1,"#2B1064"); cx.fillStyle=g; cx.fillRect(0,0,1080,1350) } else { cx.fillStyle="#F6F5FB"; cx.fillRect(0,0,1080,1350) }
+  brand(cx,80,112,dk?"#fff":"#26233A"); cx.font="800 24px Inter,sans-serif"; try{cx.letterSpacing="2px"}catch(e){} const pt="COSA FARE", pw=cx.measureText(pt).width+48; cx.fillStyle="#6D5DE6"; rr(cx,1000-pw,76,pw,56,28); cx.fill(); cx.fillStyle="#fff"; cx.fillText(pt,1000-pw+24,113); try{cx.letterSpacing="0px"}catch(e){}
+  S.forEach((E,i)=>{ const y0=170+i*385; cx.font="800 50px Inter,sans-serif"; const nm=E.title||E.it, nw=cx.measureText(nm).width; cx.fillStyle=ink; cx.fillText(nm,80,y0+52);
+    cx.font="800 30px Inter,sans-serif"; const t=E.priceTxt||eur0(E.pkg), cw=cx.measureText(t).width+40; cx.fillStyle="#FFE27A"; rr(cx,80+nw+22,y0+10,cw,54,27); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(t,80+nw+42,y0+48);
+    const n=E.acts.length, w=n===1?920:450;
+    if(!n){ cx.fillStyle=dk?"rgba(255,255,255,.12)":"#ECE9F4"; rr(cx,80,y0+86,920,260,28); cx.fill(); cx.fillStyle=dk?"rgba(255,255,255,.7)":"#706C86"; cx.font="600 28px Inter,sans-serif"; cx.textAlign="center"; cx.fillText("Scegli le attività di "+E.it,540,y0+224); cx.textAlign="start"; return }
+    E.acts.forEach((a,k)=>{ const x=80+k*(w+20), y=y0+86, h=260; cx.save(); cx.shadowColor="rgba(0,0,0,.25)"; cx.shadowBlur=20; cx.shadowOffsetY=8; cx.fillStyle="#fff"; rr(cx,x,y,w,h,28); cx.fill(); cx.restore();
+      cx.save(); rr(cx,x,y,w,h,28); cx.clip(); if(a.im) lcov(cx,a.im,x,y,w,h); else { cx.fillStyle="#6D5DE6"; cx.fillRect(x,y,w,h) }
+      const g=cx.createLinearGradient(0,y+h*.3,0,y+h); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.85)"); cx.fillStyle=g; cx.fillRect(x,y,w,h);
+      cx.fillStyle="#fff"; cx.font="800 30px Inter,sans-serif"; const L=wlines(cx,a.t,w-44,2); L.forEach((l,j)=>cx.fillText(l,x+22,y+h-70-(L.length-1-j)*36));
+      cx.font="800 26px Inter,sans-serif"; const pt2=a.p?"da €"+a.p:"", pw2=cx.measureText(pt2).width+32; if(pt2){ cx.fillStyle="#FFE27A"; rr(cx,x+22,y+h-58,pw2,42,21); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(pt2,x+38,y+h-28) }
+      if(a.r){ cx.fillStyle="#FFD166"; cx.font="700 26px Inter,sans-serif"; cx.fillText("★ "+(+a.r).toFixed(1),x+22+(pt2?pw2+16:0),y+h-28) }
+      const lb="📍 "+(E.title||E.it); cx.font="800 20px Inter,sans-serif"; const lw=cx.measureText(lb).width+22; cx.fillStyle="rgba(255,255,255,.95)"; rr(cx,x+14,y+14,lw,36,18); cx.fill(); cx.fillStyle="#26233A"; cx.fillText(lb,x+25,y+39); cx.restore() }) });
+  cx.fillStyle=dk?"rgba(255,255,255,.75)":"#706C86"; cx.font="600 24px Inter,sans-serif"; cx.textAlign="center"; cx.fillText("Trovi tutto su fridayaway.vercel.app",540,1328); cx.textAlign="start" }
 function ltriCopy(){ const S=LSELC(), min=Math.min(...S.map(e=>e.pkg)), f=v=>eur0(v);
   const L=S.map(e=>`• ${e.title||e.it}: ${e.priceTxt||f(e.pkg)} pacchetto volo + hotel`+(e.fl!=null?` (volo ${f(e.fl)}`+(e.ho!=null?` + hotel ${e.hoEst?"circa ":""}${f(e.ho)}`:"")+")":"")+(e.acts.length?`\n   Da fare: ${e.acts.map(a=>a.t).join(" · ")}`:"")).join("\n"), cr=S.filter(e=>e.cred).map(e=>`${e.it}: ${e.cred}`).join("; ");
   return `3 weekend, 3 città, da ${f(min)}.\nLe mete più economiche per il prossimo weekend (${S[0].rg}), da Milano:\n\n${L}\n\nQuale scegliereste per venerdì sera?\n\nVoli e hotel per il prossimo weekend, già nel tuo budget: fridayaway.vercel.app\n\n#weekend #viaggi #lowcost #fridayaway`+(cr?`\n\nFoto: ${cr}`:"") }
