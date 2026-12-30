@@ -76,5 +76,19 @@ swap('navy','OPO','🍷','Supermarket wine, plastic cups','A 300-year-old cellar
 swap('violet','PMO','🧆','Delivery. Again. Cold.','Street food, hot.','Street food tour · Palermo'),
 swap('navy','PAR','🌸','Free perfume samples at the mall','Your own perfume.','Perfume workshop · Paris'),
 end('AGP','Swap your Saturday.','Flight + hotel + things to do, in one app.')]
+# ---------- C12 · Out / In 2027 (year end) ----------
+def outin(out,inn,bg,small,code):
+    return (bg+' dk',f'''<div style="position:absolute;inset:0 0 auto;height:640px;background:#0c0524"></div>
+<div style="position:absolute;top:205px;left:64px;right:64px"><span class=chip style="background:#ffffff22;color:#fff;font-weight:700">OUT</span><div style="font-size:76px;font-weight:700;letter-spacing:-.035em;line-height:1.1;margin-top:26px;color:#bdb4dc;text-decoration:line-through;text-decoration-color:#FF4FB0;text-decoration-thickness:7px;text-wrap:balance">{out}</div></div>
+<div style="position:absolute;top:705px;left:64px;right:64px;color:#1a0a2e"><span class="chip d" style="font-weight:700">IN</span><h1 style="font-size:124px;margin-top:26px">{inn}</h1><div class=jk style="font-size:42px;margin-top:26px;line-height:1.28;max-width:560px">{small}</div></div><div class="card nog" style="right:56px;bottom:-40px;width:380px;height:330px;transform:rotate(5deg);background-image:url({photo(code)})"></div>''')
+P['c12']=[
+('navy',f'''<div class=top style="height:1350px;background-image:url({photo('LIS')});opacity:.38"></div><div style="position:absolute;top:215px;left:64px;right:64px"><span class=chip>WEEKEND EDITION</span><h1 style="font-size:210px;margin-top:30px"><span style="color:#bdb4dc;text-decoration:line-through;text-decoration-color:#FF4FB0;text-decoration-thickness:14px">Out</span><br><span class=g>&amp; in 2027.</span></h1><div style="font-size:46px;margin-top:30px;line-height:1.3">What stays in 2026.<br>What gets a boarding pass.</div></div><div class=sw>Swipe &nbsp;›</div>'''),
+outin('"We should totally go somewhere."','"We land at&nbsp;9."','yellow','Same friends. Different Friday.','LIS'),
+outin('14 open tabs and a headache','One total price.','mint','Flight + hotel, already added up.','PMO'),
+outin('Waiting for the perfect moment','This Friday.','pink','It was never going to text you first.','AMS'),
+outin('Asking the group chat 11 times','The match wins.','yellow','Everyone swipes. Nobody argues.','ATH'),
+outin('Sunday scaries on the sofa','Sunday at the&nbsp;gate.','mint','Still scary. Better view.','NAP'),
+outin('New year, new me','New year, new&nbsp;city.','pink','You were fine already.','PRG'),
+end('BUD','Your turn:<br>1 out, 1 in.','Comment yours. Happy 2027 from Fridayaway 🎆')]
 if __name__=='__main__':
     for k in (sys.argv[1:] or P): render(k,P[k])
