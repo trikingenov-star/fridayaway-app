@@ -20,7 +20,7 @@ CSS = '''
 h1{font-weight:800;letter-spacing:-.035em;line-height:1.02}.bub,h1,.jk{text-wrap:balance}.sub{color:#cfc9ea;line-height:1.3}
 .cta{display:inline-block;background:#2DC8C3;color:#0c0524;font-weight:700;font-size:40px;border-radius:60px;padding:24px 58px}
 .card{position:absolute;border-radius:38px;background-size:cover;background-position:center;box-shadow:0 24px 60px #0008,inset 0 0 0 2px #ffffff40;overflow:hidden}
-.card b{position:absolute;left:28px;bottom:22px;font-weight:800;text-shadow:0 3px 14px #000a}.card:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#0000,#000a)}.card b{z-index:2}
+.card b{position:absolute;left:28px;bottom:22px;font-weight:800;text-shadow:0 3px 14px #000a}.card:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#0000,#000a)}.card b{z-index:2}.nog:after{display:none}
 .sw{position:absolute;right:64px;bottom:56px;background:#fff;color:#0c0524;border-radius:40px;padding:15px 32px;font-size:31px;z-index:9}
 .top{position:absolute;inset:0 0 auto;height:720px;background-size:cover;background-position:center}.top:after{content:"";position:absolute;inset:0;background:linear-gradient(#0c0524e0,#0c0524a0 16%,#0c052400 36%,#0c052410 50%,#1c0a3d)}
 .row{display:flex;align-items:center;gap:20px}

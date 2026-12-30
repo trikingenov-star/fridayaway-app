@@ -50,5 +50,34 @@ tri('navy',('♋','Cancer','LIS','Lisbon','Cried at the sunset. Twice. Would go 
 tri('violet',('♎','Libra','PRG','Prague','Still deciding. It has been three weeks.'),('♏','Scorpio','EDI','Edinburgh','Foggy, dramatic, slightly haunted. Perfect.'),('♐','Sagittarius','RAK','Marrakech','Already at the gate. Where are you?')),
 tri('navy',('♑','Capricorn','BUD','Budapest','Found the best deal. Told everyone.'),('♒','Aquarius','REK','Reykjavik','Wanted somewhere nobody else picked.'),('♓','Pisces','AGP','Málaga','Got lost. Found a better beach.')),
 end('PRG','Tag your sign.<br>Then go.','The stars suggest. You swipe.')]
+# ---------- Affiliate posts (Viator): humour first, no prices on slides, ADV chip on the cover ----------
+def src(n): return (HERE/'src'/f'{n}.jpg').as_uri()
+def adv(brand='Viator'): return f'<div style="position:absolute;top:132px;left:64px;font-size:28px;font-weight:700;color:#fff">ADV · Link affiliato {brand}</div>'
+def pic(u,h=640,pos='center'): return f'<div class="card nog" style="left:64px;top:170px;width:952px;height:{h}px;background-image:url({u});background-position:{pos}"></div>'
+def friend(cls,u,n,name,joke,act,pos='center'):
+    dk=cls in('pink','teal','yellow'); c='#1a0a2e' if dk else '#fff'
+    return (cls,pic(u,600,pos)+f'<div style="position:absolute;top:820px;left:64px;right:64px;color:{c}"><div style="font-size:36px;opacity:.85">Friend no. {n}</div><h1 style="font-size:84px;margin-top:8px">{name}</h1><div class=jk style="font-size:42px;line-height:1.28;margin-top:20px">{joke}</div><span class="chip {"d" if dk else "w"}" style="font-size:36px;font-weight:700;padding:16px 32px;margin-top:34px">{act}</span></div>')
+P['c10']=[
+('navy',adv()+f'''<div style="position:absolute;top:205px;left:64px;right:64px"><span class=chip>TAG THEM</span><h1 style="font-size:136px;margin-top:26px">Every friend group has <span class=g>these 5.</span></h1><div class=sub style="font-size:44px;margin-top:20px">And a weekend for each of them.</div></div>
+<div class="card nog" style="left:60px;top:925px;width:300px;height:350px;transform:rotate(-6deg);background-image:url({src('balloon')});background-position:30% 50%"></div><div class="card nog" style="left:320px;top:900px;width:310px;height:370px;transform:rotate(3deg);background-image:url({src('sail')})"></div><div class=sw>Swipe &nbsp;›</div>'''),
+friend('pink',src('jet'),1,'The adrenaline one.','Said "it\'ll be relaxing". It was not relaxing.','🌊 Jet ski · Valencia'),
+friend('violet',src('sail'),2,'The "I\'m just here for the food" one.','Heard "tapas and open bar". Did not hear "boat".','⛵ Sailing + tapas · Barcelona'),
+friend('teal',src('whale'),3,'The animal one.','Has already named the whale.','🐋 Whale watching · Tenerife'),
+friend('yellow',src('balloon'),4,'The early riser.','Woke everyone up at 5. Was right, annoyingly.','🎈 Balloon + breakfast · Marrakech'),
+friend('navy',photo('KRK'),5,'The always tired one.','Needs a weekend to recover from the weekend.','🧖 Spa day · Kraków'),
+end('BCN','Tag all five.<br>Then swipe.','Flight + hotel + things to do, in one app.')]
+def swap(u,old,new,where,cls='navy',pos='center'):
+    return (cls,f'''<div style="position:absolute;top:175px;left:64px;right:64px"><div style="font-size:36px" class=sub>Your Saturday</div><div style="font-size:60px;font-weight:700;letter-spacing:-.03em;line-height:1.12;margin-top:8px;color:#d6cff2;text-decoration:line-through;text-decoration-color:#FF4FB0;text-decoration-thickness:6px">{old}</div></div>
+<div class="card nog" style="left:64px;top:425px;width:952px;height:560px;background-image:url({u});background-position:{pos}"></div>
+<div style="position:absolute;top:1030px;left:64px;right:64px"><div style="font-size:36px" class=sub>Better version</div><h1 class=g style="font-size:88px;margin-top:6px;display:inline-block">{new}</h1><br><span class="chip w" style="font-size:36px;font-weight:700;padding:14px 30px;margin-top:20px">📍 {where}</span></div>''')
+P['c11']=[
+('navy',adv()+f'''<div style="position:absolute;top:205px;left:64px;right:64px"><span class=chip>WEEKEND UPGRADE</span><h1 style="font-size:122px;margin-top:26px;text-wrap:nowrap">Same Saturday.<br><span class=g>Better version.</span></h1></div>
+<div class="card nog" style="left:74px;top:690px;width:900px;height:520px;transform:rotate(-2deg);background-image:url({src('sunset')})"></div><div class=sw>Swipe &nbsp;›</div>'''),
+swap(src('dolphin'),'A documentary about dolphins','Actual dolphins.','Fuerteventura'),
+swap(photo('MAD'),'Football highlights on your phone','The stadium.','Madrid','violet'),
+swap(photo('VIE'),'A "classical focus" playlist','A real concert.','Vienna'),
+swap(photo('OTP'),'A 4-minute shower, flatmate knocking','A full spa day.','Bucharest','violet'),
+swap(src('sunset'),'Someone else\'s sunset story','Your own.','Mallorca'),
+end('LIS','Swap your Saturday.','Flight + hotel + things to do, in one app.')]
 if __name__=='__main__':
     for k in (sys.argv[1:] or P): render(k,P[k])
