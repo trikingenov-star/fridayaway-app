@@ -24,11 +24,14 @@ const cleanSaved = (list) => (Array.isArray(list) ? list : []).slice(0, 80)
 
 async function getUser(email) { const raw = await cmd(["GET", "acct:" + email]); try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
 const putUser = (u) => cmd(["SET", "acct:" + u.email, JSON.stringify(u)]);
-async function newSession(email) { const t = crypto.randomBytes(24).toString("hex"); await cmd(["SET", "sess:" + t, email, "EX", SESS_TTL]); return t; }
+// a session remembers the profile's "sv" (session version): when sv changes, every older session stops working.
+// Stored as "email sv" (an email never contains a space); sessions made before this have only the email = version 0.
+async function newSession(u) { const t = crypto.randomBytes(24).toString("hex"); await cmd(["SET", "sess:" + t, u.email + " " + (u.sv || 0), "EX", SESS_TTL]); return t; }
 async function fromToken(token) {
   const t = String(token || "").replace(/[^a-f0-9]/g, ""); if (t.length !== 48) return null;
-  const email = await cmd(["GET", "sess:" + t]); if (!email) return null;
-  const u = await getUser(email); return u ? { u, t } : null;
+  const v = await cmd(["GET", "sess:" + t]); if (!v) return null;
+  const [email, sv] = String(v).split(" ");
+  const u = await getUser(email); return u && (Number(sv) || 0) === (u.sv || 0) ? { u, t } : null;
 }
 
 const GID = process.env.GOOGLE_CLIENT_ID || "";
@@ -56,16 +59,19 @@ module.exports = async (req, res) => {
       if (!email) return res.status(401).json({ error: "google" });
       let u = await getUser(email), fresh = false;
       if (!u) {
-        u = { email, google: true, at: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40), lang: langOf(b.l), mk: !!b.mk, mkAt: b.mk ? Date.now() : 0 };
+        u = { email, google: true, at: Date.now(), sv: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40), lang: langOf(b.l), mk: !!b.mk, mkAt: b.mk ? Date.now() : 0 };
         fresh = true;
         await cmd(["SET", "acct:" + email, JSON.stringify(u), "NX"]); u = (await getUser(email)) || u;
         await cmd(["SADD", "accts", email]);
       } else {
         const add = cleanSaved(b.saved).filter((s) => !(u.saved || []).some((x) => x.code === s.code));
-        if (add.length || !u.google || (b.mk && !u.mk)) { u.google = true; u.saved = (u.saved || []).concat(add).slice(0, 80); if (b.mk && !u.mk) { u.mk = true; u.mkAt = Date.now(); } await putUser(u); }
+        // we never check that an email + password sign-up owns the address, but Google does: from now on only Google opens this profile
+        // (whoever set the old password, and every device signed in before, is out)
+        const pwd = !!u.hash; if (pwd) { delete u.hash; delete u.salt; u.sv = Math.max(Date.now(), (u.sv || 0) + 1); }
+        if (pwd || add.length || !u.google || (b.mk && !u.mk)) { u.google = true; u.saved = (u.saved || []).concat(add).slice(0, 80); if (b.mk && !u.mk) { u.mk = true; u.mkAt = Date.now(); } await putUser(u); }
       }
       if (fresh) await welcome(u);
-      return res.status(200).json({ token: await newSession(email), user: pub(u) });
+      return res.status(200).json({ token: await newSession(u), user: pub(u) });
     }
     if (action === "register" || action === "login") {
       const email = String(b.email || "").trim().toLowerCase().slice(0, 120), pw = String(b.password || "");
@@ -78,7 +84,7 @@ module.exports = async (req, res) => {
       if (action === "register") {
         if (u) return res.status(409).json({ error: "exists" });
         const salt = crypto.randomBytes(16).toString("hex");
-        u = { email, salt, hash: await scrypt(pw, salt), at: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40), lang: langOf(b.l), mk: !!b.mk, mkAt: b.mk ? Date.now() : 0 , first: cleanName(b.first || ""), last: cleanName(b.last || "") };
+        u = { email, salt, hash: await scrypt(pw, salt), at: Date.now(), sv: Date.now(), saved: cleanSaved(b.saved), alerts: false, src: String(b.g || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40), lang: langOf(b.l), mk: !!b.mk, mkAt: b.mk ? Date.now() : 0 , first: cleanName(b.first || ""), last: cleanName(b.last || "") };
         const ok = await cmd(["SET", "acct:" + email, JSON.stringify(u), "NX"]);
         if (!ok) return res.status(409).json({ error: "exists" });
         await cmd(["SADD", "accts", email]);
@@ -91,7 +97,7 @@ module.exports = async (req, res) => {
         const add = cleanSaved(b.saved).filter((s) => !(u.saved || []).some((x) => x.code === s.code));
         if (add.length) { u.saved = (u.saved || []).concat(add).slice(0, 80); await putUser(u); }
       }
-      return res.status(200).json({ token: await newSession(email), user: pub(u) });
+      return res.status(200).json({ token: await newSession(u), user: pub(u) });
     }
     const s = await fromToken(b.token);
     if (!s) return res.status(401).json({ error: "session" });
@@ -99,6 +105,7 @@ module.exports = async (req, res) => {
     if (action === "delete") { // the person deletes their profile: account, sessions, email lists and send log
       const e = s.u.email;
       await cmd(["DEL", "acct:" + e]); await cmd(["SREM", "accts", e]); await cmd(["DEL", "sess:" + s.t]);
+      try { for (const k of (await cmd(["HKEYS", "watch"])) || []) if (String(k).startsWith(e + "|")) await cmd(["HDEL", "watch", k]); } catch (x) {} // price alerts
       await cmd(["HDEL", "leads", e]); await cmd(["HDEL", "subs", e]); await cmd(["HDEL", "mlog", e]); await cmd(["HDEL", "unsub", e]);
       return res.status(204).end();
     }
