@@ -24,8 +24,16 @@ module.exports = async (req, res) => {
     res.setHeader("content-type", "text/html; charset=utf-8");
     return res.status(200).send(mail.render(q.preview, String(q.l || "en"), { first: "Bora", deals, saved: true, min: 149, sc: /^[abcd]$/.test(q.sc || "") ? q.sc : "a" }, "preview@example.com").html);
   }
-  const allowed = /vercel-cron/i.test(ua) || (process.env.CRON_SECRET && req.headers.authorization === `Bearer ${process.env.CRON_SECRET}`) || (process.env.STATS_KEY && q.key === process.env.STATS_KEY);
+  // Vercel sends "Authorization: Bearer <CRON_SECRET>" with every cron call once CRON_SECRET is set in the project. While it is missing
+  // we still accept Vercel's user agent, so the nightly prices and emails do not stop.
+  const SEC = process.env.CRON_SECRET || "";
+  if (!SEC) console.warn("CRON_SECRET is not set: add it in Vercel > Settings > Environment Variables");
+  const allowed = (SEC ? req.headers.authorization === `Bearer ${SEC}` : /vercel-cron/i.test(ua)) || (process.env.STATS_KEY && q.key === process.env.STATS_KEY);
   if (!allowed) return res.status(401).json({ error: "not allowed" });
+  if (q.job === "watch") { // prices for alerts outside the nightly snapshot (other airports, dates or 3-4 people), used by the morning email run
+    let cleaned = null; try { cleaned = await require("./_clean").clean(); } catch (e) { cleaned = { error: String(e.message || e).slice(0, 200) }; } // data past the periods in the privacy policy
+    try { return res.status(200).json({ ...(await require("./_mailjob").watchPrices(35000)), cleaned }); } catch (e) { return res.status(500).json({ error: String(e.message || e).slice(0, 200) }); }
+  }
   if (q.job === "mail") { // daily emails (see _mailjob.js); ?dry=1 lists who would get what, without sending
     if (q.dry !== "1") { try { const dg = require("./_digest"); const snap = await dg.snapshot(); const k = "digest:sent:" + snap.day; const first = await cmd(["SET", k, "1", "NX", "EX", 3 * 86400]).catch(() => "OK"); if (first) await dg.email(snap).catch(() => {}); } catch (e) {} } // also keep one stats snapshot per day (history for trends) and email the daily summary once
     try { return res.status(200).json(await require("./_mailjob").run({ dry: q.dry === "1" })); } catch (e) { return res.status(500).json({ error: String(e.message || e) }); }

@@ -1,6 +1,7 @@
 // GET /api/snapshot?o=MIL&f=..&t=..&a=1   prices pre-calculated overnight (see prewarm.js), or 404
 // GET /api/snapshot?kind=promos            active lastminute.com IT offers from Awin (needs AWIN_TOKEN); ?health=1 for a status check
 // GET /api/snapshot?kind=deals&o=MIL&a=1   usual (median) cheapest price per city from the nightly history, for "below usual" badges
+// GET /api/snapshot?kind=wx                real weather forecast per destination, about 9 days (see _wx.js)
 // GET /api/snapshot?kind=exp&c=LIS&n=Lisbon     top Viator experiences (needs VIATOR_API_KEY)
 // (one file on purpose: the Vercel Hobby plan allows at most 12 serverless functions)
 const { cmd } = require("./_kv");
@@ -307,5 +308,6 @@ module.exports = (req, res) => {
   if (k === "deals") return dealsHandler(req, res);
   if (k === "exp") return expHandler(req, res);
   if (k === "geo") return geoHandler(req, res);
+  if (k === "wx") return require("./_wx.js")(req, res);
   return snapHandler(req, res);
 };

@@ -70,7 +70,7 @@ module.exports = async (req, res) => {
     });
   });
   /* user path: the first actions of each session (technical/automatic events left out, repeated taps on the same thing count once) */
-  const SKIP = new Set(["time", "ready", "open", "deal_shown", "vx_shown", "promo_shown", "ob_shown", "signup_shown", "alert_shown", "install_popup", "events_open", "plan_remove", "lang", "theme", "undo", "map_from", "map_on", "sight_open", "hotel_section", "price_fix", "price_diff", "bp_swipe", "bp_more", "install_close", "signup_close", "alert_close", "tutorial_open", "help_open", "sheet_close"]);
+  const SKIP = new Set(["home_acts_shown", "hotel_gone", "alert_no", "alert_on", "time", "ready", "open", "deal_shown", "vx_shown", "promo_shown", "ob_shown", "signup_shown", "alert_shown", "install_popup", "events_open", "plan_remove", "lang", "theme", "undo", "map_from", "map_on", "sight_open", "hotel_section", "price_fix", "price_diff", "bp_swipe", "bp_more", "install_close", "signup_close", "alert_close", "tutorial_open", "help_open", "sheet_close"]);
   const TABN = { discover: "Discover tab", acts: "Activities tab", together: "Together tab", saved: "Saved tab", profile: "Profile tab", drop: "Drop tab", case: "Case tab" };
   const lab = (e) => { const d = e.d || {}; switch (e.t) {
     case "swipe": return d.like ? "Saved a destination (swipe)" : "Skipped a destination (swipe)";
