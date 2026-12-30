@@ -101,12 +101,13 @@ module.exports = async (req, res) => {
     }
     const s = await fromToken(b.token);
     if (!s) return res.status(401).json({ error: "session" });
-    if (action === "me") return res.status(200).json({ user: pub(s.u) });
+    if (action === "me") { // the app asks this every time it opens: remember the last day of use (unused profiles are deleted after 24 months, see _clean.js)
+      if (Date.now() - (s.u.seen || 0) > DAY * 1000) { s.u.seen = Date.now(); await putUser(s.u); }
+      return res.status(200).json({ user: pub(s.u) });
+    }
     if (action === "delete") { // the person deletes their profile: account, sessions, email lists and send log
       const e = s.u.email;
-      await cmd(["DEL", "acct:" + e]); await cmd(["SREM", "accts", e]); await cmd(["DEL", "sess:" + s.t]);
-      try { for (const k of (await cmd(["HKEYS", "watch"])) || []) if (String(k).startsWith(e + "|")) await cmd(["HDEL", "watch", k]); } catch (x) {} // price alerts
-      await cmd(["HDEL", "leads", e]); await cmd(["HDEL", "subs", e]); await cmd(["HDEL", "mlog", e]); await cmd(["HDEL", "unsub", e]);
+      await require("./_clean").wipe(e); await cmd(["DEL", "sess:" + s.t]);
       return res.status(204).end();
     }
     if (action === "logout") { await cmd(["DEL", "sess:" + s.t]); return res.status(204).end(); }

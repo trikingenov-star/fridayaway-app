@@ -115,7 +115,7 @@ function render(type, lang, data, email) {
   <tr><td align="center" style="padding:16px 20px 30px"><a href="${url}" style="display:inline-block;background:#FF5A7A;background-image:linear-gradient(90deg,#FF5A7A,#FF9F4A);color:#FFFFFF;text-decoration:none;font:700 17px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:16px 30px;border-radius:999px">${esc(m.btn)} ›</a></td></tr>
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td align="center" style="padding:16px 20px;font:400 12px/1.6 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#6B6880">
-  ${esc(foot)}<br>Fridayaway · <a href="mailto:${REPLY}" style="color:#6B6880">${REPLY}</a>${unsub ? " · " + unsub : ""}
+  ${esc(foot)}<br>Fridayaway · <a href="mailto:${REPLY}" style="color:#6B6880">${REPLY}</a> · <a href="${SITE}/privacy?l=${l}" style="color:#6B6880">Privacy</a>${unsub ? " · " + unsub : ""}
 </td></tr></table>
 </td></tr></table></body></html>`;
   const text = [m.h, "", ...m.p, ...(m.deals || []).slice(0, 3).map((x) => `- ${city(x.code)}: €${x.price}`), "", `${m.btn}: ${url}`, "", foot, email ? `${L(l, "Unsubscribe", "Disiscriviti", "Darse de baja")}: ${unsubUrl(email)}` : ""].join("\n");

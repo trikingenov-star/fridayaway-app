@@ -69,4 +69,17 @@ test("every event the app sends is accepted by the stats", async () => {
   const s = require("fs").readFileSync(require("path").join(__dirname, "../index.html"), "utf8"), ok = require("fs").readFileSync(require("path").join(__dirname, "../api/track.js"), "utf8").match(/new Set\(\[(.*?)\]\)/)[1];
   assert.deepEqual([...new Set([...s.matchAll(/\btrk\(\s*"(\w+)"/g)].map((m) => m[1]))].filter((x) => !ok.includes(`"${x}"`)), []);
 });
+test("old data is deleted on time, newer data stays", async () => {
+  const { clean } = P("_clean.js"), now = Date.now(), ago = (d) => now - d * 864e5, D = (d) => new Date(ago(d)).toISOString().slice(0, 10), acct = (e, o) => { db["acct:" + e] = JSON.stringify({ email: e, ...o }); (SS.accts ??= new Set()).add(e); };
+  for (const d of [430, 420, 1]) { db["ev:" + D(d)] = "x"; (SS["ev:days"] ??= new Set()).add(D(d)); }
+  acct("old@x.it", { at: ago(800) }); acct("used@x.it", { at: ago(800), seen: ago(5) }); acct("new@x.it", { at: ago(5) });
+  H.leads = { "l1@x.it": JSON.stringify({ at: ago(500), seen: ago(400) }), "l2@x.it": JSON.stringify({ at: ago(500), seen: ago(20) }), "used@x.it": JSON.stringify({ at: ago(500) }), "l3@x.it": JSON.stringify({ at: ago(400) }), "broken@x.it": "?" };
+  H.subs = { "l3@x.it": "{}", "old@x.it": "{}" }; H.watch = { "old@x.it|LIS|2027-05-01": "{}", "l1@x.it|LIS|2027-05-01": "{}" }; H.mlog = { "l1@x.it": "{}", "l3@x.it": "{}" };
+  assert.deepEqual(await clean(), { statsDays: 1, leads: 2, accounts: 1 }); assert.deepEqual([...SS["ev:days"]].sort(), [D(420), D(1)].sort()); assert.equal(db["ev:" + D(430)], undefined);
+  assert.deepEqual([...SS.accts], ["used@x.it", "new@x.it"]); assert.deepEqual(Object.keys(H.leads), ["l2@x.it", "used@x.it", "broken@x.it"]); assert.deepEqual(Object.keys(H.subs), ["l3@x.it"]); assert.deepEqual(Object.keys(H.watch), ["l1@x.it|LIS|2027-05-01"]); assert.deepEqual(Object.keys(H.mlog), ["l3@x.it"]);
+  assert.deepEqual(await clean(), { statsDays: 0, leads: 0, accounts: 0 });
+});
+test("opening the app counts as using the profile", async () => {
+  const r = await A({ action: "register", email: "a@x.it", password: "secret1" }); await A({ action: "me", token: r.j.token }); assert.ok(Date.now() - JSON.parse(db["acct:a@x.it"]).seen < 5000);
+});
 (async () => { let bad = 0; for (const [n, f] of T) { db = {}; H = {}; SS = {}; try { await f(); console.log("ok   " + n); } catch (e) { bad++; console.log("FAIL " + n + "\n     " + String(e.stack).split("\n").slice(0, 6).join("\n     ")); } } console.log(bad ? bad + " failed" : "all passed"); process.exit(bad ? 1 : 0); })();
