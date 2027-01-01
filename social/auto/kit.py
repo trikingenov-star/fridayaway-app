@@ -12,7 +12,7 @@ CSS = '''
 .violet{background:linear-gradient(175deg,#7850e6,#4b2a97 55%,#2a1470)}.yellow{background:linear-gradient(170deg,#ffe278,#ffc766 60%,#ff9d4d)}
 .hd{position:absolute;top:60px;left:64px;right:64px;display:flex;justify-content:space-between;align-items:center;z-index:9}
 .lg{display:flex;align-items:center;gap:18px;font-size:37px;font-weight:700}.lg img{width:58px;height:58px;border-radius:13px;box-shadow:0 0 0 1.5px #ffffff30,0 6px 16px #0006}.lg i{font-style:normal;color:#2DC8C3}
-.pink .lg i,.teal .lg i{color:#fff}.pink .lg,.teal .lg,.yellow .lg{color:#04164F}.yellow .lg i{color:#0f8f8b}
+.pink .lg i,.teal .lg i{color:#fff}.pink .lg,.teal .lg,.yellow .lg{color:#04164F}.yellow .lg i{color:#0f8f8b}.pk .lg{color:#04164F}.pk .lg i{color:#fff}.pk .n{background:#0c0524;color:#fff}
 .n{background:#fff;color:#0c0524;border-radius:40px;padding:9px 24px;font-size:29px}.pink .n,.teal .n,.yellow .n{background:#0c0524;color:#fff}
 .g{background:linear-gradient(95deg,#FF4FB0,#FF8A3D 55%,#FFE278);-webkit-background-clip:text;color:transparent;padding-bottom:.08em}
 .chip{display:inline-block;background:linear-gradient(95deg,#FF4FB0,#FF8A3D);border-radius:40px;padding:11px 27px;font-size:28px;color:#fff}
